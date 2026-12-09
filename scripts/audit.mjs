@@ -29,7 +29,7 @@ const required = [
   'profiles(username,full_name)',
   'grade_exam_attempt',
 ];
-for (const token of required) assert.ok(html.includes(token), \`Missing required feature: \${token}\`);
+for (const token of required) assert.ok(html.includes(token), `Missing required feature: \${token}`);
 console.log("PASS: key UI/backend wiring");
 
 assert.ok(!/service_role|sb_secret_/i.test(html), "No service-role/secret key in public HTML");
@@ -42,11 +42,11 @@ const dynamic = [
   'd.querySelector("form").onsubmit=',
   'b.onclick=',
 ];
-for (const token of dynamic) assert.ok(html.includes(token), \`Missing dynamic control handler: \${token}\`);
+for (const token of dynamic) assert.ok(html.includes(token), `Missing dynamic control handler: \${token}`);
 console.log("PASS: dynamic admin/question button handlers");
 
 assert.ok(html.includes('replace(/[\\s-]/g,"")'), "Phone normalization handles whitespace");
-assert.ok(html.includes('|\+989[0-9]{9})'), "Iran +98 phone format is supported");
+assert.ok(html.includes('|\\+989[0-9]{9})'), "Iran +98 phone format is supported");
 console.log("PASS: phone validation patterns");
 
 console.log("All static checks passed. Browser-level authentication and click-through tests require a live browser/session and are not covered by this script.");
