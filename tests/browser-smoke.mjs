@@ -176,7 +176,7 @@ try {
   await page.locator("#themeToggle").click();
   assert.ok(!(await page.locator("body").evaluate((el) => el.classList.contains("dark"))), "light mode toggle");
 
-  await page.locator("#humanCheck").check();
+  await page.locator("#humanCheck").click();
   await page.waitForTimeout(850);
   assert.ok(await page.locator("#humanCheck").isChecked(), "simple checkbox confirmation");
 
@@ -242,7 +242,7 @@ try {
   await page.locator("#auth").waitFor({ state: "visible" });
   assert.equal(await page.locator("#username").inputValue(), "", "logout resets auth form");
   assert.ok(!(await page.locator("#humanCheck").isChecked()), "logout resets human checkbox");
-  await page.locator("#humanCheck").check();
+  await page.locator("#humanCheck").click();
   await page.waitForTimeout(850);
   await page.locator("#username").fill("qaadmin");
   await page.locator("#phone").fill("09123456789");
