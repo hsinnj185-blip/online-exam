@@ -1,9 +1,8 @@
 CREATE OR REPLACE FUNCTION private.enforce_exam_access_window()
-RETURNS trigger
-LANGUAGE plpgsql
-SECURITY INVOKER
-SET search_path = public, private, pg_temp
-AS $$
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public', 'private', 'pg_temp'
+AS $function$
 DECLARE
   v_published boolean;
   v_archived boolean;
@@ -34,7 +33,7 @@ BEGIN
     IF v_ends_at IS NOT NULL AND now() > v_ends_at THEN
       RAISE EXCEPTION 'Exam access window has ended' USING ERRCODE = 'P0001';
     END IF;
-    NEW.started_at := now();
+    IF TG_OP = 'INSERT' THEN NEW.started_at := now(); END IF;
     NEW.last_seen_at := now();
     RETURN NEW;
   ELSIF TG_TABLE_NAME = 'attempt_answers' THEN
@@ -69,4 +68,4 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$$;
+$function$
