@@ -508,6 +508,19 @@ async function publishDueExams(){
   }
 }
 
+
+async function setupBackupControls(){
+  const usersCard=$("usersCard");if(!usersCard||$("backupExport"))return;
+  const box=document.createElement("div");box.className="item";box.innerHTML="<h3>پشتیبان‌گیری و بازیابی</h3><p class='muted'>نسخه پشتیبان شامل آزمون‌ها، دسته‌بندی‌ها، سؤال‌ها، گزینه‌ها، کلید پاسخ، تنظیمات و سوابق است. فایل را در محل امن نگه دار.</p>";
+  const exportButton=document.createElement("button");exportButton.id="backupExport";exportButton.type="button";exportButton.textContent="دانلود نسخه پشتیبان JSON";exportButton.className="alt";
+  const file=document.createElement("input");file.type="file";file.accept="application/json,.json";file.id="backupImportFile";file.setAttribute("aria-label","انتخاب فایل پشتیبان");
+  const restore=document.createElement("button");restore.type="button";restore.textContent="بازیابی از فایل";restore.className="red";
+  box.append(exportButton,file,restore);usersCard.append(box);
+  const tables=["exams","exam_categories","exam_category_settings","questions","options","answer_keys","exam_allowed_users","exam_attempts","attempt_answers"];
+  exportButton.onclick=async()=>{exportButton.disabled=true;try{const backup={format:"konkorinu-backup",version:1,created_at:new Date().toISOString(),tables:{}};for(const table of tables){const {data,error}=await db.from(table).select("*");if(error)throw new Error(table+": "+error.message);backup.tables[table]=data||[]}const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="konkorinu-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(url);await db.from("exam_activity_logs").insert({actor_id:user.id,event_type:"backup_created"})}catch(err){alert("تهیه نسخه پشتیبان ناموفق بود: "+err.message)}finally{exportButton.disabled=false}};
+  restore.onclick=async()=>{const chosen=file.files?.[0];if(!chosen){alert("ابتدا فایل پشتیبان JSON را انتخاب کن.");return}let backup;try{backup=JSON.parse(await chosen.text())}catch{alert("فایل JSON معتبر نیست.");return}if(backup?.format!=="konkorinu-backup"||backup.version!==1||!backup.tables){alert("ساختار فایل پشتیبان متعلق به کنکورینو نیست یا نسخه آن پشتیبانی نمی‌شود.");return}if(!await confirmSensitiveAction("بازیابی نسخه پشتیبان","ادغام داده‌های فایل پشتیبان با اطلاعات فعلی (بدون حذف داده‌های فعلی)"))return;restore.disabled=true;try{const order=["exam_categories","exams","questions","options","answer_keys","exam_category_settings","exam_allowed_users","exam_attempts","attempt_answers"];for(const table of order){const rows=backup.tables[table];if(!Array.isArray(rows)||!rows.length)continue;const conflict=table==="exam_category_settings"?"exam_id,category_id":table==="exam_allowed_users"?"exam_id,user_id":table==="attempt_answers"?"attempt_id,question_id":"id";const {error}=await db.from(table).upsert(rows,{onConflict:conflict});if(error)throw new Error(table+": "+error.message)}await db.from("exam_activity_logs").insert({actor_id:user.id,event_type:"backup_restored",metadata:{source_created_at:backup.created_at||null}});alert("بازیابی به‌صورت ادغام انجام شد؛ هیچ داده فعلی حذف نشد.");await adminLoad();await listExams()}catch(err){alert("بازیابی کامل نشد. بخشی از داده‌ها ممکن است ثبت شده باشند؛ خطا: "+err.message)}finally{restore.disabled=false}};
+}
+
 async function adminLoad(){
   setupAdminSections();await setupBackupControls();$("exportResults").onclick=()=>exportAllResults();
   await archiveExpiredExams();await publishDueExams();if(!schedulePublishTick)schedulePublishTick=setInterval(()=>publishDueExams(),30000);await loadAdminCategories();await loadAdminUsers();await loadArchivedExams();
