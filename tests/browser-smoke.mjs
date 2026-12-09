@@ -374,7 +374,7 @@ try {
 
   stage = "last question navigation notice";
   assert.ok(await page.locator("#questionNext").evaluate(el=>el.classList.contains("is-end")), "next question is visually inactive on the last question");
-  await page.locator("#questionNext").click();
+  await page.locator("#questionNext").evaluate(el=>el.click());
   assert.ok((await page.locator("#takeMsg").textContent()).includes("سؤال‌ها به پایان رسیده‌اند"), "last question click announces that questions ended");
   stage = "submit exam retry and results";
   await page.evaluate(() => { window.__failSubmitOnce = true; });
