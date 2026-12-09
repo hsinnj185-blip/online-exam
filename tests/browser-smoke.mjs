@@ -202,9 +202,13 @@ await page.addInitScript(() => {
   window.fetch = async (input, init) => {
     if (String(input).includes("/functions/v1/submit-exam")) {
       const body = JSON.parse(init.body);
+      if (window.__failSubmitOnce) {
+        window.__failSubmitOnce = false;
+        return new Response(JSON.stringify({ error: "Attempt is not writable" }), { status: 500, headers: { "content-type": "application/json" } });
+      }
       const attempt = rows.exam_attempts.find((a) => a.id === body.attempt_id);
       if (attempt) { attempt.status = "submitted"; attempt.score = 1; attempt.max_score = 1; attempt.submitted_at = new Date().toISOString(); attempt.category_results = [{ category_name: "QA category", score: 1, max_score: 1, percentage: 100 }]; }
-      return new Response(JSON.stringify({ score: 1, max_score: 1, percentage: 100, category_breakdown: [{ category_name: "QA category", score: 1, max_score: 1, percentage: 100 }] }), { status: 200, headers: { "content-type": "application/json" } });
+      return new Response(JSON.stringify({ score: 1, max_score: 1, percentage: 100, correct_count: 1, incorrect_count: 0, unanswered_count: 0, category_breakdown: [{ category_name: "QA category", score: 1, max_score: 1, percentage: 100 }] }), { status: 200, headers: { "content-type": "application/json" } });
     }
     return nativeFetch(input, init);
   };
@@ -351,6 +355,9 @@ try {
 
   stage = "start exam and autosave";
   await page.locator("#examsPanel .exam-start").first().click();
+  await page.locator("#examStartModalConfirm").waitFor({ state: "visible" });
+  assert.ok((await page.locator(".exam-start-modal").textContent()).includes("تعداد سؤال"), "graphical start popup shows exam details");
+  await page.locator("#examStartModalConfirm").click();
   await page.locator("#takePanel").waitFor({ state: "visible" });
   assert.ok((await page.locator("#timer").textContent()).includes(":"), "global timer begins after start");
   await page.locator("#questions input[type=radio]").first().check();
@@ -361,7 +368,16 @@ try {
   assert.ok(await page.locator("#back").evaluate(el=>el.classList.contains("hidden")), "exam exit button is hidden");
   assert.ok(await page.locator("#takeCategory").textContent().then(x=>x.includes("سؤال")), "exam category and question progress visible");
 
-  stage = "submit exam and results";
+  stage = "last question navigation notice";
+  assert.equal(await page.locator("#questionNext").getAttribute("aria-disabled"), "true", "next question is visually disabled on the last question");
+  await page.locator("#questionNext").click();
+  assert.ok((await page.locator("#takeMsg").textContent()).includes("سؤال‌ها به پایان رسیده‌اند"), "last question click announces that questions ended");
+  stage = "submit exam retry and results";
+  await page.evaluate(() => { window.__failSubmitOnce = true; });
+  await page.locator("#submit").click();
+  await page.waitForFunction(() => document.querySelector("#takeMsg").textContent.includes("Attempt is not writable"));
+  assert.equal(await page.locator("#submit").isDisabled(), false, "submit button re-enables after failed submission");
+  assert.equal(window.__mockRows.exam_attempts[0].status, "in_progress", "failed submit leaves attempt active for retry");
   await page.locator("#submit").click();
   await page.locator("#resultsPanel").waitFor({ state: "visible" });
   assert.ok((await page.locator("#myResults").textContent()).includes("1"), "exam submission and result");
@@ -406,7 +422,7 @@ try {
   assert.ok(!(await page.locator("#signupHumanCheck").isChecked()), "signup checkbox resets on page refresh");
   assert.equal(await page.locator("body").textContent().then((x) => x.includes("تأیید تیک فقط در همین تب ذخیره می‌شود")), false, "checkbox persistence note is absent");
 
-  console.log("PASS: browser smoke test covered checkbox refresh reset, animated auth tabs, theme, signup/login/logout, support, exam creation, question/options, publish/unpublish, attempt resume/autosave/submission, results, and history guards.");
+  console.log("PASS: browser smoke test covered checkbox refresh reset, animated auth tabs, theme, signup/login/logout, support, exam creation, question/options, publish/unpublish, graphical start dialog, last-question notice, failed-submit retry, autosave/submission, results, and history guards.");
 } catch (error) {
   fs.writeFileSync("browser-smoke-report.txt", "Failed stage: " + stage + "\\n" + (error?.stack || String(error)));
   throw error;
