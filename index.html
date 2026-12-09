@@ -25,8 +25,11 @@ try{apply(localStorage.getItem("exam-theme")==="dark")}catch(_){apply(false)}
 b.addEventListener("click",()=>{const dark=!document.body.classList.contains("dark");apply(dark);try{localStorage.setItem("exam-theme",dark?"dark":"light")}catch(_){}});
 })();
 </script>
-<section id="auth" class="card"><div class="hero"><h1>آزمون آنلاین</h1><p>برای ورود یا ساخت حساب، اطلاعاتت را وارد کن</p></div>
-<form id="authForm"><div class="field"><label>نام کاربری</label><input id="username" name="username" autocomplete="username" minlength="3" maxlength="24" pattern="[a-zA-Z0-9._-]{3,24}" required placeholder="مثلاً hossein"></div><div class="field"><label>شماره تلفن همراه</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="09123456789" pattern="[0-9۰-۹٠-٩+\s-]{10,15}"></div><div class="field"><label>رمز عبور</label><input id="password" type="password" minlength="6" required autocomplete="current-password" placeholder="حداقل ۶ کاراکتر"></div><div class="checkrow" id="checkWrap"><input id="humanCheck" type="checkbox"><label for="humanCheck">من ربات نیستم</label><span id="checkMark" class="muted"></span></div><button id="authBtn" type="submit">ادامه</button><p id="authMsg" class="muted"></p></form></section>
+<section id="auth" class="card"><div class="hero"><h1>آزمون آنلاین</h1><p>برای ادامه وارد حساب شو یا حساب جدید بساز</p></div>
+<div class="tabs auth-tabs" role="tablist"><button id="loginModeTab" type="button" class="active" role="tab" aria-selected="true">ورود</button><button id="signupModeTab" type="button" role="tab" aria-selected="false">ثبت‌نام</button></div>
+<form id="loginForm" class="auth-form"><div class="field"><label for="loginUsername">نام کاربری</label><input id="loginUsername" name="username" autocomplete="username" minlength="3" maxlength="24" pattern="[a-zA-Z0-9._-]{3,24}" required></div><div class="field"><label for="loginPassword">رمز عبور</label><input id="loginPassword" type="password" minlength="6" required autocomplete="current-password"></div><div class="checkrow" id="loginCheckWrap"><input id="loginHumanCheck" type="checkbox"><label for="loginHumanCheck">من ربات نیستم</label><span id="loginCheckMark" class="muted"></span></div><button id="loginBtn" type="submit">ورود به حساب</button><p id="loginMsg" class="muted" aria-live="polite"></p></form>
+<form id="signupForm" class="auth-form hidden"><div class="field"><label for="signupUsername">نام کاربری</label><input id="signupUsername" name="username" autocomplete="username" minlength="3" maxlength="24" pattern="[a-zA-Z0-9._-]{3,24}" required></div><div class="field"><label for="signupPassword">رمز عبور</label><input id="signupPassword" type="password" minlength="6" required autocomplete="new-password"></div><div class="field"><label for="signupPhone">شماره تلفن همراه</label><input id="signupPhone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="09123456789" pattern="[0-9۰-۹٠-٩+\s-]{10,15}"></div><div class="checkrow" id="signupCheckWrap"><input id="signupHumanCheck" type="checkbox"><label for="signupHumanCheck">من ربات نیستم</label><span id="signupCheckMark" class="muted"></span></div><button id="signupBtn" type="submit">ساخت حساب</button><p id="signupMsg" class="muted" aria-live="polite"></p></form>
+<p class="muted">تأیید تیک فقط در همین تب ذخیره می‌شود.</p></section>
 <section id="app" class="hidden"><section id="profileCard" class="card profile-card"><div class="row"><div><h2 id="profileName">پروفایل من</h2><p id="profilePhone" class="muted"></p></div><span class="muted">پروفایل کاربری</span></div><div class="grid"><div class="stat"><strong id="attemptCount">۰</strong><small>تعداد آزمون‌ها</small></div><div class="stat"><strong id="averageScore">—</strong><small>میانگین درصد نمره‌ها</small></div><div class="stat"><strong id="activeExam">نداری</strong><small>آزمون فعال</small></div></div><div class="support" id="supportBox"><span class="muted">پشتیبانی:</span><span id="supportPhone">شماره ثبت نشده</span></div></section><div class="row"><div><h1 id="welcome">پنل کاربری</h1><p class="muted">آزمون‌ها و سوابق</p></div><div class="tabs"><button id="examsTab" class="active">آزمون‌ها</button><button id="resultsTab">نتایج من</button><button id="adminTab" class="hidden">مدیریت</button></div></div>
 <div id="examsPanel" class="grid"></div><div id="resultsPanel" class="card hidden"><h2>نتایج من</h2><div id="myResults"></div></div>
 <div id="adminPanel" class="hidden"><div class="card"><h2>تنظیمات پشتیبانی</h2><form id="supportForm"><div class="field"><label>شماره تلفن پشتیبانی (نمایش برای کاربران)</label><input id="supportInput" type="tel" inputmode="tel" placeholder="0912..."></div><button>ذخیره شماره</button></form><p id="supportMsg" class="muted"></p></div><div class="card"><h2>ساخت آزمون</h2><form id="newExam"><div class="grid"><div class="field"><label>عنوان</label><input id="title" required></div><div class="field"><label>مدت (دقیقه)</label><input id="duration" type="number" min="1" max="600" value="30" required></div></div><div class="field"><label>توضیحات</label><textarea id="desc"></textarea></div><button>ایجاد آزمون</button></form><p id="adminMsg" class="muted"></p></div><div class="card"><h2>مدیریت آزمون‌ها</h2><div id="adminExams"></div></div><div class="card"><h2>نتایج کاربران</h2><div id="allResults"></div></div></div></section>
@@ -38,38 +41,42 @@ const $=id=>document.getElementById(id);let user=null,profile=null,signup=false,
 function message(id,t,c="muted"){$(id).textContent=t;$(id).className=c}
 function normalizePhone(value){return value.replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[\s-]/g,"")}
 function usernameToAuthEmail(value){const hex=Array.from(value).map(ch=>ch.charCodeAt(0).toString(16).padStart(2,"0")).join("");return "u"+hex+"@accounts.online-exam.invalid"}
-function authView(){$("auth").classList.remove("hidden");$("app").classList.add("hidden");$("takePanel").classList.add("hidden");$("logout").classList.add("hidden");$("who").textContent="";$("authForm").reset();const verified=(()=>{try{return sessionStorage.getItem("exam-human-verified")==="1"}catch(_){return false}})();$("humanCheck").checked=verified;$("humanCheck").disabled=verified;$("checkWrap").classList.toggle("done",verified);$("checkWrap").classList.remove("working");$("checkMark").textContent=verified?"✓":"";$("authBtn").disabled=false}
-$("humanCheck").onchange=()=>{if(!$("humanCheck").checked)return;$("humanCheck").disabled=true;$("checkWrap").classList.add("working");$("checkMark").textContent="…";setTimeout(()=>{$("humanCheck").checked=true;$("humanCheck").disabled=true;$("checkWrap").classList.remove("working");$("checkWrap").classList.add("done");$("checkMark").textContent="✓";try{sessionStorage.setItem("exam-human-verified","1")}catch(_){}},650)};
-$("authForm").onsubmit=async e=>{
-  e.preventDefault();
-  const username=$("username").value.trim().toLowerCase(),phone=normalizePhone($("phone").value.trim()),password=$("password").value;
-  if(!/^[a-z0-9._-]{3,24}$/.test(username)){message("authMsg","نام کاربری باید ۳ تا ۲۴ حرف یا عدد و نشانه مجاز باشد.","error");return}
-  if(!/^(09[0-9]{9}|\+989[0-9]{9})$/.test(phone)){message("authMsg","شماره همراه را با 09 یا +98 وارد کن.","error");return}
-  if(!$("humanCheck").checked){message("authMsg","لطفاً تیک «من ربات نیستم» را بزن و کمی صبر کن تا ✓ ظاهر شود.","error");return}
-  message("authMsg","در حال ورود…");$("authBtn").disabled=true;
+function setRobotCheck(id,wrapId,markId,key){
+  const check=$(id),wrap=$(wrapId),mark=$(markId);let done=false;
+  try{done=sessionStorage.getItem(key)==="1"}catch(_){}
+  check.checked=done;check.disabled=done;wrap.classList.toggle("done",done);wrap.classList.remove("working");mark.textContent=done?"✓":"";
+  check.onchange=()=>{if(!check.checked)return;check.disabled=true;wrap.classList.add("working");mark.textContent="…";setTimeout(()=>{check.checked=true;check.disabled=true;wrap.classList.remove("working");wrap.classList.add("done");mark.textContent="✓";try{sessionStorage.setItem(key,"1")}catch(_){}},650)};
+}
+function authMode(mode){
+  const login=mode==="login";$("loginForm").classList.toggle("hidden",!login);$("signupForm").classList.toggle("hidden",login);$("loginModeTab").classList.toggle("active",login);$("signupModeTab").classList.toggle("active",!login);$("loginModeTab").setAttribute("aria-selected",String(login));$("signupModeTab").setAttribute("aria-selected",String(!login));
+}
+$("loginModeTab").onclick=()=>authMode("login");$("signupModeTab").onclick=()=>authMode("signup");
+function authView(){$("auth").classList.remove("hidden");$("app").classList.add("hidden");$("takePanel").classList.add("hidden");$("logout").classList.add("hidden");$("who").textContent="";$("loginForm").reset();$("signupForm").reset();authMode("login");setRobotCheck("loginHumanCheck","loginCheckWrap","loginCheckMark","exam-human-login-v1");setRobotCheck("signupHumanCheck","signupCheckWrap","signupCheckMark","exam-human-signup-v1");$("loginBtn").disabled=false;$("signupBtn").disabled=false}
+function validUsername(value){return /^[a-z0-9._-]{3,24}$/.test(value)}
+function robotPassed(id,msgId){if(!$(id).checked){message(msgId,"لطفاً تیک «من ربات نیستم» را بزن و کمی صبر کن تا ✓ ظاهر شود.","error");return false}return true}
+$("loginForm").onsubmit=async e=>{
+  e.preventDefault();const username=$("loginUsername").value.trim().toLowerCase(),password=$("loginPassword").value;
+  if(!validUsername(username)){message("loginMsg","نام کاربری باید ۳ تا ۲۴ حرف یا عدد و نشانه مجاز باشد.","error");return}
+  if(!robotPassed("loginHumanCheck","loginMsg"))return;
+  message("loginMsg","در حال بررسی اطلاعات ورود…");$("loginBtn").disabled=true;
+  try{const r=await db.auth.signInWithPassword({email:usernameToAuthEmail(username),password});if(r.error||!r.data?.user){message("loginMsg","نام کاربری یا رمز عبور اشتباه است. اگر حساب نداری، از بخش ثبت‌نام استفاده کن.","error");return}user=r.data.user;await boot();if(!$("auth").classList.contains("hidden"))message("loginMsg","ورود انجام شد اما پروفایل بارگذاری نشد. لطفاً دوباره تلاش کن.","error")}
+  catch(err){message("loginMsg","خطای ارتباط هنگام ورود: "+(err?.message||String(err)),"error");console.error("Login failed",err)}
+  finally{$("loginBtn").disabled=false}
+};
+$("signupForm").onsubmit=async e=>{
+  e.preventDefault();const username=$("signupUsername").value.trim().toLowerCase(),password=$("signupPassword").value,phone=normalizePhone($("signupPhone").value.trim());
+  if(!validUsername(username)){message("signupMsg","نام کاربری باید ۳ تا ۲۴ حرف یا عدد و نشانه مجاز باشد.","error");return}
+  if(!/^(09[0-9]{9}|\+989[0-9]{9})$/.test(phone)){message("signupMsg","شماره همراه را با 09 یا +98 وارد کن.","error");return}
+  if(!robotPassed("signupHumanCheck","signupMsg"))return;
+  message("signupMsg","در حال ساخت حساب…");$("signupBtn").disabled=true;
   try{
-    const authEmail=usernameToAuthEmail(username);
-    let r=await db.auth.signInWithPassword({email:authEmail,password});
-    if(r.error){
-      const signupResult=await db.auth.signUp({email:authEmail,password,options:{data:{username,full_name:username}}});
-      if(signupResult.error){
-        const signupError=signupResult.error.message||r.error.message||"";if(/email signups are disabled|signups are disabled|signup.*disabled/i.test(signupError)){message("authMsg","ثبت‌نام کاربران در Supabase خاموش است. در داشبورد پروژه برو به Authentication → Settings و گزینه Allow new users to sign up را روشن کن؛ سپس دوباره تلاش کن. جزئیات: "+signupError,"error")}else{message("authMsg","ورود ناموفق بود. نام کاربری، رمز عبور و شماره همراه را بررسی کن. جزئیات: "+signupError,"error")}return
-      }
-      if(!signupResult.data.session){message("authMsg","حساب ساخته شد، اما تأیید ایمیل Supabase هنوز فعال است. Confirm email را خاموش کن.","error");return}
-      user=signupResult.data.user;
-      const upd=await db.from("profiles").update({phone,username,full_name:username}).eq("id",user.id);
-      if(upd.error){message("authMsg","حساب ایجاد شد اما ذخیره اطلاعات پروفایل ناموفق بود: "+upd.error.message,"error");return}
-    }else{
-      user=r.data.user;
-      const {data:p,error:profileError}=await db.from("profiles").select("phone").eq("id",user.id).maybeSingle();
-      if(profileError){message("authMsg","ورود تأیید شد اما خواندن پروفایل ناموفق بود: "+profileError.message,"error");return}
-      if(p?.phone&&normalizePhone(p.phone)!==phone){await db.auth.signOut();user=null;message("authMsg","شماره تلفن با این نام کاربری مطابقت ندارد. شماره‌ای را وارد کن که هنگام ثبت‌نام ثبت شده.","error");return}
-      if(!p?.phone){const upd=await db.from("profiles").update({phone}).eq("id",user.id);if(upd.error){message("authMsg","ورود تأیید شد اما ذخیره شماره تلفن ناموفق بود: "+upd.error.message,"error");return}}
-    }
-    await boot();
-    if(!$("auth").classList.contains("hidden"))message("authMsg","ورود انجام شد، اما پنل کاربری بارگذاری نشد. صفحه را تازه‌سازی کن؛ اگر مشکل ادامه داشت متن خطا را برای پشتیبانی بفرست.","error");
-  }catch(err){message("authMsg","خطای ارتباط یا بارگذاری هنگام ورود: "+(err?.message||String(err)),"error");console.error("Authentication flow failed",err)}
-  finally{$("authBtn").disabled=false}
+    const result=await db.functions.invoke("register-user",{body:{username,password,phone}});
+    if(result.error||result.data?.error){message("signupMsg",result.data?.error||result.error?.message||"ثبت‌نام ناموفق بود. دوباره تلاش کن.","error");return}
+    const signed=await db.auth.signInWithPassword({email:usernameToAuthEmail(username),password});
+    if(signed.error||!signed.data?.user){message("signupMsg","حساب ساخته شد، اما ورود خودکار انجام نشد. از بخش ورود با همین نام کاربری و رمز عبور وارد شو.","error");authMode("login");$("loginUsername").value=username;return}
+    user=signed.data.user;await boot();if(!$("auth").classList.contains("hidden"))message("signupMsg","حساب ساخته شد اما پنل بارگذاری نشد. دوباره وارد شو.","error");
+  }catch(err){message("signupMsg","خطای ارتباط هنگام ثبت‌نام: "+(err?.message||String(err)),"error");console.error("Signup failed",err)}
+  finally{$("signupBtn").disabled=false}
 };
 $("logout").onclick=async()=>{if(tick)clearInterval(tick);await db.auth.signOut();user=null;authView()};
 async function boot(){const {data:{user:u}}=await db.auth.getUser();if(!u){authView();return}user=u;let {data:p,error}=await db.from("profiles").select("id,full_name,role,username,phone").eq("id",u.id).maybeSingle();if(error||!p){message("authMsg","پروفایل آماده نیست؛ دوباره وارد شو.","error");return}profile=p;$("auth").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("who").textContent=p.username||p.full_name||"کاربر";$("welcome").textContent="سلام "+(p.username||p.full_name||"دوست عزیز");$("profileName").textContent=p.full_name||p.username||"پروفایل من";$("profilePhone").textContent="شماره همراه: "+(p.phone||"ثبت نشده");await loadProfileStats();await loadSupportPhone();$("adminTab").classList.toggle("hidden",p.role!=="admin");panel("exams");await listExams();await myResults();if(p.role==="admin")await adminLoad()}
