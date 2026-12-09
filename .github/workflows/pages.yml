@@ -33,10 +33,12 @@ jobs:
           node tests/browser-smoke.mjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Prepare static site artifact
+        run: mkdir -p site && cp index.html site/index.html
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: site
       - name: Deploy to Pages
         id: deployment
         uses: actions/deploy-pages@v4
