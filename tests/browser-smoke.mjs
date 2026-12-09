@@ -219,6 +219,9 @@ try {
   await page.locator("#themeToggle").click();
   assert.ok(!(await page.locator("body").evaluate((el) => el.classList.contains("dark"))), "light mode toggle");
 
+  assert.equal(await page.locator("#contactFabButton").getAttribute("href"), "tel:09336369006", "floating contact button calls support directly");
+  assert.equal(await page.locator("#contactMenu a").count(), 0, "floating contact does not open a link list");
+
   stage = "login checkbox and username field";
   assert.equal(await page.locator("#loginUsername").getAttribute("placeholder"), null, "username field has no hint");
   assert.equal(await page.locator("body").textContent().then((x) => x.includes("تأیید تیک فقط در همین تب ذخیره می‌شود")), false, "checkbox persistence note is removed");
