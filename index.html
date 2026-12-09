@@ -392,6 +392,7 @@ async function adminLoad(){
 async function start(x,selectedCategoryIds){
   const now=Date.now(),opens=x.starts_at?new Date(x.starts_at).getTime():0,closes=x.ends_at?new Date(x.ends_at).getTime():Infinity;
   if(now<opens){alert("آزمون هنوز شروع نشده است.");return}if(now>closes){alert("مهلت ورود به این آزمون تمام شده است.");return}
+  const minutesUntilClose=closes===Infinity?Infinity:Math.floor((closes-now)/60000);if(minutesUntilClose<1){alert("کمتر از یک دقیقه تا پایان دسترسی مانده؛ امکان شروع آزمون نیست.");return}
   const selected=new Set(selectedCategoryIds||[]);if(!selected.size){alert("حداقل یک دسته‌بندی را برای آزمون انتخاب کن.");return}
   if(!confirm("توجه: با شروع آزمون، زمان کل شروع می‌شود و دکمه خروج غیرفعال خواهد شد. برای حفظ شرایط آزمون، از صفحه خارج نشو. اگر صفحه بسته یا اینترنت قطع شود، ممکن است ادامه آزمون دشوار شود. آیا آماده‌ای؟"))return;
   let {data:allQuestions,error:qe}=await db.from("questions").select("id,prompt,points,sort_order,category_id,options(id,option_text,sort_order)").eq("exam_id",x.id).order("sort_order");
@@ -402,7 +403,7 @@ async function start(x,selectedCategoryIds){
   let {data:a,error}=await db.from("exam_attempts").select("id,started_at,category_id").eq("exam_id",x.id).is("category_id",null).eq("user_id",user.id).eq("status","in_progress").order("started_at",{ascending:false}).limit(1).maybeSingle();
   if(error){alert("بررسی آزمون فعال ناموفق بود: "+error.message);return}
   if(!a){let created=await db.from("exam_attempts").insert({exam_id:x.id,category_id:null,user_id:user.id}).select("id,started_at,category_id").single();if(created.error){alert(created.error.message);return}a=created.data}
-  attempt=a;exam=x;currentCategory=null;currentCategoryDuration=Number(x.duration_minutes)||30;activeQuestions=qs;
+  attempt=a;exam=x;currentCategory=null;currentCategoryDuration=Math.min(Number(x.duration_minutes)||30,minutesUntilClose);activeQuestions=qs;
   try{localStorage.setItem("konkorinu:selected:"+user.id+":"+x.id,JSON.stringify([...selected]))}catch{}
   document.body.classList.add("exam-taking");window.onbeforeunload=event=>{if(attempt){event.preventDefault();event.returnValue=""}};
   document.addEventListener("keydown",blockExamEscape,true);history.pushState({konkorinuExam:true},"",location.href);window.onpopstate=()=>{if(attempt){history.pushState({konkorinuExam:true},"",location.href);message("takeMsg","خروج از آزمون تا ثبت نهایی غیرفعال است.","error")}};
