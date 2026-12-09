@@ -339,7 +339,8 @@ async function showAttemptReview(a){
  if(!canSeeAnswers){const note=document.createElement("p");note.className="muted";note.textContent="نمایش پاسخ‌های صحیح برای این آزمون هنوز فعال نشده است.";content.append(note)}
  const selected=new Map((aRes.data||[]).map(x=>[x.question_id,x.selected_option_id]));
  const keys=new Map((canSeeAnswers?(kRes.data||[]):[]).map(x=>[x.question_id,x.correct_option_id]));
- (qRes.data||[]).forEach((q,i)=>{
+ const reviewQuestions=(qRes.data||[]).filter(q=>!Array.isArray(a.question_ids)||!a.question_ids.length||a.question_ids.includes(q.id));
+ reviewQuestions.forEach((q,i)=>{
   const item=document.createElement("article");item.className="item";
   const title=document.createElement("h3");title.textContent=(i+1).toLocaleString("fa-IR")+". "+q.prompt;item.appendChild(title);
   (q.options||[]).sort((x,y)=>x.sort_order-y.sort_order).forEach(o=>{
@@ -354,7 +355,7 @@ async function showAttemptReview(a){
  })
 }
 async function myResults(){
- let {data,error}=await db.from("exam_attempts").select("id,exam_id,started_at,score,max_score,status,category_results,exams(title)").eq("user_id",user.id).order("started_at",{ascending:false});
+ let {data,error}=await db.from("exam_attempts").select("id,exam_id,started_at,score,max_score,status,category_results,question_ids,exams(title)").eq("user_id",user.id).order("started_at",{ascending:false});
  let root=$("myResults");root.innerHTML="";
  if(error){root.textContent=error.message;return}
  if(!data?.length){root.textContent="هنوز آزمونی انجام نداده‌ای.";return}
@@ -636,7 +637,7 @@ function showExamStartDialog(examData,questionCount,minutesUntilClose){
 }
 async function start(x,selectedCategoryIds){
   const now=Date.now(),opens=x.starts_at?new Date(x.starts_at).getTime():0,closes=x.ends_at?new Date(x.ends_at).getTime():Infinity;
-  const {data:previousAttempt,error:previousAttemptError}=await db.from("exam_attempts").select("id,status,started_at,category_results").eq("exam_id",x.id).eq("user_id",user.id).order("started_at",{ascending:false}).limit(1).maybeSingle();
+  const {data:previousAttempt,error:previousAttemptError}=await db.from("exam_attempts").select("id,status,started_at,category_results,question_ids").eq("exam_id",x.id).eq("user_id",user.id).order("started_at",{ascending:false}).limit(1).maybeSingle();
   if(previousAttemptError){alert("بررسی سابقه آزمون ناموفق بود؛ برای جلوگیری از ثبت تکراری، دوباره تلاش کن.");return}
   if(previousAttempt?.status==="submitted"){alert("این آزمون را قبلاً ثبت نهایی کرده‌ای و فقط می‌توانی سؤال‌ها و پاسخ‌ها را از بخش نتایج ببینی.");panel("results");await myResults();return}
   if(now<opens){alert("آزمون هنوز شروع نشده است.");return}
@@ -646,12 +647,12 @@ async function start(x,selectedCategoryIds){
   if(previousAttempt?.status==="in_progress"&&Array.isArray(previousAttempt.category_results?.selected_category_ids)){selected.clear();previousAttempt.category_results.selected_category_ids.forEach(id=>selected.add(id))}
   let {data:allQuestions,error:qe}=await db.from("questions").select("id,prompt,points,sort_order,category_id,options(id,option_text,sort_order)").eq("exam_id",x.id).order("sort_order");
   if(qe){alert("بارگذاری سؤال‌ها ناموفق بود: "+qe.message);return}
-  let qs=(allQuestions||[]).filter(q=>selected.has(q.category_id));const savedQuestionIds=previousAttempt?.category_results?.selected_question_ids;if(previousAttempt?.status==="in_progress"&&Array.isArray(savedQuestionIds)&&savedQuestionIds.length){const byId=new Map(qs.map(q=>[q.id,q]));qs=savedQuestionIds.map(id=>byId.get(id)).filter(Boolean)}else{if(x.randomize_questions)qs=shuffleList(qs);if(Number(x.question_limit)>0)qs=qs.slice(0,Number(x.question_limit))}
+  let qs=(allQuestions||[]).filter(q=>selected.has(q.category_id));const savedQuestionIds=previousAttempt?.question_ids?.length?previousAttempt.question_ids:previousAttempt?.category_results?.selected_question_ids;if(previousAttempt?.status==="in_progress"&&Array.isArray(savedQuestionIds)&&savedQuestionIds.length){const byId=new Map(qs.map(q=>[q.id,q]));qs=savedQuestionIds.map(id=>byId.get(id)).filter(Boolean)}else{if(x.randomize_questions)qs=shuffleList(qs);if(Number(x.question_limit)>0)qs=qs.slice(0,Number(x.question_limit))}
   if(!qs.length){alert("برای دسته‌های انتخاب‌شده سؤال ثبت نشده است.");return}
   if(qs.some(q=>!q.options||q.options.length!==4)){alert("یکی از سؤال‌ها چهار گزینه کامل ندارد؛ مدیر باید آزمون را اصلاح کند.");return}
   if(!await showExamStartDialog(x,qs.length,minutesUntilClose))return;
   let a=previousAttempt;
-  if(!a){let created=await db.from("exam_attempts").insert({exam_id:x.id,category_id:null,user_id:user.id,category_results:{selected_category_ids:[...selected],selected_question_ids:qs.map(q=>q.id)}}).select("id,started_at,category_id,category_results").single();if(created.error){alert(created.error.message);return}a=created.data}else{const savedSelection=await db.from("exam_attempts").update({category_results:{selected_category_ids:[...selected],selected_question_ids:qs.map(q=>q.id)}}).eq("id",a.id).eq("status","in_progress");if(savedSelection.error){alert("ذخیره دسته‌بندی‌های انتخابی ناموفق بود: "+savedSelection.error.message);return}}
+  if(!a){let created=await db.from("exam_attempts").insert({exam_id:x.id,category_id:null,user_id:user.id,category_results:{selected_category_ids:[...selected],selected_question_ids:qs.map(q=>q.id)},question_ids:qs.map(q=>q.id)}).select("id,started_at,category_id,category_results,question_ids").single();if(created.error){alert(created.error.message);return}a=created.data}else{const savedSelection=await db.from("exam_attempts").update({category_results:{selected_category_ids:[...selected],selected_question_ids:qs.map(q=>q.id)},question_ids:qs.map(q=>q.id)}).eq("id",a.id).eq("status","in_progress");if(savedSelection.error){alert("ذخیره دسته‌بندی‌های انتخابی ناموفق بود: "+savedSelection.error.message);return}}
   attempt=a;exam=x;currentCategory=null;currentCategoryDuration=(Number(x.duration_minutes)||30)+(Number(x.time_extension_minutes)||0);deadlineAt=new Date(a.started_at).getTime()+currentCategoryDuration*60000;activeQuestions=qs;
   try{localStorage.setItem("konkorinu:selected:"+user.id+":"+x.id,JSON.stringify([...selected]))}catch{}
   document.body.classList.add("exam-taking");window.onbeforeunload=null;window.onpopstate=null;
