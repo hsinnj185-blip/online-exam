@@ -24,7 +24,7 @@ await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const address = server.address();
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage();
-page.on("dialog", (dialog) => dialog.accept());
+page.on("dialog", (dialog) => { if(dialog.type()==="prompt"){const expected=dialog.message().split("\n").pop();dialog.accept(expected)}else dialog.accept() });
 
 await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", (route) => route.abort());
 await page.route("https://unpkg.com/@supabase/supabase-js@2", (route) =>
@@ -47,6 +47,8 @@ await page.addInitScript(() => {
     app_settings: [],
     exam_categories: [],
     exam_category_settings: [],
+    exam_allowed_users: [],
+    exam_activity_logs: [],
   };
   let currentUser = null;
   let storedUser = null;
