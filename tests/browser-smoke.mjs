@@ -185,6 +185,7 @@ try {
 
   stage = "login checkbox and username field";
   assert.equal(await page.locator("#loginUsername").getAttribute("placeholder"), null, "username field has no hint");
+  assert.equal(await page.locator("body").textContent().then((x) => x.includes("تأیید تیک فقط در همین تب ذخیره می‌شود")), false, "checkbox persistence note is removed");
   await page.locator("#loginHumanCheck").click();
   await page.waitForTimeout(750);
   assert.ok(await page.locator("#loginHumanCheck").isChecked(), "login checkbox verified");
@@ -194,6 +195,7 @@ try {
 
   stage = "signup form and separate checkbox";
   await page.locator("#signupModeTab").click();
+  assert.ok(await page.locator("#signupForm").evaluate((el) => el.classList.contains("auth-enter")), "signup tab animates into view");
   assert.equal(await page.locator("#signupUsername").getAttribute("placeholder"), null, "signup username field has no hint");
   await page.locator("#signupHumanCheck").click();
   await page.waitForTimeout(750);
@@ -272,8 +274,11 @@ try {
   await page.locator("#logout").click();
   await page.locator("#auth").waitFor({ state: "visible" });
   assert.equal(await page.locator("#loginUsername").inputValue(), "", "logout resets login form");
-  assert.ok(await page.locator("#loginHumanCheck").isChecked(), "login verification persists in current tab");
-  assert.ok(await page.locator("#loginHumanCheck").isDisabled(), "persisted login verification stays locked");
+  assert.ok(!(await page.locator("#loginHumanCheck").isChecked()), "login checkbox resets after logout");
+  assert.ok(!(await page.locator("#signupHumanCheck").isChecked()), "signup checkbox resets after logout");
+  await page.locator("#loginHumanCheck").click();
+  await page.waitForTimeout(750);
+  assert.ok(await page.locator("#loginHumanCheck").isChecked(), "login verification can be checked again");
   await page.locator("#loginUsername").fill("qaadmin");
   await page.locator("#loginPassword").fill("123456");
   await page.locator("#loginBtn").click();
