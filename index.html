@@ -328,14 +328,17 @@ async function showAttemptReview(a){
  const content=document.createElement("div");content.className="exam-review-content";
  card.append(heading,intro,close,content);modal.appendChild(card);document.body.appendChild(modal);
  close.onclick=()=>modal.remove();modal.addEventListener("click",e=>{if(e.target===modal)modal.remove()});
- const [qRes,aRes,kRes]=await Promise.all([
+ const [qRes,aRes,kRes,examRes]=await Promise.all([
   db.from("questions").select("id,prompt,sort_order,options(id,option_text,sort_order)").eq("exam_id",a.exam_id).order("sort_order"),
   db.from("attempt_answers").select("question_id,selected_option_id").eq("attempt_id",a.id),
-  db.from("answer_keys").select("question_id,correct_option_id")
+  db.rpc("get_exam_answer_keys_for_attempt",{p_attempt_id:a.id}),
+  db.from("exams").select("show_correct_answers_at").eq("id",a.exam_id).maybeSingle()
  ]);
  if(qRes.error||aRes.error){content.textContent="بارگذاری مرور پاسخ‌ها ناموفق بود. لطفاً دوباره تلاش کن.";return}
+ const canSeeAnswers=!examRes.error&&(!examRes.data?.show_correct_answers_at||new Date(examRes.data.show_correct_answers_at).getTime()<=Date.now());
+ if(!canSeeAnswers){const note=document.createElement("p");note.className="muted";note.textContent="نمایش پاسخ‌های صحیح برای این آزمون هنوز فعال نشده است.";content.append(note)}
  const selected=new Map((aRes.data||[]).map(x=>[x.question_id,x.selected_option_id]));
- const keys=new Map((kRes.data||[]).map(x=>[x.question_id,x.correct_option_id]));
+ const keys=new Map((canSeeAnswers?(kRes.data||[]):[]).map(x=>[x.question_id,x.correct_option_id]));
  (qRes.data||[]).forEach((q,i)=>{
   const item=document.createElement("article");item.className="item";
   const title=document.createElement("h3");title.textContent=(i+1).toLocaleString("fa-IR")+". "+q.prompt;item.appendChild(title);
@@ -582,7 +585,7 @@ async function adminLoad(){
       };
       const pick=document.createElement("input");pick.type="checkbox";pick.className="bulk-question-pick";pick.setAttribute("aria-label","انتخاب سؤال برای ویرایش گروهی");b.dataset.questionId=q.id;item.append(pick,txt,assign,approve,b);d.querySelector(".qList").appendChild(item)
     });
-    root.appendChild(d)
+    addBulkQuestionTools(d,x.id);await renderExamAdvancedControls(d,x);root.appendChild(d)
   }
   let {data:all,error:ae}=await db.from("exam_attempts").select("id,score,max_score,status,started_at,category_results,exams(title),profiles(username,full_name)").order("started_at",{ascending:false}).limit(100);
   let ar=$("allResults");ar.innerHTML="";
