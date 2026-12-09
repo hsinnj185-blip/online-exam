@@ -150,9 +150,12 @@ async function adminLoad(){
     d.querySelector(".publish").textContent=x.published?"لغو انتشار":"انتشار";
     d.querySelector(".publish").onclick=async()=>{
       if(!x.published){
-        let {data:qs,error:qe}=await db.from("questions").select("id").eq("exam_id",x.id);
+        let {data:qs,error:qe}=await db.from("questions").select("id,category_id").eq("exam_id",x.id);
         if(qe||!qs?.length){alert("برای انتشار، ابتدا سؤال اضافه کن.");return}
-        let qids=qs.map(q=>q.id);
+        if(qs.some(q=>!q.category_id)){alert("همه سؤال‌ها باید دسته‌بندی و تأیید شوند.");return}
+        let qids=qs.map(q=>q.id),cats=[...new Set(qs.map(q=>q.category_id))];
+        let {data:settings,error:se}=await db.from("exam_category_settings").select("category_id").eq("exam_id",x.id).in("category_id",cats);
+        if(se||(settings||[]).length!==cats.length){alert("برای هر دسته، تایمر آزمون را تنظیم کن.");return}
         let {data:keys,error:ke}=await db.from("answer_keys").select("question_id").in("question_id",qids);
         if(ke||(keys||[]).length!==qids.length){alert("پاسخ صحیح همه سؤال‌ها باید ثبت شده باشد.");return}
       }
