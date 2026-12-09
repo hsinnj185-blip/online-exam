@@ -223,7 +223,7 @@ try {
   assert.ok(await page.locator("#contactMenu").isVisible(), "contact menu opens");
   assert.equal(await page.locator("#contactMenu a[href='https://konkorinu.ir']").count(), 1, "website contact link is preserved");
   assert.equal(await page.locator("#contactMenu a[href='https://www.instagram.com/konkorinu/']").count(), 1, "Instagram contact link is preserved");
-  assert.equal(await page.locator("#contactMenu a[href='https://wa.me/985138768034']").count(), 1, "WhatsApp contact link is preserved");
+  assert.equal(await page.locator("#contactMenu a[href='https://wa.me/989336369006']").count(), 1, "WhatsApp contact link is preserved");
   assert.equal(await page.locator("#contactMenu a[href='tel:09336369006']").count(), 1, "support phone was added");
   await page.locator("#contactFabButton").click();
   assert.ok(await page.locator("#contactMenu").evaluate(el => el.classList.contains("hidden")), "contact menu closes");
@@ -267,8 +267,10 @@ try {
   await page.locator(".admin-tabbar button").first().click();
   assert.equal(await page.locator("#examStart").getAttribute("type"), "text", "start access date input is initialized");
   assert.ok(await page.locator("#examStart").getAttribute("readonly") !== null, "start date uses picker");
-  await page.locator("#examStart").click();
+  await page.locator("#examStart").locator("xpath=..").locator(".date-open-button").click();
   assert.ok(await page.locator(".date-picker-pop").isVisible(), "start access date picker opens when admin form is visible");
+  assert.equal(await page.locator(".date-picker-pop select[aria-label=\"انتخاب ساعت\"] option").count(), 24, "hour selector uses a full 24-hour clock");
+  assert.equal(await page.locator(".date-picker-pop select[aria-label=\"انتخاب دقیقه\"] option").count(), 60, "minute selector offers all minutes");
   const popupBounds = await page.locator(".date-picker-pop").boundingBox();
   const confirmBounds = await page.locator(".date-picker-pop .date-confirm").boundingBox();
   const viewportHeight = await page.evaluate(() => window.innerHeight);
