@@ -221,7 +221,7 @@ try {
   await page.locator("#takePanel").waitFor({ state: "visible" });
   await page.locator("#questions input[type=radio]").first().check();
   await page.waitForTimeout(250);
-  assert.ok((await page.locator("#takeMsg").textContent()).includes("ذخیره پاسخ"), "answer autosave");
+  assert.ok((await page.locator("#takeMsg").textContent()).includes("پاسخ ذخیره شد"), "answer autosave");
 
   stage = "resume and restore answer";
   await page.locator("#back").click();
