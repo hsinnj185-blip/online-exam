@@ -268,17 +268,15 @@ try {
   await page.locator("#examsTab").click();
   await page.locator("#examsPanel button").first().waitFor({ state: "visible" });
 
-  stage = "logout reset and username login";
+  stage = "logout then login using username and password only";
   await page.locator("#logout").click();
   await page.locator("#auth").waitFor({ state: "visible" });
-  assert.equal(await page.locator("#username").inputValue(), "", "logout resets auth form");
-  assert.ok(!(await page.locator("#humanCheck").isChecked()), "logout resets human checkbox");
-  await page.locator("#humanCheck").click();
-  await page.waitForTimeout(850);
-  await page.locator("#username").fill("qaadmin");
-  await page.locator("#phone").fill("٠٩١٢٣٤٥٦٧٨٩");
-  await page.locator("#password").fill("123456");
-  await page.locator("#authBtn").click();
+  assert.equal(await page.locator("#loginUsername").inputValue(), "", "logout resets login form");
+  assert.ok(await page.locator("#loginHumanCheck").isChecked(), "login verification persists in current tab");
+  assert.ok(await page.locator("#loginHumanCheck").isDisabled(), "persisted login verification stays locked");
+  await page.locator("#loginUsername").fill("qaadmin");
+  await page.locator("#loginPassword").fill("123456");
+  await page.locator("#loginBtn").click();
   await page.locator("#app").waitFor({ state: "visible" });
   await page.locator("#logout").click();
 
