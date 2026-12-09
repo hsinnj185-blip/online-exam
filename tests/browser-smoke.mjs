@@ -34,6 +34,7 @@ await page.addInitScript(() => {
     app_settings: [],
   };
   let currentUser = null;
+  let storedUser = null;
   let session = null;
   let next = 0;
   let authListener = null;
@@ -128,11 +129,14 @@ await page.addInitScript(() => {
   const db = {
     auth: {
       async signInWithPassword() {
-        if (!currentUser) return { data: { user: null, session: null }, error: { message: "No user" } };
+        if (!storedUser) return { data: { user: null, session: null }, error: { message: "No user" } };
+        currentUser = storedUser; session = { access_token: "mock-token", user: currentUser };
+        if (authListener) authListener("SIGNED_IN", session);
         return { data: { user: currentUser, session }, error: null };
       },
       async signUp({ options }) {
         currentUser = { id: id(), email: "mock@accounts.online-exam.invalid" };
+        storedUser = currentUser;
         session = { access_token: "mock-token", user: currentUser };
         rows.profiles.push({ id: currentUser.id, username: options.data.username, full_name: options.data.full_name, role: "admin", phone: null });
         if (authListener) authListener("SIGNED_IN", session);
@@ -227,13 +231,27 @@ try {
   assert.equal(await page.locator("#adminExams .item").count(), 1, "attempt history protects exam deletion");
   await page.locator("#adminExams .qList button").first().click();
   assert.equal(await page.locator("#adminExams .qList button").count(), 1, "attempt history protects question deletion");
+  await page.locator("#adminExams .add").first().click();
+  assert.ok(await page.locator("#adminExams .questionForm").first().evaluate((el) => el.classList.contains("hidden")), "published exam blocks question editing");
+  await page.locator("#adminExams .publish").first().click();
+  await page.locator("#examsPanel .card").waitFor({ state: "hidden" }).catch(() => {});
+  await page.locator("#adminExams .publish").first().click();
+  await page.locator("#examsPanel button").first().waitFor();
 
   await page.locator("#logout").click();
   await page.locator("#auth").waitFor({ state: "visible" });
   assert.equal(await page.locator("#username").inputValue(), "", "logout resets auth form");
   assert.ok(!(await page.locator("#humanCheck").isChecked()), "logout resets human checkbox");
+  await page.locator("#humanCheck").check();
+  await page.waitForTimeout(850);
+  await page.locator("#username").fill("qaadmin");
+  await page.locator("#phone").fill("09123456789");
+  await page.locator("#password").fill("123456");
+  await page.locator("#authBtn").click();
+  await page.locator("#app").waitFor({ state: "visible" });
+  await page.locator("#logout").click();
 
-  console.log("PASS: browser smoke test covered theme, auth, support, exam creation, question/options, publishing, attempt resume/autosave/submission, results, history guards, and logout.");
+  console.log("PASS: browser smoke test covered theme, signup/login/logout, support, exam creation, question/options, publish/unpublish, attempt resume/autosave/submission, results, and history guards.");
 } finally {
   await browser.close();
   await new Promise((resolve) => server.close(resolve));
