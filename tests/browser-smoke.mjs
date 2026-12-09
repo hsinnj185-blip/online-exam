@@ -214,18 +214,34 @@ try {
   assert.ok(await page.locator("#themeToggle svg").count() === 1, "theme button uses inline SVG");
   assert.equal(await page.locator("#examStart").getAttribute("type"), "text", "exam schedule uses Persian date input");
   assert.ok(await page.locator("#examStart").getAttribute("data-jalali-date"), "Persian calendar input is initialized");
+  assert.ok(await page.locator("#examStart").isReadOnly(), "admin selects date/time instead of typing");
+  await page.locator("#examStart").locator("xpath=..").locator("button.date-open-button").click();
+  assert.ok(await page.locator(".date-picker-pop").isVisible(), "Persian date-time picker opens");
+  assert.equal(await page.locator(".date-picker-pop select").count(), 2, "hour and minute are selectable");
+  const calendarBounds = await page.locator(".date-picker-pop").boundingBox();
+  assert.ok(calendarBounds && calendarBounds.y + calendarBounds.height <= 844, "calendar is within viewport");
+  await page.locator(".date-picker-pop .date-confirm").click();
   await page.locator("#themeToggle").click();
   assert.ok(await page.locator("body").evaluate((el) => el.classList.contains("dark")), "dark mode toggle");
   await page.locator("#themeToggle").click();
   assert.ok(!(await page.locator("body").evaluate((el) => el.classList.contains("dark"))), "light mode toggle");
 
-  assert.equal(await page.locator("#contactFabButton").getAttribute("href"), "tel:09336369006", "floating contact button calls support directly");
-  assert.equal(await page.locator("#contactMenu a").count(), 0, "floating contact does not open a link list");
+  assert.equal(await page.locator("#contactFabButton").getAttribute("type"), "button", "floating contact opens contact choices");
+  await page.locator("#contactFabButton").click();
+  assert.ok(await page.locator("#contactMenu").isVisible(), "contact menu opens");
+  assert.equal(await page.locator("#contactMenu a[href='https://konkorinu.ir']").count(), 1, "website contact link is preserved");
+  assert.equal(await page.locator("#contactMenu a[href='https://www.instagram.com/konkorinu/']").count(), 1, "Instagram contact link is preserved");
+  assert.equal(await page.locator("#contactMenu a[href='https://wa.me/985138768034']").count(), 1, "WhatsApp contact link is preserved");
+  assert.equal(await page.locator("#contactMenu a[href='tel:09336369006']").count(), 1, "support phone was added");
+  await page.locator("#contactFabButton").click();
+  assert.ok(await page.locator("#contactMenu").evaluate(el => el.classList.contains("hidden")), "contact menu closes");
 
   stage = "login checkbox and username field";
   assert.equal(await page.locator("#loginUsername").getAttribute("placeholder"), null, "username field has no hint");
   assert.equal(await page.locator("body").textContent().then((x) => x.includes("تأیید تیک فقط در همین تب ذخیره می‌شود")), false, "checkbox persistence note is removed");
+  assert.ok(await page.locator("#loginBtn").isDisabled(), "login remains disabled before CAPTCHA");
   await page.locator("#loginHumanCheck").click();
+  assert.ok(await page.locator("#loginBtn").isDisabled(), "login remains disabled while CAPTCHA is checking");
   await page.waitForTimeout(750);
   assert.ok(await page.locator("#loginHumanCheck").isChecked(), "login checkbox verified");
   assert.ok(await page.locator("#loginHumanCheck").isDisabled(), "login checkbox locks after verification");
@@ -236,7 +252,9 @@ try {
   await page.locator("#signupModeTab").click();
   assert.ok(await page.locator("#signupForm").evaluate((el) => el.classList.contains("auth-enter")), "signup tab animates into view");
   assert.equal(await page.locator("#signupUsername").getAttribute("placeholder"), null, "signup username field has no hint");
+  assert.ok(await page.locator("#signupBtn").isDisabled(), "signup remains disabled before CAPTCHA");
   await page.locator("#signupHumanCheck").click();
+  assert.ok(await page.locator("#signupBtn").isDisabled(), "signup remains disabled while CAPTCHA is checking");
   await page.waitForTimeout(750);
   assert.ok(await page.locator("#signupHumanCheck").isChecked(), "signup checkbox verified");
   assert.ok(await page.locator("#signupHumanCheck").isDisabled(), "signup checkbox locks after verification");
@@ -265,7 +283,7 @@ try {
   await page.locator(".admin-tabbar button").first().click();
   await page.locator("#title").fill("QA test exam");
   await page.locator("#duration").fill("5");
-  await page.locator("#newExam button").click();
+  await page.locator('#newExam button[type="submit"]').click();
   await page.locator("#adminExams .item").first().waitFor();
   await page.locator("#adminExams .add").first().click();
   const questionForm = page.locator("#adminExams .questionForm").first();
