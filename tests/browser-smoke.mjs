@@ -129,20 +129,14 @@ await page.addInitScript(() => {
 
   const db = {
     auth: {
-      async signInWithPassword() {
+      async signInWithPassword({ email, password } = {}) {
+        if (storedUser && email && storedUser.email !== email) return { data: { user: null, session: null }, error: { message: "Invalid login" } };
         if (!storedUser) return { data: { user: null, session: null }, error: { message: "No user" } };
         currentUser = storedUser; session = { access_token: "mock-token", user: currentUser };
         if (authListener) authListener("SIGNED_IN", session);
         return { data: { user: currentUser, session }, error: null };
       },
-      async signUp({ options }) {
-        currentUser = { id: id(), email: "mock@accounts.online-exam.invalid" };
-        storedUser = currentUser;
-        session = { access_token: "mock-token", user: currentUser };
-        rows.profiles.push({ id: currentUser.id, username: options.data.username, full_name: options.data.full_name, role: "admin", phone: null });
-        if (authListener) authListener("SIGNED_IN", session);
-        return { data: { user: currentUser, session }, error: null };
-      },
+      async signUp() { return { data: { user: null, session: null }, error: { message: "Use register-user function" } }; },
       async getUser() { return { data: { user: currentUser }, error: null }; },
       async getSession() { return { data: { session }, error: null }; },
       async signOut() {
@@ -153,6 +147,15 @@ await page.addInitScript(() => {
       onAuthStateChange(callback) {
         authListener = callback;
         return { data: { subscription: { unsubscribe() {} } } };
+      },
+    },
+    functions: {
+      async invoke(name, { body } = {}) {
+        if (name !== "register-user") return { data: null, error: { message: "Unknown function" } };
+        currentUser = { id: id(), email: "u" + Array.from(body.username).map(ch => ch.charCodeAt(0).toString(16).padStart(2, "0")).join("") + "@accounts.online-exam.invalid" };
+        storedUser = currentUser;
+        rows.profiles.push({ id: currentUser.id, username: body.username, full_name: body.username, role: "admin", phone: body.phone });
+        return { data: { ok: true }, error: null };
       },
     },
     from(table) { return builder(table); },
@@ -180,19 +183,28 @@ try {
   await page.locator("#themeToggle").click();
   assert.ok(!(await page.locator("body").evaluate((el) => el.classList.contains("dark"))), "light mode toggle");
 
-  stage = "animated human checkbox";
-  await page.locator("#humanCheck").click();
-  await page.waitForTimeout(850);
-  assert.ok(await page.locator("#humanCheck").isChecked(), "simple checkbox confirmation");
-  assert.ok(await page.locator("#humanCheck").isDisabled(), "verified human checkbox is locked");
-  await page.locator("#humanCheck").evaluate((el) => { if (!el.disabled) el.click(); });
-  assert.ok(await page.locator("#humanCheck").isChecked(), "verified checkbox cannot be unticked");
+  stage = "login checkbox and username field";
+  assert.equal(await page.locator("#loginUsername").getAttribute("placeholder"), null, "username field has no hint");
+  await page.locator("#loginHumanCheck").click();
+  await page.waitForTimeout(750);
+  assert.ok(await page.locator("#loginHumanCheck").isChecked(), "login checkbox verified");
+  assert.ok(await page.locator("#loginHumanCheck").isDisabled(), "login checkbox locks after verification");
+  await page.locator("#loginHumanCheck").evaluate((el) => { if (!el.disabled) el.click(); });
+  assert.ok(await page.locator("#loginHumanCheck").isChecked(), "login checkbox cannot be unticked");
+
+  stage = "signup form and separate checkbox";
+  await page.locator("#signupModeTab").click();
+  assert.equal(await page.locator("#signupUsername").getAttribute("placeholder"), null, "signup username field has no hint");
+  await page.locator("#signupHumanCheck").click();
+  await page.waitForTimeout(750);
+  assert.ok(await page.locator("#signupHumanCheck").isChecked(), "signup checkbox verified");
+  assert.ok(await page.locator("#signupHumanCheck").isDisabled(), "signup checkbox locks after verification");
 
   stage = "signup and profile boot";
-  await page.locator("#username").fill("qaadmin");
-  await page.locator("#phone").fill("۰۹۱۲۳۴۵۶۷۸۹");
-  await page.locator("#password").fill("123456");
-  await page.locator("#authBtn").click();
+  await page.locator("#signupUsername").fill("qaadmin");
+  await page.locator("#signupPhone").fill("۰۹۱۲۳۴۵۶۷۸۹");
+  await page.locator("#signupPassword").fill("123456");
+  await page.locator("#signupBtn").click();
   await page.locator("#app").waitFor({ state: "visible" });
   assert.equal(await page.locator("#profilePhone").textContent().then((x) => x.includes("09123456789")), true, "profile phone");
 
