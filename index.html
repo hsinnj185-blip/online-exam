@@ -390,6 +390,8 @@ async function adminLoad(){
   all.forEach(a=>{let d=document.createElement("div");d.className="item";d.textContent=(a.profiles?.username||a.profiles?.full_name||"کاربر")+" · "+(a.exams?.title||"آزمون")+" · "+(a.status==="submitted"?Math.round(Number(a.score||0)/Math.max(1,Number(a.max_score||0))*100)+"٪":"در حال انجام")+" · "+faDateTime(a.started_at);ar.appendChild(d)});await refreshAttendance()
 }
 async function start(x,selectedCategoryIds){
+  const now=Date.now(),opens=x.starts_at?new Date(x.starts_at).getTime():0,closes=x.ends_at?new Date(x.ends_at).getTime():Infinity;
+  if(now<opens){alert("آزمون هنوز شروع نشده است.");return}if(now>closes){alert("مهلت ورود به این آزمون تمام شده است.");return}
   const selected=new Set(selectedCategoryIds||[]);if(!selected.size){alert("حداقل یک دسته‌بندی را برای آزمون انتخاب کن.");return}
   if(!confirm("توجه: با شروع آزمون، زمان کل شروع می‌شود و دکمه خروج غیرفعال خواهد شد. برای حفظ شرایط آزمون، از صفحه خارج نشو. اگر صفحه بسته یا اینترنت قطع شود، ممکن است ادامه آزمون دشوار شود. آیا آماده‌ای؟"))return;
   let {data:allQuestions,error:qe}=await db.from("questions").select("id,prompt,points,sort_order,category_id,options(id,option_text,sort_order)").eq("exam_id",x.id).order("sort_order");
