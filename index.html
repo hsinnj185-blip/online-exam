@@ -326,7 +326,7 @@ async function listExams(){
   settings.forEach(s=>{const row=document.createElement("div");row.className="item category-choice";const name=document.createElement("strong");name.textContent=categoryNames.get(s.category_id)||"دسته‌بندی";const status=document.createElement("span");status.className="muted";const toggle=document.createElement("button");toggle.type="button";toggle.className="alt category-toggle";const update=()=>{const on=selected.has(s.category_id);row.classList.toggle("selected",on);status.textContent=on?"این دسته در آزمون تو فعال است":"این دسته را برای آزمون انتخاب نکرده‌ای";toggle.textContent=on?"این دسته را نمی‌خواهم":"این دسته را انتخاب می‌کنم";toggle.setAttribute("aria-pressed",String(on));try{localStorage.setItem(savedKey,JSON.stringify([...selected]))}catch{}};toggle.onclick=()=>{if(selected.has(s.category_id))selected.delete(s.category_id);else selected.add(s.category_id);update()};row.append(name,status,toggle);choices.appendChild(row);update()});
   if(!settings.length)choices.textContent="مدیر هنوز دسته‌ای به این آزمون اضافه نکرده است.";
   const btn=card.querySelector(".exam-start"),startAt=x.starts_at?new Date(x.starts_at).getTime():0,endAt=x.ends_at?new Date(x.ends_at).getTime():Infinity,previousAttempt=attemptByExam.get(x.id);
-  const refresh=()=>{const now=Date.now(),open=now>=startAt&&now<=endAt;let countdown="آزمون آماده شروع است";if(now<startAt){const seconds=Math.ceil((startAt-now)/1000);countdown="شروع آزمون تا "+formatCountdown(seconds)+" مانده";}else if(now>endAt)countdown="زمان دسترسی آزمون تمام شده";if(x.starts_at&&now<startAt)countdown+=" · "+faDateTime(x.starts_at);card.querySelector(".exam-countdown").textContent=countdown;card.querySelector(".exam-duration").textContent="زمان کل آزمون: "+Number(x.duration_minutes).toLocaleString("fa-IR")+" دقیقه";btn.disabled=(!open&&previousAttempt?.status!=="in_progress")||!settings.length||selected.size===0||!!userAttemptsError||previousAttempt?.status==="submitted";btn.textContent=previousAttempt?.status==="submitted"?"آزمون قبلاً ثبت شده":previousAttempt?.status==="in_progress"?"ادامه آزمون":open?"شروع آزمون کامل":now<startAt?"در انتظار شروع":"آزمون بسته است";btn.dataset.startAt=String(startAt)};
+  const refresh=()=>{const now=Date.now(),open=now>=startAt&&now<=endAt;let countdown="آزمون آماده شروع است";if(now<startAt){const seconds=Math.ceil((startAt-now)/1000);countdown="شروع آزمون تا "+formatCountdown(seconds)+" مانده";}else if(now>endAt)countdown="زمان دسترسی آزمون تمام شده";if(x.starts_at&&now<startAt)countdown+=" · "+faDateTime(x.starts_at);card.querySelector(".exam-countdown").textContent=countdown;card.querySelector(".exam-duration").textContent="زمان کل آزمون: "+Number(x.duration_minutes).toLocaleString("fa-IR")+" دقیقه";const emergencyLocked=!!x.emergency_locked;btn.disabled=emergencyLocked||(!open&&previousAttempt?.status!=="in_progress")||!settings.length||selected.size===0||!!userAttemptsError||previousAttempt?.status==="submitted";btn.textContent=emergencyLocked?"قفل اضطراری فعال":previousAttempt?.status==="submitted"?"آزمون قبلاً ثبت شده":previousAttempt?.status==="in_progress"?"ادامه آزمون":open?"شروع آزمون کامل":now<startAt?"در انتظار شروع":"آزمون بسته است";btn.dataset.startAt=String(startAt)};
   refresh();card._refreshExam=refresh;btn.onclick=()=>{try{localStorage.setItem(savedKey,JSON.stringify([...selected]))}catch{}start(x,[...selected])};root.appendChild(card);
  }
  if(examListTick)clearInterval(examListTick);examListTick=setInterval(()=>{document.querySelectorAll(".exam-list-card").forEach(card=>card._refreshExam?.())},1000);
@@ -510,10 +510,21 @@ async function loadAdminActivityReport(){
 function addBulkQuestionTools(card,examId){
   const list=card.querySelector(".qList");if(!list||list.querySelector(".bulk-question-tools"))return;
   const wrap=document.createElement("div");wrap.className="item bulk-question-tools";
-  const category=document.createElement("select");const blank=new Option("دسته‌بندی جدید برای سؤال‌های انتخاب‌شده","");category.add(blank);allCategories.forEach(c=>category.add(new Option(c.name,c.id)));
+  const category=document.createElement("select");const blank=new Option("دسته‌بندی را تغییر نده","");category.add(blank);allCategories.forEach(c=>category.add(new Option(c.name,c.id)));
+  const points=document.createElement("input");points.type="number";points.min="0";points.max="1000";points.step="0.25";points.placeholder="امتیاز جدید (اختیاری)";points.setAttribute("aria-label","امتیاز جدید سؤال‌های انتخاب‌شده");
   const apply=document.createElement("button");apply.type="button";apply.textContent="اعمال ویرایش گروهی";apply.className="alt";
-  apply.onclick=async()=>{const ids=[...list.querySelectorAll(".bulk-question-pick:checked")].map((el)=>el.closest(".item")?.querySelector("button.red")?.dataset.questionId).filter(Boolean);if(!ids.length||!category.value){alert("سؤال‌ها و دسته‌بندی را انتخاب کن.");return}if(!await confirmSensitiveAction("ویرایش گروهی سؤال‌ها","تغییر دسته‌بندی "+ids.length+" سؤال"))return;const {error}=await db.from("questions").update({category_id:category.value}).in("id",ids);if(error){alert(error.message);return}alert("دسته‌بندی سؤال‌های انتخاب‌شده تغییر کرد.");await adminLoad()};
-  wrap.append(category,apply);list.prepend(wrap);
+  apply.onclick=async()=>{
+    const ids=[...list.querySelectorAll(".bulk-question-pick:checked")].map(el=>el.closest(".item")?.querySelector("button.red")?.dataset.questionId).filter(Boolean);
+    if(!ids.length){alert("ابتدا سؤال‌ها را انتخاب کن.");return}
+    const patch={};if(category.value)patch.category_id=category.value;
+    if(points.value.trim()){const value=Number(points.value);if(!Number.isFinite(value)||value<0||value>1000){alert("امتیاز باید بین صفر تا ۱۰۰۰ باشد.");return}patch.points=value}
+    if(!Object.keys(patch).length){alert("حداقل یک مورد برای ویرایش انتخاب کن.");return}
+    if(!await confirmSensitiveAction("ویرایش گروهی سؤال‌ها","تغییر "+Object.keys(patch).join(" و ")+" برای "+ids.length+" سؤال"))return;
+    const {error}=await db.from("questions").update(patch).in("id",ids);
+    if(error){alert("ویرایش گروهی انجام نشد: "+error.message);return}
+    alert("ویرایش "+ids.length+" سؤال با موفقیت ذخیره شد.");await adminLoad()
+  };
+  wrap.append(category,points,apply);list.prepend(wrap);
 }
 async function publishDueExams(){
   if(profile?.role!=="admin")return;
@@ -650,6 +661,7 @@ function showExamStartDialog(examData,questionCount,minutesUntilClose){
   });
 }
 async function start(x,selectedCategoryIds){
+  if(x.emergency_locked){alert("این آزمون با قفل اضطراری مدیر متوقف شده است.");return}
   const now=Date.now(),opens=x.starts_at?new Date(x.starts_at).getTime():0,closes=x.ends_at?new Date(x.ends_at).getTime():Infinity;
   const {data:previousAttempt,error:previousAttemptError}=await db.from("exam_attempts").select("id,status,started_at,category_results,question_ids").eq("exam_id",x.id).eq("user_id",user.id).order("started_at",{ascending:false}).limit(1).maybeSingle();
   if(previousAttemptError){alert("بررسی سابقه آزمون ناموفق بود؛ برای جلوگیری از ثبت تکراری، دوباره تلاش کن.");return}
