@@ -4,9 +4,21 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const staticFiles = {
+  "/": ["../index.html", "text/html; charset=utf-8"],
+  "/index.html": ["../index.html", "text/html; charset=utf-8"],
+  "/manifest.json": ["../manifest.json", "application/manifest+json"],
+  "/sw.js": ["../sw.js", "text/javascript; charset=utf-8"],
+  "/offline.html": ["../offline.html", "text/html; charset=utf-8"],
+  "/icons/icon.svg": ["../icons/icon.svg", "image/svg+xml"],
+  "/icons/icon-192.png": ["../icons/icon-192.png", "image/png"],
+  "/icons/icon-512.png": ["../icons/icon-512.png", "image/png"],
+};
 const server = http.createServer((req, res) => {
-  res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-  res.end(html);
+  const pathname = new URL(req.url, "http://localhost").pathname;
+  const entry = staticFiles[pathname] || staticFiles["/"];
+  res.writeHead(200, { "content-type": entry[1], "cache-control": "no-store" });
+  res.end(fs.readFileSync(new URL(entry[0], import.meta.url)));
 });
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const address = server.address();
@@ -179,6 +191,12 @@ let stage = "browser launch";
 try {
   stage = "initial page and theme controls";
   await page.goto("http://127.0.0.1:" + address.port + "/");
+  assert.ok(await page.locator('link[rel="manifest"]').count(), "PWA manifest is linked");
+  const pwaManifest = await (await page.request.get("http://127.0.0.1:" + address.port + "/manifest.json")).json();
+  assert.equal(pwaManifest.name, "آزمون کنکورینو", "PWA name");
+  assert.ok(pwaManifest.icons.some(icon => icon.sizes === "192x192"), "192px install icon");
+  assert.ok(await page.request.get("http://127.0.0.1:" + address.port + "/sw.js").then(response => response.ok()), "service worker is served");
+  await page.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration()), null, { timeout: 8000 });
   assert.ok(await page.locator("#themeToggle svg").count() === 1, "theme button uses inline SVG");
   await page.locator("#themeToggle").click();
   assert.ok(await page.locator("body").evaluate((el) => el.classList.contains("dark")), "dark mode toggle");
