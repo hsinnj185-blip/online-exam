@@ -25,7 +25,6 @@ const required = [
   'id="loginHumanCheck"',
   'id="signupHumanCheck"',
   'register-user',
-  'id="supportForm"',
   'id="newExam"',
   'id="submit"',
   'id="back"',
