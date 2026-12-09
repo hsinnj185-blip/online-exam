@@ -116,7 +116,7 @@ await page.addInitScript(() => {
         const values = Array.isArray(payload) ? payload : [payload];
         result = values.map((value) => {
           const row = { id: id(), created_at: new Date().toISOString(), ...value };
-          if (table === "exams") { row.published = false; row.created_by = currentUser?.id; row.archived = false; row.starts_at = null; row.ends_at = null; }
+          if (table === "exams") { row.published = false; row.created_by = currentUser?.id; row.archived = false; row.starts_at = value.starts_at ?? null; row.ends_at = value.ends_at ?? null; }
           if (table === "questions") { row.points = 1; row.created_at = new Date().toISOString(); }
           if (table === "exam_attempts") { row.started_at = new Date().toISOString(); row.status = "in_progress"; }
           tableRows.push(row);
