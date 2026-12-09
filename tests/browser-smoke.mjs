@@ -234,7 +234,7 @@ try {
   await page.locator("#adminExams .add").first().click();
   assert.ok(await page.locator("#adminExams .questionForm").first().evaluate((el) => el.classList.contains("hidden")), "published exam blocks question editing");
   await page.locator("#adminExams .publish").first().click();
-  await page.locator("#examsPanel .card").waitFor({ state: "hidden" }).catch(() => {});
+  await page.waitForFunction(() => document.querySelector("#examsPanel").textContent.includes("هنوز آزمون منتشرشده‌ای وجود ندارد"));
   await page.locator("#adminExams .publish").first().click();
   await page.locator("#examsPanel button").first().waitFor();
 
