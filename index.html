@@ -255,7 +255,21 @@ async function loadAdminCategories(){
  allCategories=data||[];
  allCategories.forEach(cat=>{const row=document.createElement("div");row.className="item row";const label=document.createElement("span");label.textContent=cat.name;const del=document.createElement("button");del.type="button";del.className="red";del.textContent="حذف";del.onclick=async()=>{if(profile?.role!=="admin"){message("categoryMsg","برای مدیریت دسته‌بندی‌ها با حساب admin وارد شو.","error");return}if(!confirm("دسته حذف شود؟ سؤال‌های وابسته بدون دسته باقی می‌مانند."))return;del.disabled=true;const {error}=await db.from("exam_categories").delete().eq("id",cat.id);if(error){message("categoryMsg","حذف دسته‌بندی ناموفق بود: "+error.message,"error");del.disabled=false;return}message("categoryMsg","دسته‌بندی حذف شد.","good");await loadAdminCategories()};row.append(label,del);root.appendChild(row)})
 }
-$("categoryForm").onsubmit=async e=>{e.preventDefault();const name=$("categoryName").value.trim();if(profile?.role!=="admin"){message("categoryMsg","این حساب مدیر نیست. از حساب admin وارد شو.","error");return}if(!name){message("categoryMsg","نام دسته‌بندی را وارد کن.","error");return}const submit=$("categoryForm").querySelector("button[type=submit],button:not([type])");if(submit)submit.disabled=true;const {error}=await db.from("exam_categories").insert({name});if(submit)submit.disabled=false;if(error){const detail=error.code==="42501"?"دسترسی مدیر در دیتابیس تأیید نشد. با حساب admin وارد شو.":error.code==="23505"?"این دسته‌بندی قبلاً ثبت شده است.":error.message;message("categoryMsg","ثبت دسته‌بندی ناموفق بود: "+detail,"error");return}message("categoryMsg","دسته‌بندی ساخته شد.","good");$("categoryForm").reset();await loadAdminCategories()};
+$("categoryForm").onsubmit=async e=>{
+ e.preventDefault();const name=$("categoryName").value.trim();if(!name){message("categoryMsg","نام دسته‌بندی را وارد کن.","error");return}
+ const submit=$("categoryForm").querySelector("button[type=submit],button:not([type])");if(submit)submit.disabled=true;
+ try{
+  const refreshed=await db.auth.refreshSession();if(refreshed.error)throw refreshed.error;
+  const {data:{user:activeUser},error:userError}=await db.auth.getUser();if(userError||!activeUser)throw new Error("نشست ورود منقضی شده؛ خارج شو و دوباره با admin وارد شو.");
+  const {data:activeProfile,error:profileError}=await db.from("profiles").select("id,username,role").eq("id",activeUser.id).maybeSingle();
+  if(profileError||!activeProfile)throw new Error("پروفایل حساب فعلی از دیتابیس خوانده نشد.");
+  profile=activeProfile;
+  if(activeProfile.role!=="admin")throw new Error("حساب فعلی («"+(activeProfile.username||"نامشخص")+"») مدیر نیست. از حساب admin خارج شو و وارد شو.");
+  const {error}=await db.from("exam_categories").insert({name});
+  if(error){if(error.code==="23505")throw new Error("این دسته‌بندی قبلاً ثبت شده است.");if(error.code==="42501")throw new Error("سیاست دسترسی دیتابیس حساب فعلی را مدیر تشخیص نداد. از حساب admin خارج شو، دوباره وارد شو و صفحه را تازه‌سازی کن.");throw error}
+  message("categoryMsg","دسته‌بندی ساخته شد.","good");$("categoryName").value="";await loadAdminCategories()
+ }catch(error){message("categoryMsg","ثبت دسته‌بندی ناموفق بود: "+(error.message||"خطای نامشخص"),"error")}finally{if(submit)submit.disabled=false}
+};
 async function archiveExpiredExams(){const now=new Date().toISOString();const {data}=await db.from("exams").select("id,ends_at,archived");const expired=(data||[]).filter(x=>x.archived!==true&&x.ends_at&&new Date(x.ends_at).getTime()<Date.now());if(expired.length)await db.from("exams").update({archived:true,archived_at:now,published:false}).in("id",expired.map(x=>x.id))}
 async function loadArchivedExams(){
  const root=$("archivedExams");root.innerHTML="";const {data,error}=await db.from("exams").select("id,title,archived_at").eq("archived",true).order("archived_at",{ascending:false});
