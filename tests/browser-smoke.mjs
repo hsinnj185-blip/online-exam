@@ -377,7 +377,7 @@ try {
   await page.locator("#submit").click();
   await page.waitForFunction(() => document.querySelector("#takeMsg").textContent.includes("Attempt is not writable"));
   assert.equal(await page.locator("#submit").isDisabled(), false, "submit button re-enables after failed submission");
-  assert.equal(window.__mockRows.exam_attempts[0].status, "in_progress", "failed submit leaves attempt active for retry");
+  assert.equal(await page.evaluate(() => window.__mockRows.exam_attempts[0].status), "in_progress", "failed submit leaves attempt active for retry");
   await page.locator("#submit").click();
   await page.locator("#resultsPanel").waitFor({ state: "visible" });
   assert.ok((await page.locator("#myResults").textContent()).includes("1"), "exam submission and result");
