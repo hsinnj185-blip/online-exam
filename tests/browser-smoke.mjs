@@ -171,6 +171,11 @@ await page.addInitScript(() => {
     },
     functions: {
       async invoke(name, { body } = {}) {
+        if (name === "admin-create-category") {
+          const category = { id: id(), name: body.name, created_at: new Date().toISOString() };
+          rows.exam_categories.push(category);
+          return { data: { category }, error: null };
+        }
         if (name !== "register-user") return { data: null, error: { message: "Unknown function" } };
         currentUser = { id: id(), email: "u" + Array.from(body.username).map(ch => ch.charCodeAt(0).toString(16).padStart(2, "0")).join("") + "@accounts.online-exam.invalid" };
         storedUser = currentUser;
@@ -206,6 +211,14 @@ let stage = "browser launch";
 try {
   stage = "initial page and theme controls";
   await page.goto("http://127.0.0.1:" + address.port + "/");
+  const supportLink = page.locator('#contactMenu a[href^="tel:"]');
+  assert.equal(await supportLink.getAttribute("href"), "tel:09336369006", "support button calls the saved support number");
+  assert.ok(!(await supportLink.innerText()).includes("09336369006"), "support phone number is not printed in the menu");
+  await page.locator("#contactFabButton").click();
+  await page.locator("#contactMenu.menu-visible").waitFor();
+  await page.locator("#contactFabButton").click();
+  assert.equal(await page.locator("#contactMenu").getAttribute("aria-hidden"), "true", "contact menu begins closing accessibly");
+  await page.locator("#contactMenu.hidden").waitFor({ timeout: 2000 });
   assert.ok(await page.locator('link[rel="manifest"]').count(), "PWA manifest is linked");
   const pwaManifest = await (await page.request.get("http://127.0.0.1:" + address.port + "/manifest.json")).json();
   assert.equal(pwaManifest.name, "آزمون کنکورینو", "PWA name");
