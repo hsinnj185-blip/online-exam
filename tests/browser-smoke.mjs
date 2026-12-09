@@ -87,6 +87,9 @@ await page.addInitScript(() => {
       then(resolve, reject) { return execute(false).then(resolve, reject); },
     };
     function execute(single) {
+      if (action === "select" && table === "exam_category_settings" && window.__failCategorySettingsRead) {
+        return Promise.resolve({ data: null, error: { message: "permission denied for table exam_category_settings" }, count: null });
+      }
       let tableRows = rows[table];
       let found = tableRows.filter((row) => matches(row, filters, inFilters) && gteFilters.every(([key,value]) => row[key] != null && new Date(row[key]).getTime() >= new Date(value).getTime()));
       if (ordering) {
@@ -277,6 +280,7 @@ try {
 
   stage = "admin panel and categorized sections";
   await page.locator("#adminPanel").waitFor({ state: "visible" });
+  assert.ok(await page.locator("#contactFab").evaluate(el => getComputedStyle(el).display === "none"), "floating contact button is hidden in admin");
   assert.ok(await page.locator(".admin-tabbar button").count() >= 5, "admin sections grouped into tabs");
   await page.locator(".admin-tabbar button").first().click();
   assert.equal(await page.locator("#examStartDisplay").count(), 1, "start access date-time field exists");
@@ -334,6 +338,13 @@ try {
   await categoryAssignment.locator(".examCategorySelect").selectOption({ index: 1 });
   await categoryAssignment.locator("button").click();
   await page.locator("#adminExams .publish").first().click();
+  stage = "published exam remains visible when category settings query errors";
+  await page.evaluate(async () => { window.__failCategorySettingsRead = true; await listExams(); });
+  await page.locator("#examsPanel .exam-list-card").first().waitFor();
+  assert.ok((await page.locator("#examsPanel .exam-list-card").first().textContent()).includes("QA test exam"), "published exam card stays visible on settings read error");
+  assert.ok((await page.locator("#examsPanel .exam-list-card").first().textContent()).includes("permission denied for table exam_category_settings"), "settings error is shown inside the exam card");
+  assert.ok(await page.locator("#examsPanel .exam-start").first().isDisabled(), "exam cannot start without loaded category settings");
+  await page.evaluate(async () => { window.__failCategorySettingsRead = false; await listExams(); });
   stage = "switch to published exam list";
   await page.evaluate(() => { document.body.classList.remove("is-admin"); document.querySelector(".user-navigation").style.display = "flex"; document.getElementById("examsTab").click(); });
   await page.locator("#examsPanel button").first().waitFor();
