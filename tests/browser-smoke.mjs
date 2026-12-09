@@ -240,7 +240,7 @@ try {
   await page.locator("#adminTab").click();
   stage = "protect history and publish/unpublish";
   await page.locator("#adminExams .delete").first().click();
-  assert.equal(await page.locator("#adminExams .item").count(), 1, "attempt history protects exam deletion");
+  assert.equal(await page.locator("#adminExams > .item").count(), 1, "attempt history protects exam deletion");
   await page.locator("#adminExams .qList button").first().click();
   assert.equal(await page.locator("#adminExams .qList button").count(), 1, "attempt history protects question deletion");
   await page.locator("#adminExams .add").first().click();
