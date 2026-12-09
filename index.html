@@ -111,7 +111,26 @@ async function loadArchivedExams(){
 }
 \nfunction panel(which){$("examsPanel").classList.toggle("hidden",which!=="exams");$("resultsPanel").classList.toggle("hidden",which!=="results");$("adminPanel").classList.toggle("hidden",which!=="admin");$("examsTab").classList.toggle("active",which==="exams");$("resultsTab").classList.toggle("active",which==="results");$("adminTab").classList.toggle("active",which==="admin")}
 $("examsTab").onclick=()=>panel("exams");$("resultsTab").onclick=async()=>{panel("results");await myResults()};$("adminTab").onclick=async()=>{panel("admin");await adminLoad()};
-async function listExams(){let {data,error}=await db.from("exams").select("id,title,description,duration_minutes").eq("published",true).order("created_at",{ascending:false});let root=$("examsPanel");root.innerHTML="";if(error){root.textContent=error.message;return}if(!data?.length){root.innerHTML='<div class="card">هنوز آزمون منتشرشده‌ای وجود ندارد.</div>';return}data.forEach(x=>{let d=document.createElement("article");d.className="card";d.innerHTML="<h2></h2><p class='muted'></p><div class='row'><span class='muted'></span><button>شروع آزمون</button></div>";d.querySelector("h2").textContent=x.title;d.querySelector("p").textContent=x.description||"آزمون آنلاین";d.querySelector("span").textContent=x.duration_minutes+" دقیقه";d.querySelector("button").onclick=()=>start(x);root.appendChild(d)})}
+async function listExams(){
+ const {data,error}=await db.from("exams").select("id,title,description,duration_minutes,starts_at,ends_at,archived,exam_category_settings(category_id,duration_minutes,exam_categories(id,name))").eq("published",true).eq("archived",false).order("created_at",{ascending:false});
+ const root=$("examsPanel");root.innerHTML="";if(error){root.textContent=error.message;return}
+ if(!data?.length){root.innerHTML='<div class="card">هنوز آزمون منتشرشده‌ای وجود ندارد.</div>';return}
+ const now=Date.now();
+ data.forEach(x=>{
+  const card=document.createElement("article");card.className="card";
+  card.innerHTML="<h2></h2><p class='muted'></p><div class='field'><label>دسته‌بندی آزمون</label><select class='categoryPick'></select></div><div class='row'><span class='muted categoryTimer'></span><button>شروع آزمون</button></div>";
+  card.querySelector("h2").textContent=x.title;card.querySelector("p").textContent=x.description||"آزمون آنلاین";
+  const pick=card.querySelector(".categoryPick"),settings=x.exam_category_settings||[];
+  pick.innerHTML="";
+  settings.forEach(s=>{const o=document.createElement("option");o.value=s.category_id;o.dataset.minutes=s.duration_minutes;o.textContent=s.exam_categories?.name||"دسته";pick.appendChild(o)});
+  const btn=card.querySelector("button"),startAt=x.starts_at?new Date(x.starts_at).getTime():0,endAt=x.ends_at?new Date(x.ends_at).getTime():Infinity;
+  const open=now>=startAt&&now<=endAt;
+  card.querySelector(".categoryTimer").textContent=(x.starts_at&&now<startAt?"شروع: "+faDateTime(x.starts_at):"مدت هر دسته")+" · "+(x.ends_at?"پایان: "+faDateTime(x.ends_at):"بدون زمان پایان");
+  if(!settings.length){const o=document.createElement("option");o.textContent="مدیر هنوز دسته‌ای تعیین نکرده";pick.appendChild(o);btn.disabled=true}
+  else {const show=()=>{const sel=pick.selectedOptions[0];if(sel)card.querySelector(".categoryTimer").textContent=(sel.dataset.minutes||x.duration_minutes)+" دقیقه · "+(x.starts_at&&now<startAt?"شروع: "+faDateTime(x.starts_at):"آزمون قابل دسترسی")+" · "+(x.ends_at?"پایان: "+faDateTime(x.ends_at):"بدون زمان پایان")};pick.onchange=show;show();btn.disabled=!open;btn.textContent=open?"شروع آزمون":now<startAt?"هنوز شروع نشده":"زمان آزمون تمام شده";btn.onclick=()=>start(x,pick.value,Number(pick.selectedOptions[0]?.dataset.minutes||x.duration_minutes))}
+  root.appendChild(card)
+ })
+}
 async function myResults(){let {data,error}=await db.from("exam_attempts").select("id,started_at,score,max_score,status,exams(title)").eq("user_id",user.id).order("started_at",{ascending:false});let root=$("myResults");root.innerHTML="";if(error){root.textContent=error.message;return}if(!data?.length){root.textContent="هنوز آزمونی انجام نداده‌ای.";return}data.forEach(a=>{let d=document.createElement("div");d.className="item";d.innerHTML="<h3></h3><p class='muted'></p>";d.querySelector("h3").textContent=a.exams?.title||"آزمون";d.querySelector("p").textContent=a.status==="submitted"?"نمره: "+a.score+" از "+a.max_score+" · "+(a.max_score>0?Math.round(Number(a.score||0)/Number(a.max_score)*100)+"٪":"—"):(a.status==="in_progress"?"در حال انجام":"وضعیت: "+a.status);root.appendChild(d)})}
 $("newExam").onsubmit=async e=>{e.preventDefault();message("adminMsg","در حال ساخت…");let startsAt=tehranDateTimeToISO($("examStart").value),endsAt=tehranDateTimeToISO($("examEnd").value);if(startsAt&&endsAt&&new Date(startsAt)>=new Date(endsAt)){message("adminMsg","زمان پایان باید بعد از شروع باشد.","error");return}let {error}=await db.from("exams").insert({title:$("title").value.trim(),description:$("desc").value.trim(),duration_minutes:Number($("duration").value),starts_at:startsAt,ends_at:endsAt,created_by:user.id});if(error){message("adminMsg",error.message,"error");return}message("adminMsg","آزمون ساخته شد؛ سؤال‌ها را اضافه کن.","good");$("newExam").reset();$("duration").value=30;await adminLoad()};
 async function adminLoad(){
