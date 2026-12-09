@@ -231,7 +231,8 @@ try {
   await page.locator("#adminExams .item").first().waitFor();
   await page.locator("#adminExams .add").first().click();
   const questionForm = page.locator("#adminExams .questionForm").first();
-  await questionForm.locator("textarea").fill("Which option is correct?");\n  await questionForm.locator(".questionCategory").selectOption({ index: 1 });
+  await questionForm.locator("textarea").fill("Which option is correct?");
+  await questionForm.locator(".questionCategory").selectOption({ index: 1 });
   const optionInputs = questionForm.locator(".options input");
   await optionInputs.nth(0).fill("Correct");
   await optionInputs.nth(1).fill("Wrong 1");
