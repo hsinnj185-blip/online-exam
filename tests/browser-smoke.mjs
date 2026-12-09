@@ -284,8 +284,15 @@ try {
   await page.locator("#loginBtn").click();
   await page.locator("#app").waitFor({ state: "visible" });
   await page.locator("#logout").click();
+  await page.locator("#loginHumanCheck").click();
+  await page.waitForTimeout(750);
+  assert.ok(await page.locator("#loginHumanCheck").isChecked(), "checkbox is checked before refresh");
+  await page.reload();
+  assert.ok(!(await page.locator("#loginHumanCheck").isChecked()), "login checkbox resets on page refresh");
+  assert.ok(!(await page.locator("#signupHumanCheck").isChecked()), "signup checkbox resets on page refresh");
+  assert.equal(await page.locator("body").textContent().then((x) => x.includes("تأیید تیک فقط در همین تب ذخیره می‌شود")), false, "checkbox persistence note is absent");
 
-  console.log("PASS: browser smoke test covered theme, signup/login/logout, support, exam creation, question/options, publish/unpublish, attempt resume/autosave/submission, results, and history guards.");
+  console.log("PASS: browser smoke test covered checkbox refresh reset, animated auth tabs, theme, signup/login/logout, support, exam creation, question/options, publish/unpublish, attempt resume/autosave/submission, results, and history guards.");
 } catch (error) {
   fs.writeFileSync("browser-smoke-report.txt", "Failed stage: " + stage + "\\n" + (error?.stack || String(error)));
   throw error;
