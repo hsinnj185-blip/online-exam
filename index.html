@@ -131,6 +131,28 @@ body.season-nowruz .admin-dashboard-header,body.season-nowruz .hero{background:l
 @media(prefers-reduced-motion:reduce){.contact-menu{transition:none!important}}
 
 .schedule-picker-field{display:flex;gap:8px;align-items:stretch}.schedule-picker-field input{flex:1;min-width:0}.schedule-picker-button{width:54px;min-width:54px;display:grid;place-items:center;padding:10px}.schedule-picker-button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.schedule-help{margin:0 0 12px}.jalali-picker-overlay{position:fixed;inset:0;z-index:10020;background:#21133370;display:grid;place-items:center;padding:12px}.jalali-picker{width:min(440px,100%);max-height:min(88vh,720px);overflow:auto;border:1px solid #e4d9ff;border-radius:24px;padding:18px;background:#fff;color:#302343;box-shadow:0 24px 80px #21133345;direction:rtl}.jalali-picker h3{margin:0 0 12px}.jalali-picker .picker-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.jalali-picker select{min-width:0;padding:9px}.jalali-picker .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:12px 0}.jalali-picker .cal-grid button{padding:7px 0;border-radius:10px;font-size:13px;background:#f1eaff;color:#5a399c}.jalali-picker .cal-grid button.day-selected{background:#6f42c1;color:white}.jalali-picker .cal-grid button:disabled{opacity:.25;cursor:default}.jalali-picker .weekday{font-size:11px;text-align:center;color:#8b7aa8}.jalali-picker .time-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.jalali-picker .time-row label{display:grid;gap:4px;font-size:12px}.jalali-picker .picker-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.jalali-picker .picker-actions button{min-width:90px}body.dark .jalali-picker{background:#281d3d;color:#f0eaff;border-color:#4b3566}body.dark .jalali-picker .cal-grid button{background:#302343;color:#e2d3ff}body.dark .jalali-picker .cal-grid button.day-selected{background:#8b62d3;color:white}@media(max-width:600px){.schedule-picker-field{gap:6px}.schedule-picker-button{width:48px;min-width:48px}.jalali-picker{padding:14px}.jalali-picker .cal-grid{gap:3px}}
+
+.exam-start-overlay{position:fixed;inset:0;z-index:11000;display:grid;place-items:center;padding:16px;background:rgba(25,17,43,.58);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:examOverlayIn .22s ease-out}
+.exam-start-modal{width:min(460px,100%);max-height:min(90vh,760px);overflow:auto;border:1px solid #ffffffb8;border-radius:30px;padding:22px;background:linear-gradient(155deg,#fff 0%,#f7f1ff 72%,#eef8f3 100%);color:#302343;box-shadow:0 28px 90px #120b2850;direction:rtl}
+.exam-start-art{height:130px;border-radius:22px;background:linear-gradient(135deg,#7a4cc2,#b29ae9 55%,#c9e6d6);display:flex;align-items:center;justify-content:center;gap:12px;color:#fff;font-weight:800;font-size:20px;margin-bottom:18px;overflow:hidden}
+.exam-start-art svg{height:108px;width:130px;filter:drop-shadow(0 10px 12px #38215d30)}
+.exam-start-modal h2{margin:0 0 8px;font-size:clamp(20px,5vw,26px)}
+.exam-start-modal>p{margin:0;color:#6b5c82;line-height:1.9}
+.exam-start-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
+.exam-start-stats>div{min-width:0;padding:12px 9px;border:1px solid #e8def7;border-radius:16px;background:#ffffffb8;display:grid;gap:6px}
+.exam-start-stats span{font-size:11px;color:#84749a}
+.exam-start-stats strong{font-size:13px;overflow-wrap:anywhere}
+.exam-start-notice{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:16px;background:#fff3d8;color:#75541c;font-size:12px;line-height:1.8}
+.exam-start-notice p{margin:0}
+.exam-start-notice-icon{display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border-radius:50%;background:#f3ce76;color:#62420b;font-weight:900}
+.exam-start-actions{display:flex;gap:10px;margin-top:18px}
+.exam-start-actions button{flex:1;min-height:48px;border-radius:15px}
+.exam-start-confirm{background:linear-gradient(135deg,#6f42c1,#8f68d5);box-shadow:0 8px 20px #6f42c133}
+#questionNext.is-end{opacity:.48;filter:saturate(.5);cursor:pointer}
+#questionNext.is-end::after{content:"";display:inline-block}
+@keyframes examOverlayIn{from{opacity:0}to{opacity:1}}
+@media(max-width:420px){.exam-start-modal{padding:16px;border-radius:24px}.exam-start-art{height:110px}.exam-start-stats{gap:5px}.exam-start-stats>div{padding:10px 6px}.exam-start-stats strong{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.exam-start-overlay{animation:none}}
 </style><script>
 window.examSupabaseReady=new Promise((resolve,reject)=>{
   const sources=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","https://unpkg.com/@supabase/supabase-js@2"];
@@ -164,7 +186,7 @@ b.addEventListener("click",()=>{const dark=!document.body.classList.contains("da
 window.examSupabaseReady.then(()=>{
 applySeasonalTheme();setInterval(applySeasonalTheme,3600000);
 const URL="https://gcpdxwbjtrfosadtxeod.supabase.co",KEY="sb_publishable_1jF0jF2bjv75vCwAyxD4aQ_nxynmTz9",db=supabase.createClient(URL,KEY);
-const $=id=>document.getElementById(id);let user=null,profile=null,signup=false,attempt=null,exam=null,tick=null,heartbeatTick=null,attendanceTick=null,examListTick=null,left=0,currentQuestion=0,currentCategory=null,currentCategoryDuration=30,activeQuestions=[],allCategories=[];
+const $=id=>document.getElementById(id);let user=null,profile=null,signup=false,attempt=null,exam=null,tick=null,heartbeatTick=null,attendanceTick=null,examListTick=null,left=0,currentQuestion=0,currentCategory=null,currentCategoryDuration=30,activeQuestions=[],allCategories=[],submissionBusy=false;
 
 const motivationOpenings=["امروز فرصت تازه‌ای برای","هر قدمی که برمی‌داری، تو را به","با تمرکز و آرامش می‌توانی به","به خودت فرصت بده تا به","امروز با تلاش کوچک، به","مسیر موفقیت از همین لحظه و با","با هر سؤال، یک قدم به","تو توان ساختن آینده‌ای روشن را با","آرامش ذهن و پشتکار تو را به","امروز می‌توانی از دیروزت","هدف بزرگت با قدم‌های","با اعتماد به تلاش خودت، به","این آزمون فرصتی است برای","یک شروع خوب می‌تواند تو را به","با برنامه‌ریزی و استمرار، به","هر دقیقه تمرکز، تو را به","امروز را به روزی برای","از مسیر یادگیری لذت ببر و به","توانایی‌هایت را به یاد بیاور و به","شروع کن؛ مسیر پیشرفت با"];
 const motivationEndings=["هدف‌هایت نزدیک‌تر کند.","نتیجه‌ای بهتر نزدیک می‌کند.","آینده‌ای که می‌خواهی بسازی.","قدم بعدی موفقیتت را برداری.","نسخه قوی‌تری از خودت تبدیل شوی.","توانایی‌هایت را بهتر نشان بدهی.","بهترین عملکردت را نزدیک کنی.","با امید و انگیزه ادامه بدهی.","با اطمینان بیشتری پیش بروی.","به خودت افتخار کنی."];
@@ -401,17 +423,38 @@ async function adminLoad(){
   if(!all?.length){ar.textContent="هنوز نتیجه‌ای نیست.";return}
   all.forEach(a=>{let d=document.createElement("div");d.className="item";d.textContent=(a.profiles?.username||a.profiles?.full_name||"کاربر")+" · "+(a.exams?.title||"آزمون")+" · "+(a.status==="submitted"?Math.round(Number(a.score||0)/Math.max(1,Number(a.max_score||0))*100)+"٪":"در حال انجام")+" · "+faDateTime(a.started_at);ar.appendChild(d)});await refreshAttendance()
 }
+function showExamStartDialog(examData,questionCount,minutesUntilClose){
+  return new Promise(resolve=>{
+    const overlay=document.createElement("div");
+    overlay.className="exam-start-overlay";
+    overlay.innerHTML='<section class="exam-start-modal" role="dialog" aria-modal="true" aria-labelledby="examStartModalTitle" aria-describedby="examStartModalDescription"><div class="exam-start-art"><svg viewBox="0 0 120 100" aria-hidden="true"><path d="M20 78 36 23l52 0 12 55z" fill="#ffffff" opacity=".22"/><rect x="34" y="18" width="52" height="66" rx="10" fill="#fff"/><path d="M46 35h28M46 47h28M46 59h18" stroke="#8a5bd0" stroke-width="4" stroke-linecap="round"/><circle cx="87" cy="72" r="20" fill="#f8d77b"/><path d="m78 72 6 6 12-14" fill="none" stroke="#65459a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>آماده‌ای؟</span></div><h2 id="examStartModalTitle"></h2><p id="examStartModalDescription">قبل از شروع، شرایط آزمون را مرور کن. با تأیید، تایمر فعال می‌شود.</p><div class="exam-start-stats"><div><span>تعداد سؤال</span><strong class="exam-start-count"></strong></div><div><span>مدت آزمون</span><strong class="exam-start-duration"></strong></div><div><span>وضعیت</span><strong>زمان‌دار</strong></div></div><div class="exam-start-notice"><span class="exam-start-notice-icon">!</span><p>بعد از شروع، زمان آزمون محاسبه می‌شود و خروج تا ثبت نهایی محدود است. پاسخ‌ها در حین آزمون ذخیره می‌شوند؛ با این حال صفحه را نبند.</p></div><div class="exam-start-actions"><button type="button" class="alt exam-start-cancel">فعلاً نه</button><button type="button" id="examStartModalConfirm" class="exam-start-confirm">شروع آزمون <span aria-hidden="true">←</span></button></div></section>';
+    const title=overlay.querySelector("#examStartModalTitle");
+    title.textContent=examData.title||"آزمون آنلاین";
+    overlay.querySelector(".exam-start-count").textContent=Number(questionCount).toLocaleString("fa-IR")+" سؤال";
+    overlay.querySelector(".exam-start-duration").textContent=Number(examData.duration_minutes||30).toLocaleString("fa-IR")+" دقیقه";
+    if(Number.isFinite(minutesUntilClose))overlay.querySelector(".exam-start-notice p").textContent+=" مهلت ورود باقی‌مانده: "+minutesUntilClose.toLocaleString("fa-IR")+" دقیقه.";
+    document.body.appendChild(overlay);
+    const cancel=overlay.querySelector(".exam-start-cancel"),confirmButton=overlay.querySelector("#examStartModalConfirm");
+    let settled=false;
+    const finish=value=>{if(settled)return;settled=true;document.removeEventListener("keydown",onKey);overlay.remove();resolve(value)};
+    const onKey=event=>{if(event.key==="Escape")finish(false)};
+    cancel.onclick=()=>finish(false);confirmButton.onclick=()=>finish(true);
+    overlay.addEventListener("click",event=>{if(event.target===overlay)finish(false)});
+    document.addEventListener("keydown",onKey);
+    confirmButton.focus();
+  });
+}
 async function start(x,selectedCategoryIds){
   const now=Date.now(),opens=x.starts_at?new Date(x.starts_at).getTime():0,closes=x.ends_at?new Date(x.ends_at).getTime():Infinity;
   if(now<opens){alert("آزمون هنوز شروع نشده است.");return}if(now>closes){alert("مهلت ورود به این آزمون تمام شده است.");return}
   const minutesUntilClose=closes===Infinity?Infinity:Math.floor((closes-now)/60000);if(minutesUntilClose<1){alert("کمتر از یک دقیقه تا پایان دسترسی مانده؛ امکان شروع آزمون نیست.");return}
   const selected=new Set(selectedCategoryIds||[]);if(!selected.size){alert("حداقل یک دسته‌بندی را برای آزمون انتخاب کن.");return}
-  if(!confirm("توجه: با شروع آزمون، زمان کل شروع می‌شود و دکمه خروج غیرفعال خواهد شد. برای حفظ شرایط آزمون، از صفحه خارج نشو. اگر صفحه بسته یا اینترنت قطع شود، ممکن است ادامه آزمون دشوار شود. آیا آماده‌ای؟"))return;
   let {data:allQuestions,error:qe}=await db.from("questions").select("id,prompt,points,sort_order,category_id,options(id,option_text,sort_order)").eq("exam_id",x.id).order("sort_order");
   if(qe){alert("بارگذاری سؤال‌ها ناموفق بود: "+qe.message);return}
   const qs=(allQuestions||[]).filter(q=>selected.has(q.category_id));
   if(!qs.length){alert("برای دسته‌های انتخاب‌شده سؤال ثبت نشده است.");return}
   if(qs.some(q=>!q.options||q.options.length!==4)){alert("یکی از سؤال‌ها چهار گزینه کامل ندارد؛ مدیر باید آزمون را اصلاح کند.");return}
+  if(!await showExamStartDialog(x,qs.length,minutesUntilClose))return;
   let {data:a,error}=await db.from("exam_attempts").select("id,started_at,category_id").eq("exam_id",x.id).is("category_id",null).eq("user_id",user.id).eq("status","in_progress").order("started_at",{ascending:false}).limit(1).maybeSingle();
   if(error){alert("بررسی آزمون فعال ناموفق بود: "+error.message);return}
   if(!a){let created=await db.from("exam_attempts").insert({exam_id:x.id,category_id:null,user_id:user.id}).select("id,started_at,category_id").single();if(created.error){alert(created.error.message);return}a=created.data}
@@ -430,24 +473,30 @@ async function start(x,selectedCategoryIds){
   tick=setInterval(()=>{left=Math.max(0,left-1);timer();if(left<=0){clearInterval(tick);submit(true)}},1000)
 }
 function blockExamEscape(event){if(!attempt)return;if(event.key==="Escape"||(event.altKey&&event.key==="ArrowLeft")){event.preventDefault();event.stopPropagation();message("takeMsg","خروج از آزمون تا ثبت نهایی غیرفعال است.","error")}}
-function showQuestion(index){if(!activeQuestions.length)return;currentQuestion=Math.max(0,Math.min(index,activeQuestions.length-1));[...$("questions").children].forEach((el,i)=>el.classList.toggle("hidden",i!==currentQuestion));const q=activeQuestions[currentQuestion],cat=(allCategories||[]).find(c=>c.id===q.category_id);$("takeCategory").textContent=(cat?.name||"دسته‌بندی")+" · سؤال "+(currentQuestion+1).toLocaleString("fa-IR")+" از "+activeQuestions.length.toLocaleString("fa-IR");$("questionIndicator").textContent="سؤال "+(currentQuestion+1).toLocaleString("fa-IR")+" از "+activeQuestions.length.toLocaleString("fa-IR");$("questionPrev").disabled=currentQuestion===0;$("questionNext").disabled=currentQuestion===activeQuestions.length-1}
-$("questionPrev").onclick=()=>showQuestion(currentQuestion-1);$("questionNext").onclick=()=>showQuestion(currentQuestion+1);
+function showQuestion(index){if(!activeQuestions.length)return;currentQuestion=Math.max(0,Math.min(index,activeQuestions.length-1));[...$("questions").children].forEach((el,i)=>el.classList.toggle("hidden",i!==currentQuestion));const q=activeQuestions[currentQuestion],cat=(allCategories||[]).find(c=>c.id===q.category_id),atLast=currentQuestion===activeQuestions.length-1;$("takeCategory").textContent=(cat?.name||"دسته‌بندی")+" · سؤال "+(currentQuestion+1).toLocaleString("fa-IR")+" از "+activeQuestions.length.toLocaleString("fa-IR");$("questionIndicator").textContent="سؤال "+(currentQuestion+1).toLocaleString("fa-IR")+" از "+activeQuestions.length.toLocaleString("fa-IR");$("questionPrev").disabled=currentQuestion===0;$("questionNext").setAttribute("aria-disabled",String(atLast));$("questionNext").classList.toggle("is-end",atLast);$("questionNext").textContent=atLast?"پایان سؤال‌ها":"سؤال بعدی"}
+$("questionPrev").onclick=()=>showQuestion(currentQuestion-1);$("questionNext").onclick=()=>{if(currentQuestion>=activeQuestions.length-1){message("takeMsg","سؤال‌ها به پایان رسیده‌اند؛ برای ثبت آزمون، دکمه «ثبت نهایی آزمون» را بزن.","good");return}showQuestion(currentQuestion+1)};
 function timer(){const mm=Math.floor(Math.max(0,left)/60),ss=Math.max(0,left%60);$("timer").textContent=mm.toLocaleString("fa-IR",{minimumIntegerDigits:2})+":"+ss.toLocaleString("fa-IR",{minimumIntegerDigits:2})}
 $("submit").onclick=()=>submit(false);
 async function submit(auto){
-  if(!attempt)return;
+  if(!attempt||submissionBusy)return;
   if(!auto&&!confirm("پاسخ‌ها ثبت نهایی شوند؟"))return;
-  $("submit").disabled=true;
+  submissionBusy=true;
+  const submitButton=$("submit"),submittedAttempt=attempt;
+  submitButton.disabled=true;submitButton.setAttribute("aria-busy","true");
   try{
-    let answers=[...$("questions").querySelectorAll(".item")].map(q=>({question_id:q.querySelector("input")?.name,selected_option_id:q.querySelector("input:checked")?.value||null}));
-    let {data:{session}}=await db.auth.getSession();
-    if(!session){message("takeMsg","نشست شما منقضی شده؛ دوباره وارد شو.","error");return}
-    let res=await fetch(URL+"/functions/v1/submit-exam",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({attempt_id:attempt.id,answers})});
-    let out=await res.json().catch(()=>({error:"پاسخ سرور قابل خواندن نیست"}));
-    if(!res.ok){message("takeMsg",out.error||"ثبت ناموفق بود؛ دوباره تلاش کن.","error");return}
-    if(tick)clearInterval(tick);if(heartbeatTick)clearInterval(heartbeatTick);heartbeatTick=null;document.body.classList.remove("exam-taking");window.onbeforeunload=null;document.removeEventListener("keydown",blockExamEscape,true);window.onpopstate=null;message("takeMsg","آزمون ثبت شد. درصد کلی: "+Math.round(Number(out.percentage||0)).toLocaleString("fa-IR")+"٪ · درست: "+Number(out.correct_count||0).toLocaleString("fa-IR")+" · غلط: "+Number(out.incorrect_count||0).toLocaleString("fa-IR")+" · بی‌پاسخ: "+Number(out.unanswered_count||0).toLocaleString("fa-IR"),"good");attempt=null;$("takePanel").classList.add("hidden");$("app").classList.remove("hidden");panel("results");await myResults();await loadProfileStats()
-  }catch(err){message("takeMsg","ارتباط با سرور برقرار نشد؛ اتصال را بررسی کن و دوباره ثبت نهایی را بزن.","error")}
-  finally{$("submit").disabled=false}
+    const answers=[...$("questions").querySelectorAll(".item")].map(q=>({question_id:q.querySelector("input")?.name,selected_option_id:q.querySelector("input:checked")?.value||null}));
+    const {data:sessionData,error:sessionError}=await db.auth.getSession();
+    const session=sessionData?.session;
+    if(sessionError||!session){message("takeMsg","نشست شما منقضی شده؛ دوباره وارد شو و ثبت نهایی را تکرار کن.","error");return}
+    const res=await fetch(URL+"/functions/v1/submit-exam",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({attempt_id:submittedAttempt.id,answers})});
+    const out=await res.json().catch(()=>({error:"پاسخ سرور قابل خواندن نیست"}));
+    if(!res.ok||out?.error){message("takeMsg",(out?.error||"ثبت نهایی انجام نشد؛ دوباره تلاش کن.")+" (کد "+res.status.toLocaleString("fa-IR")+")","error");return}
+    if(attempt!==submittedAttempt)return;
+    if(tick)clearInterval(tick);if(heartbeatTick)clearInterval(heartbeatTick);heartbeatTick=null;document.body.classList.remove("exam-taking");window.onbeforeunload=null;document.removeEventListener("keydown",blockExamEscape,true);window.onpopstate=null;
+    message("takeMsg","آزمون با موفقیت ثبت شد. درصد کلی: "+Math.round(Number(out.percentage||0)).toLocaleString("fa-IR")+"٪ · درست: "+Number(out.correct_count||0).toLocaleString("fa-IR")+" · غلط: "+Number(out.incorrect_count||0).toLocaleString("fa-IR")+" · بی‌پاسخ: "+Number(out.unanswered_count||0).toLocaleString("fa-IR"),"good");
+    attempt=null;$("takePanel").classList.add("hidden");$("app").classList.remove("hidden");panel("results");await myResults();await loadProfileStats();
+  }catch(err){console.error("Exam final submission failed",err);message("takeMsg","ثبت نهایی با خطای ارتباطی مواجه شد؛ آزمون باز مانده است. اتصال را بررسی کن و دوباره ثبت نهایی را بزن.","error")}
+  finally{submissionBusy=false;submitButton.removeAttribute("aria-busy");if(attempt===submittedAttempt)submitButton.disabled=false}
 }
 $("back").onclick=()=>{if(attempt){message("takeMsg","تا ثبت نهایی آزمون نمی‌توانی خارج شوی.","error");return}};
 
