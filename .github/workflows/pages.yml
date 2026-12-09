@@ -46,7 +46,7 @@ jobs:
           script: |
             const fs = require("fs");
             const report = fs.existsSync("browser-smoke-report.txt") ? fs.readFileSync("browser-smoke-report.txt", "utf8") : "Browser smoke failed before a report was written";
-            await github.rest.repos.createCommitStatus({ owner: context.repo.owner, repo: context.repo.repo, sha: context.sha, state: "failure", context: "browser-smoke-diagnostic", description: report.replace(/\\s+/g, " ").slice(0, 140) });
+            await github.rest.repos.createCommitStatus({ owner: context.repo.owner, repo: context.repo.repo, sha: context.sha, state: "failure", context: "browser-smoke-diagnostic", description: report.replace(/\s+/g, " ").slice(0, 140) });
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Prepare static site artifact
