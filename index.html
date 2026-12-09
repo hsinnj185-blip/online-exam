@@ -207,22 +207,25 @@ async function adminLoad(){
   if(!all?.length){ar.textContent="هنوز نتیجه‌ای نیست.";return}
   all.forEach(a=>{let d=document.createElement("div");d.className="item";d.textContent=(a.profiles?.username||a.profiles?.full_name||"کاربر")+" · "+(a.exams?.title||"آزمون")+" · "+(a.status==="submitted"?a.score+"/"+a.max_score:"در حال انجام");ar.appendChild(d)})
 }
-async function start(x){
-  let {data:qs,error:qe}=await db.from("questions").select("id,prompt,points,sort_order,options(id,option_text,sort_order)").eq("exam_id",x.id).order("sort_order");
+async function start(x,categoryId,categoryDuration){
+  if(!categoryId){alert("ابتدا دسته‌بندی را انتخاب کن.");return}currentCategory=categoryId;currentCategoryDuration=categoryDuration||x.duration_minutes;
+  let {data:qs,error:qe}=await db.from("questions").select("id,prompt,points,sort_order,options(id,option_text,sort_order)").eq("exam_id",x.id).eq("category_id",categoryId).order("sort_order");
   if(qe){alert("بارگذاری سؤال‌ها ناموفق بود: "+qe.message);return}
   if(!qs?.length){alert("این آزمون هنوز سؤال ندارد.");return}
   if(qs.some(q=>!q.options||q.options.length<2)){alert("یکی از سؤال‌ها گزینه کافی ندارد؛ مدیر باید آزمون را اصلاح کند.");return}
-  let {data:a,error}=await db.from("exam_attempts").select("id,started_at").eq("exam_id",x.id).eq("user_id",user.id).eq("status","in_progress").order("started_at",{ascending:false}).limit(1).maybeSingle();
+  let {data:a,error}=await db.from("exam_attempts").select("id,started_at,category_id").eq("exam_id",x.id).eq("category_id",categoryId).eq("user_id",user.id).eq("status","in_progress").order("started_at",{ascending:false}).limit(1).maybeSingle();
   if(error){alert("بررسی آزمون فعال ناموفق بود: "+error.message);return}
-  if(!a){let created=await db.from("exam_attempts").insert({exam_id:x.id,user_id:user.id}).select("id,started_at").single();if(created.error){alert(created.error.message);return}a=created.data}
+  if(!a){let created=await db.from("exam_attempts").insert({exam_id:x.id,category_id:categoryId,user_id:user.id}).select("id,started_at,category_id").single();if(created.error){alert(created.error.message);return}a=created.data}
   attempt=a;exam=x;$("app").classList.add("hidden");$("takePanel").classList.remove("hidden");$("takeTitle").textContent=x.title;$("takeDesc").textContent=x.description||"";
   let root=$("questions");root.innerHTML="";
   qs.forEach((q,i)=>{let d=document.createElement("div");d.className="item";let h=document.createElement("h3");h.textContent=(i+1)+". "+q.prompt;d.appendChild(h);q.options.sort((a,b)=>a.sort_order-b.sort_order).forEach(o=>{let l=document.createElement("label");l.className="option";let inp=document.createElement("input");inp.type="radio";inp.name=q.id;inp.value=o.id;inp.addEventListener("change",async()=>{let {error}=await db.from("attempt_answers").upsert({attempt_id:attempt.id,question_id:q.id,selected_option_id:o.id},{onConflict:"attempt_id,question_id"});if(error)message("takeMsg","ذخیره پاسخ انجام نشد؛ اتصال را بررسی کن.","error");else message("takeMsg","پاسخ ذخیره شد.","good")});let s=document.createElement("span");s.textContent=o.option_text;l.append(inp,s);d.appendChild(l)});root.appendChild(d)});
   let {data:savedAnswers,error:savedError}=await db.from("attempt_answers").select("question_id,selected_option_id").eq("attempt_id",a.id);if(savedError){message("takeMsg","پاسخ‌های ذخیره‌شده بارگذاری نشدند.","error")}else{(savedAnswers||[]).forEach(answer=>{if(!answer.selected_option_id)return;let radios=[...root.querySelectorAll('input[name="'+answer.question_id+'"]')];let selected=radios.find(input=>input.value===answer.selected_option_id);if(selected)selected.checked=true})}
-  left=Math.max(0,Math.ceil((new Date(a.started_at).getTime()+x.duration_minutes*60000-Date.now())/1000));timer();if(tick)clearInterval(tick);
+  activeQuestions=qs;currentQuestion=0;left=Math.max(0,Math.ceil((new Date(a.started_at).getTime()+currentCategoryDuration*60000-Date.now())/1000));showQuestion(0);timer();if(tick)clearInterval(tick);
   if(left<=0){setTimeout(()=>submit(true),0);return}
   tick=setInterval(()=>{left=Math.max(0,left-1);timer();if(left<=0){clearInterval(tick);submit(true)}},1000)
 }
+function showQuestion(index){if(!activeQuestions.length)return;currentQuestion=Math.max(0,Math.min(index,activeQuestions.length-1));[...$("questions").children].forEach((el,i)=>el.classList.toggle("hidden",i!==currentQuestion));$("questionIndicator").textContent="سؤال "+(currentQuestion+1).toLocaleString("fa-IR")+" از "+activeQuestions.length.toLocaleString("fa-IR");$("questionPrev").disabled=currentQuestion===0;$("questionNext").disabled=currentQuestion===activeQuestions.length-1}
+$("questionPrev").onclick=()=>showQuestion(currentQuestion-1);$("questionNext").onclick=()=>showQuestion(currentQuestion+1);
 function timer(){$("timer").textContent=Math.floor(Math.max(0,left)/60).toString().padStart(2,"0")+":"+Math.max(0,left%60).toString().padStart(2,"0")}
 $("submit").onclick=()=>submit(false);
 async function submit(auto){
