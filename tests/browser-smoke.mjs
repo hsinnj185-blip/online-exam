@@ -270,8 +270,14 @@ try {
   assert.equal(await page.locator("#examEndDisplay").count(), 1, "end access date-time field exists");
   await page.locator("#examStartPickerButton").click();
   assert.ok(await page.locator(".jalali-picker[role=dialog]").isVisible(), "Persian calendar opens on tap");
+  await page.locator(".jalali-picker .picker-month").selectOption("12");
+  await page.locator(".jalali-picker .cal-grid button").first().click();
   await page.locator(".jalali-picker .picker-confirm").click();
   assert.ok(await page.locator("#examStartDisplay").inputValue(), "calendar selection populates start field");
+  assert.ok(await page.locator("#examStartValue").inputValue(), "calendar converts and stores a Jalali date, including month 12");
+  await page.locator("#examEndPickerButton").click();
+  assert.ok(await page.locator(".jalali-picker[role=dialog]").isVisible(), "end date calendar opens");
+  await page.locator(".jalali-picker .picker-cancel").click();
 
   stage = "create category for exam";
   await page.locator(".admin-tabbar button").nth(1).click();
