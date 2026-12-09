@@ -155,7 +155,7 @@ async function adminLoad(){
     };
     d.querySelector(".questionForm").onsubmit=async e=>{
       e.preventDefault();
-      let {data:q,error}=await db.from("questions").insert({exam_id:x.id,prompt:d.querySelector("textarea").value.trim(),points:1,sort_order:Date.now()%1000000}).select().single();
+      let {data:q,error}=await db.from("questions").insert({exam_id:x.id,category_id:d.querySelector(".questionCategory").value||null,prompt:d.querySelector("textarea").value.trim(),points:1,sort_order:Date.now()%1000000}).select().single();
       if(error){alert(error.message);return}
       let texts=[...d.querySelectorAll(".options input")].map(i=>i.value.trim());
       let {data:opts,error:oe}=await db.from("options").insert(texts.map((option_text,i)=>({question_id:q.id,option_text,sort_order:i}))).select();
@@ -166,11 +166,11 @@ async function adminLoad(){
       if(ke){await db.from("questions").delete().eq("id",q.id);alert(ke.message);return}
       alert("سؤال اضافه شد");await adminLoad()
     };
-    let {data:qs,error:qError}=await db.from("questions").select("id,prompt").eq("exam_id",x.id).order("sort_order");
+    let {data:qs,error:qError}=await db.from("questions").select("id,prompt,category_id").eq("exam_id",x.id).order("sort_order");
     if(qError){d.querySelector(".qList").textContent=qError.message}
     (qs||[]).forEach(q=>{
       let item=document.createElement("div");item.className="item row";
-      let txt=document.createElement("span");txt.textContent=q.prompt;
+      let txt=document.createElement("span");txt.textContent=q.prompt;const assign=document.createElement("select");const blank=document.createElement("option");blank.value="";blank.textContent="تأیید / انتخاب دسته";assign.appendChild(blank);allCategories.forEach(cat=>{const op=document.createElement("option");op.value=cat.id;op.textContent=cat.name;assign.appendChild(op)});assign.value=q.category_id||"";const approve=document.createElement("button");approve.className="alt";approve.textContent="ثبت دسته";approve.onclick=async()=>{const {error}=await db.from("questions").update({category_id:assign.value||null}).eq("id",q.id);if(error)alert(error.message);else{alert("دسته‌بندی سؤال تأیید شد.");await adminLoad()}};
       let b=document.createElement("button");b.className="red";b.textContent="حذف";
       b.onclick=async()=>{
         let {count,error:ce}=await db.from("exam_attempts").select("id",{count:"exact",head:true}).eq("exam_id",x.id);
@@ -178,7 +178,7 @@ async function adminLoad(){
         if(count>0){alert("این آزمون سابقه دارد؛ حذف سؤال می‌تواند نمره‌ها را تغییر دهد، بنابراین مسدود شد.");return}
         if(confirm("سؤال حذف شود؟")){let {error}=await db.from("questions").delete().eq("id",q.id);if(error)alert(error.message);else await adminLoad()}
       };
-      item.append(txt,b);d.querySelector(".qList").appendChild(item)
+      item.append(txt,assign,approve,b);d.querySelector(".qList").appendChild(item)
     });
     root.appendChild(d)
   }
