@@ -57,4 +57,15 @@ assert.ok(html.includes('replace(/[\\s-]/g,"")'), "Phone normalization handles w
 assert.ok(html.includes('|\\+989[0-9]{9})'), "Iran +98 phone format is supported");
 console.log("PASS: phone validation patterns");
 
+const manifest = JSON.parse(fs.readFileSync(new URL("../manifest.json", import.meta.url), "utf8"));
+const sw = fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+assert.equal(manifest.name, "آزمون کنکورینو", "PWA manifest name");
+assert.equal(manifest.display, "standalone", "PWA standalone display");
+assert.ok(manifest.icons.some(icon => icon.sizes === "192x192" && icon.type === "image/png"), "PWA 192px icon");
+assert.ok(html.includes('rel="manifest" href="./manifest.json"'), "Manifest link in page");
+assert.ok(html.includes('navigator.serviceWorker.register("./sw.js")'), "Service worker registration");
+assert.ok(sw.includes("caches.open(CACHE_NAME)") && sw.includes("request.mode === \"navigate\""), "Service worker caches the app shell and handles offline navigation");
+assert.ok(fs.existsSync(new URL("../icons/icon.svg", import.meta.url)), "PWA vector icon exists");
+console.log("PASS: PWA manifest, icon, and offline service worker");
+
 console.log("All static checks passed. Browser-level authentication and click-through tests require a live browser/session and are not covered by this script.");
