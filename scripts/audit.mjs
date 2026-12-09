@@ -20,8 +20,11 @@ console.log("PASS: event-handler target IDs");
 
 const required = [
   'id="themeToggle"',
-  'id="authForm"',
-  'id="humanCheck"',
+  'id="loginForm"',
+  'id="signupForm"',
+  'id="loginHumanCheck"',
+  'id="signupHumanCheck"',
+  'register-user',
   'id="supportForm"',
   'id="newExam"',
   'id="submit"',
