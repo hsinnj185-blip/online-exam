@@ -179,6 +179,14 @@ await page.addInitScript(() => {
       },
     },
     from(table) { return builder(table); },
+    rpc(name, args) {
+      if (name === "heartbeat_exam_attempt") {
+        const attempt = rows.exam_attempts.find((row) => row.id === args.p_attempt_id);
+        if (attempt) attempt.last_seen_at = new Date().toISOString();
+        return Promise.resolve({ data: true, error: null });
+      }
+      return Promise.resolve({ data: null, error: null });
+    },
   };
   window.__mockDb = db;
   const nativeFetch = window.fetch.bind(window);
