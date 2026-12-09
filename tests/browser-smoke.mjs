@@ -14,7 +14,8 @@ const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage();
 page.on("dialog", (dialog) => dialog.accept());
 
-await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", (route) =>
+await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", (route) => route.abort());
+await page.route("https://unpkg.com/@supabase/supabase-js@2", (route) =>
   route.fulfill({
     status: 200,
     contentType: "application/javascript",
@@ -185,7 +186,7 @@ try {
 
   stage = "signup and profile boot";
   await page.locator("#username").fill("qaadmin");
-  await page.locator("#phone").fill("09123456789");
+  await page.locator("#phone").fill("۰۹۱۲۳۴۵۶۷۸۹");
   await page.locator("#password").fill("123456");
   await page.locator("#authBtn").click();
   await page.locator("#app").waitFor({ state: "visible" });
@@ -259,7 +260,7 @@ try {
   await page.locator("#humanCheck").click();
   await page.waitForTimeout(850);
   await page.locator("#username").fill("qaadmin");
-  await page.locator("#phone").fill("09123456789");
+  await page.locator("#phone").fill("٠٩١٢٣٤٥٦٧٨٩");
   await page.locator("#password").fill("123456");
   await page.locator("#authBtn").click();
   await page.locator("#app").waitFor({ state: "visible" });
