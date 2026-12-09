@@ -320,7 +320,7 @@ async function start(x,selectedCategoryIds){
   if(qe){alert("بارگذاری سؤال‌ها ناموفق بود: "+qe.message);return}
   const qs=(allQuestions||[]).filter(q=>selected.has(q.category_id));
   if(!qs.length){alert("برای دسته‌های انتخاب‌شده سؤال ثبت نشده است.");return}
-  if(qs.some(q=>!q.options||q.options.length<4)){alert("یکی از سؤال‌ها چهار گزینه کامل ندارد؛ مدیر باید آزمون را اصلاح کند.");return}
+  if(qs.some(q=>!q.options||q.options.length!==4)){alert("یکی از سؤال‌ها چهار گزینه کامل ندارد؛ مدیر باید آزمون را اصلاح کند.");return}
   let {data:a,error}=await db.from("exam_attempts").select("id,started_at,category_id").eq("exam_id",x.id).is("category_id",null).eq("user_id",user.id).eq("status","in_progress").order("started_at",{ascending:false}).limit(1).maybeSingle();
   if(error){alert("بررسی آزمون فعال ناموفق بود: "+error.message);return}
   if(!a){let created=await db.from("exam_attempts").insert({exam_id:x.id,category_id:null,user_id:user.id}).select("id,started_at,category_id").single();if(created.error){alert(created.error.message);return}a=created.data}
