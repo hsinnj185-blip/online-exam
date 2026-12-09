@@ -295,7 +295,7 @@ async function loadArchivedExams(){
 }
 
 function panel(which){$("examsPanel").classList.toggle("hidden",which!=="exams");$("resultsPanel").classList.toggle("hidden",which!=="results");$("adminPanel").classList.toggle("hidden",which!=="admin");$("examsTab").classList.toggle("active",which==="exams");$("resultsTab").classList.toggle("active",which==="results");$("adminTab").classList.toggle("active",which==="admin")}
-$("examsTab").onclick=()=>panel("exams");$("resultsTab").onclick=async()=>{panel("results");await myResults()};$("adminTab").onclick=async()=>{panel("admin");await adminLoad()};
+$("examsTab").onclick=async()=>{panel("exams");await listExams()};$("resultsTab").onclick=async()=>{panel("results");await myResults()};$("adminTab").onclick=async()=>{panel("admin");await adminLoad()};
 async function listExams(){
  const {data:raw,error}=await db.from("exams").select("id,title,description,duration_minutes,starts_at,ends_at,archived,emergency_locked,private_exam,participant_limit,time_extension_minutes,show_correct_answers_at,question_limit,randomize_questions,randomize_options,publish_at").eq("published",true).order("created_at",{ascending:false});
  const root=$("examsPanel");root.innerHTML="";if(error){root.textContent=error.message;return}
