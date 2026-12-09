@@ -390,6 +390,10 @@ try {
   await page.locator("#resultsTab").click();
   await page.locator("#examsTab").click();
   await page.locator("#adminTab").click();
+  await page.locator("#backupExport").waitFor();
+  assert.equal(await page.locator("#backupImportFile").getAttribute("type"), "file", "backup restore picker is present");
+  assert.ok(await page.locator("#adminExams .exam-advanced-settings").count() > 0, "per-exam advanced controls render in admin");
+  assert.equal(await page.evaluate(() => typeof window.exportAllResults), "function", "Excel-compatible results export is available");
   await page.locator(".admin-tabbar button").first().click();
   stage = "protect history and publish/unpublish";
   await page.locator("#adminExams .delete").first().click();
