@@ -169,17 +169,21 @@ await page.addInitScript(() => {
   };
 });
 
+let stage = "browser launch";
 try {
+  stage = "initial page and theme controls";
   await page.goto("http://127.0.0.1:" + address.port + "/");
   await page.locator("#themeToggle").click();
   assert.ok(await page.locator("body").evaluate((el) => el.classList.contains("dark")), "dark mode toggle");
   await page.locator("#themeToggle").click();
   assert.ok(!(await page.locator("body").evaluate((el) => el.classList.contains("dark"))), "light mode toggle");
 
+  stage = "animated human checkbox";
   await page.locator("#humanCheck").click();
   await page.waitForTimeout(850);
   assert.ok(await page.locator("#humanCheck").isChecked(), "simple checkbox confirmation");
 
+  stage = "signup and profile boot";
   await page.locator("#username").fill("qaadmin");
   await page.locator("#phone").fill("09123456789");
   await page.locator("#password").fill("123456");
@@ -187,11 +191,13 @@ try {
   await page.locator("#app").waitFor({ state: "visible" });
   assert.equal(await page.locator("#profilePhone").textContent().then((x) => x.includes("09123456789")), true, "profile phone");
 
+  stage = "admin support settings";
   await page.locator("#adminTab").click();
   await page.locator("#supportInput").fill("+989123456789");
   await page.locator("#supportForm button").click();
   assert.ok((await page.locator("#supportPhone").textContent()).includes("+989123456789"), "support phone save/display");
 
+  stage = "exam creation and question management";
   await page.locator("#title").fill("QA test exam");
   await page.locator("#duration").fill("5");
   await page.locator("#newExam button").click();
@@ -208,18 +214,21 @@ try {
   await page.locator("#adminExams .publish").first().click();
   await page.locator("#examsPanel button").first().waitFor();
 
+  stage = "start exam and autosave";
   await page.locator("#examsPanel button").first().click();
   await page.locator("#takePanel").waitFor({ state: "visible" });
   await page.locator("#questions input[type=radio]").first().check();
   await page.waitForTimeout(250);
   assert.ok((await page.locator("#takeMsg").textContent()).includes("ذخیره پاسخ"), "answer autosave");
 
+  stage = "resume and restore answer";
   await page.locator("#back").click();
   await page.locator("#takePanel").waitFor({ state: "hidden" });
   await page.locator("#examsPanel button").first().click();
   await page.locator("#takePanel").waitFor({ state: "visible" });
   assert.ok(await page.locator("#questions input[type=radio]").first().isChecked(), "answer restore/resume");
 
+  stage = "submit exam and results";
   await page.locator("#submit").click();
   await page.locator("#resultsPanel").waitFor({ state: "visible" });
   assert.ok((await page.locator("#myResults").textContent()).includes("1"), "exam submission and result");
@@ -227,6 +236,7 @@ try {
   await page.locator("#resultsTab").click();
   await page.locator("#examsTab").click();
   await page.locator("#adminTab").click();
+  stage = "protect history and publish/unpublish";
   await page.locator("#adminExams .delete").first().click();
   assert.equal(await page.locator("#adminExams .item").count(), 1, "attempt history protects exam deletion");
   await page.locator("#adminExams .qList button").first().click();
@@ -238,6 +248,7 @@ try {
   await page.locator("#adminExams .publish").first().click();
   await page.locator("#examsPanel button").first().waitFor();
 
+  stage = "logout reset and username login";
   await page.locator("#logout").click();
   await page.locator("#auth").waitFor({ state: "visible" });
   assert.equal(await page.locator("#username").inputValue(), "", "logout resets auth form");
@@ -252,6 +263,9 @@ try {
   await page.locator("#logout").click();
 
   console.log("PASS: browser smoke test covered theme, signup/login/logout, support, exam creation, question/options, publish/unpublish, attempt resume/autosave/submission, results, and history guards.");
+} catch (error) {
+  fs.writeFileSync("browser-smoke-report.txt", "Failed stage: " + stage + "\\n" + (error?.stack || String(error)));
+  throw error;
 } finally {
   await browser.close();
   await new Promise((resolve) => server.close(resolve));
