@@ -258,7 +258,7 @@ async function showAdminUserDetails(u){
 
 function downloadCsv(filename,rows){
   const quote=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
-  const csv="\\uFEFF"+(rows||[]).map(row=>(row||[]).map(quote).join(",")).join("\\r\\n");
+  const csv="\uFEFF"+(rows||[]).map(row=>(row||[]).map(quote).join(",")).join("\r\n");
   const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
