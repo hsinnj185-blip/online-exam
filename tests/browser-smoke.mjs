@@ -393,8 +393,10 @@ try {
   await page.locator(".admin-tabbar button").nth(2).click();
   await page.locator("#backupExport").waitFor({ state: "visible" });
   assert.equal(await page.locator("#backupImportFile").getAttribute("type"), "file", "backup restore picker is present");
+  await page.locator("#adminExams .exam-advanced-settings").first().waitFor({ state: "attached" });
   assert.ok(await page.locator("#adminExams .exam-advanced-settings").count() > 0, "per-exam advanced controls render in admin");
-  assert.equal(await page.evaluate(() => typeof window.exportAllResults), "function", "Excel-compatible results export is available");
+  assert.equal(await page.locator("#exportResults").evaluate(el => typeof el.onclick), "function", "Excel-compatible results export is wired to the admin button");
+  assert.equal(await page.locator("#exportUsers").evaluate(el => typeof el.onclick), "function", "Excel-compatible user export is wired to the admin button");
   await page.locator(".admin-tabbar button").first().click();
   stage = "protect history and publish/unpublish";
   await page.locator("#adminExams .delete").first().click();
