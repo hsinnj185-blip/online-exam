@@ -266,9 +266,12 @@ try {
   await page.locator("#adminPanel").waitFor({ state: "visible" });
   assert.ok(await page.locator(".admin-tabbar button").count() >= 5, "admin sections grouped into tabs");
   await page.locator(".admin-tabbar button").first().click();
-  assert.equal(await page.locator("#examStart").count(), 0, "start access date field is removed");
-  assert.equal(await page.locator("#examEnd").count(), 0, "end access date field is removed");
-  assert.equal(await page.locator(".date-picker-pop").count(), 0, "calendar picker is removed");
+  assert.equal(await page.locator("#examStartDisplay").count(), 1, "start access date-time field exists");
+  assert.equal(await page.locator("#examEndDisplay").count(), 1, "end access date-time field exists");
+  await page.locator("#examStartPickerButton").click();
+  assert.ok(await page.locator(".jalali-picker[role=dialog]").isVisible(), "Persian calendar opens on tap");
+  await page.locator(".jalali-picker .picker-confirm").click();
+  assert.ok(await page.locator("#examStartDisplay").inputValue(), "calendar selection populates start field");
 
   stage = "create category for exam";
   await page.locator(".admin-tabbar button").nth(1).click();
@@ -280,6 +283,14 @@ try {
   await page.locator(".admin-tabbar button").first().click();
   await page.locator("#title").fill("QA test exam");
   await page.locator("#duration").fill("5");
+  await page.evaluate(() => {
+    const start = new Date(Date.now() - 60000).toISOString();
+    const end = new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString();
+    document.querySelector("#examStartValue").value = start;
+    document.querySelector("#examEndValue").value = end;
+    document.querySelector("#examStartDisplay").value = "زمان شروع آزمون";
+    document.querySelector("#examEndDisplay").value = "زمان پایان آزمون";
+  });
   await page.locator('#newExam button[type="submit"]').click();
   await page.locator("#adminExams .item").first().waitFor();
   const persistedAccess = await page.evaluate(() => window.__mockRows.exams[0]);
