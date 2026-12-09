@@ -63,6 +63,8 @@ await page.addInitScript(() => {
     let payload = null;
     let filters = [];
     let inFilters = [];
+    let gteFilters = [];
+    let rangeBounds = null;
     let ordering = null;
     let maxRows = null;
     let selected = "";
@@ -70,6 +72,9 @@ await page.addInitScript(() => {
     const b = {
       select(columns, opts) { selected = columns || ""; options = opts || {}; return b; },
       eq(key, value) { filters.push([key, value]); return b; },
+      is(key, value) { filters.push([key, value]); return b; },
+      gte(key, value) { gteFilters.push([key, value]); return b; },
+      range(start, end) { rangeBounds = [start, end]; return b; },
       in(key, values) { inFilters.push([key, values]); return b; },
       order(key, opts) { ordering = [key, opts || {}]; return b; },
       limit(value) { maxRows = value; return b; },
@@ -83,11 +88,12 @@ await page.addInitScript(() => {
     };
     function execute(single) {
       let tableRows = rows[table];
-      let found = tableRows.filter((row) => matches(row, filters, inFilters));
+      let found = tableRows.filter((row) => matches(row, filters, inFilters) && gteFilters.every(([key,value]) => row[key] != null && new Date(row[key]).getTime() >= new Date(value).getTime()));
       if (ordering) {
         const [key, opts] = ordering;
         found = [...found].sort((a, z) => (a[key] > z[key] ? 1 : a[key] < z[key] ? -1 : 0) * (opts.ascending === false ? -1 : 1));
       }
+      if (rangeBounds) found = found.slice(rangeBounds[0], rangeBounds[1]+1);
       if (maxRows !== null) found = found.slice(0, maxRows);
       let result = null;
       if (action === "select") {
