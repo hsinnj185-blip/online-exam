@@ -31,6 +31,13 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium
           node tests/browser-smoke.mjs
+      - name: Upload browser smoke report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-smoke-report
+          path: browser-smoke-report.txt
+          if-no-files-found: ignore
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Prepare static site artifact
