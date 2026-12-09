@@ -269,6 +269,11 @@ try {
   assert.ok(await page.locator("#examStart").getAttribute("readonly") !== null, "start date uses picker");
   await page.locator("#examStart").click();
   assert.ok(await page.locator(".date-picker-pop").isVisible(), "start access date picker opens when admin form is visible");
+  const popupBounds = await page.locator(".date-picker-pop").boundingBox();
+  const confirmBounds = await page.locator(".date-picker-pop .date-confirm").boundingBox();
+  const viewportHeight = await page.evaluate(() => window.innerHeight);
+  assert.ok(popupBounds && popupBounds.y >= 0 && popupBounds.y + popupBounds.height <= viewportHeight, "calendar is inside the viewport");
+  assert.ok(confirmBounds && confirmBounds.y >= 0 && confirmBounds.y + confirmBounds.height <= viewportHeight, "confirm button is visible within the viewport");
   await page.locator('.date-picker-pop select[aria-label="انتخاب ساعت"]').selectOption("10");
   await page.locator('.date-picker-pop select[aria-label="انتخاب دقیقه"]').selectOption("5");
   await page.locator(".date-picker-pop .date-confirm").click();
