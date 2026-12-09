@@ -209,6 +209,7 @@ try {
   await page.locator("#signupFullName").fill("QA Admin");
   await page.locator("#signupPhone").fill("۰۹۱۲۳۴۵۶۷۸۹");
   await page.locator("#signupPassword").fill("123456");
+  await page.locator("#signupPasswordConfirm").fill("123456");
   await page.locator("#signupBtn").click();
   await page.locator("#app").waitFor({ state: "visible" });
   assert.equal(await page.locator("#profilePhone").textContent().then((x) => x.includes("09123456789")), true, "profile phone");
