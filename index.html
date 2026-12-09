@@ -239,7 +239,7 @@ async function submit(auto){
     let res=await fetch(URL+"/functions/v1/submit-exam",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({attempt_id:attempt.id,answers})});
     let out=await res.json().catch(()=>({error:"پاسخ سرور قابل خواندن نیست"}));
     if(!res.ok){message("takeMsg",out.error||"ثبت ناموفق بود؛ دوباره تلاش کن.","error");return}
-    if(tick)clearInterval(tick);alert("آزمون ثبت شد؛ نمره: "+out.score+" از "+out.max_score);attempt=null;$("takePanel").classList.add("hidden");$("app").classList.remove("hidden");panel("results");await myResults();await loadProfileStats()
+    if(tick)clearInterval(tick);alert("آزمون ثبت شد! درصد: "+Number(out.percentage||0).toLocaleString("fa-IR")+"٪ · درست: "+Number(out.correct_count||0).toLocaleString("fa-IR")+" · غلط: "+Number(out.incorrect_count||0).toLocaleString("fa-IR")+" · بی‌پاسخ: "+Number(out.unanswered_count||0).toLocaleString("fa-IR"));attempt=null;$("takePanel").classList.add("hidden");$("app").classList.remove("hidden");panel("results");await myResults();await loadProfileStats()
   }catch(err){message("takeMsg","ارتباط با سرور برقرار نشد؛ اتصال را بررسی کن و دوباره ثبت نهایی را بزن.","error")}
   finally{$("submit").disabled=false}
 }
