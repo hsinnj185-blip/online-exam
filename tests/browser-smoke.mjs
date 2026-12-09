@@ -1,0 +1,240 @@
+import fs from "node:fs";
+import http from "node:http";
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+
+const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const server = http.createServer((req, res) => {
+  res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+  res.end(html);
+});
+await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+const address = server.address();
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage();
+page.on("dialog", (dialog) => dialog.accept());
+
+await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", (route) =>
+  route.fulfill({
+    status: 200,
+    contentType: "application/javascript",
+    body: "window.supabase={createClient:function(){return window.__mockDb}};",
+  }),
+);
+
+await page.addInitScript(() => {
+  const rows = {
+    profiles: [],
+    exams: [],
+    questions: [],
+    options: [],
+    answer_keys: [],
+    exam_attempts: [],
+    attempt_answers: [],
+    app_settings: [],
+  };
+  let currentUser = null;
+  let session = null;
+  let next = 0;
+  let authListener = null;
+  const id = () => "00000000-0000-4000-8000-" + String(++next).padStart(12, "0");
+  const matches = (row, filters, inFilters) =>
+    filters.every(([key, value]) => row[key] === value) &&
+    inFilters.every(([key, values]) => values.includes(row[key]));
+
+  function builder(table) {
+    let action = "select";
+    let payload = null;
+    let filters = [];
+    let inFilters = [];
+    let ordering = null;
+    let maxRows = null;
+    let selected = "";
+    let options = {};
+    const b = {
+      select(columns, opts) { selected = columns || ""; options = opts || {}; return b; },
+      eq(key, value) { filters.push([key, value]); return b; },
+      in(key, values) { inFilters.push([key, values]); return b; },
+      order(key, opts) { ordering = [key, opts || {}]; return b; },
+      limit(value) { maxRows = value; return b; },
+      insert(value) { action = "insert"; payload = value; return b; },
+      update(value) { action = "update"; payload = value; return b; },
+      delete() { action = "delete"; return b; },
+      upsert(value) { action = "upsert"; payload = value; return b; },
+      maybeSingle() { return execute(true); },
+      single() { return execute(true); },
+      then(resolve, reject) { return execute(false).then(resolve, reject); },
+    };
+    function execute(single) {
+      let tableRows = rows[table];
+      let found = tableRows.filter((row) => matches(row, filters, inFilters));
+      if (ordering) {
+        const [key, opts] = ordering;
+        found = [...found].sort((a, z) => (a[key] > z[key] ? 1 : a[key] < z[key] ? -1 : 0) * (opts.ascending === false ? -1 : 1));
+      }
+      if (maxRows !== null) found = found.slice(0, maxRows);
+      let result = null;
+      if (action === "select") {
+        result = found.map((row) => {
+          const copy = { ...row };
+          if (table === "questions" && selected.includes("options(")) {
+            copy.options = rows.options.filter((o) => o.question_id === row.id);
+          }
+          if (table === "exam_attempts" && selected.includes("exams(")) {
+            const ex = rows.exams.find((x) => x.id === row.exam_id);
+            copy.exams = ex ? { title: ex.title } : null;
+          }
+          if (table === "exam_attempts" && selected.includes("profiles(")) {
+            const p = rows.profiles.find((x) => x.id === row.user_id);
+            copy.profiles = p ? { username: p.username, full_name: p.full_name } : null;
+          }
+          return copy;
+        });
+      } else if (action === "insert") {
+        const values = Array.isArray(payload) ? payload : [payload];
+        result = values.map((value) => {
+          const row = { id: id(), created_at: new Date().toISOString(), ...value };
+          if (table === "exams") { row.published = false; row.created_by = currentUser?.id; }
+          if (table === "questions") { row.points = 1; row.created_at = new Date().toISOString(); }
+          if (table === "exam_attempts") { row.started_at = new Date().toISOString(); row.status = "in_progress"; }
+          tableRows.push(row);
+          return row;
+        });
+      } else if (action === "update") {
+        result = found.map((row) => Object.assign(row, payload));
+      } else if (action === "upsert") {
+        const values = Array.isArray(payload) ? payload : [payload];
+        result = values.map((value) => {
+          const row = tableRows.find((r) => r.attempt_id === value.attempt_id && r.question_id === value.question_id);
+          if (row) Object.assign(row, value);
+          else { const created = { id: id(), ...value }; tableRows.push(created); return created; }
+          return row;
+        });
+      } else if (action === "delete") {
+        const deleted = found;
+        rows[table] = tableRows.filter((row) => !matches(row, filters, inFilters));
+        result = deleted;
+      }
+      if (options.count === "exact") {
+        const count = action === "select" ? found.length : (result || []).length;
+        return Promise.resolve({ data: options.head ? null : (single ? found[0] || null : result), error: null, count });
+      }
+      if (single) return Promise.resolve({ data: Array.isArray(result) ? result[0] || null : result, error: null, count: null });
+      return Promise.resolve({ data: result, error: null, count: null });
+    }
+    return b;
+  }
+
+  const db = {
+    auth: {
+      async signInWithPassword() {
+        if (!currentUser) return { data: { user: null, session: null }, error: { message: "No user" } };
+        return { data: { user: currentUser, session }, error: null };
+      },
+      async signUp({ options }) {
+        currentUser = { id: id(), email: "mock@accounts.online-exam.invalid" };
+        session = { access_token: "mock-token", user: currentUser };
+        rows.profiles.push({ id: currentUser.id, username: options.data.username, full_name: options.data.full_name, role: "admin", phone: null });
+        if (authListener) authListener("SIGNED_IN", session);
+        return { data: { user: currentUser, session }, error: null };
+      },
+      async getUser() { return { data: { user: currentUser }, error: null }; },
+      async getSession() { return { data: { session }, error: null }; },
+      async signOut() {
+        currentUser = null; session = null;
+        if (authListener) authListener("SIGNED_OUT", null);
+        return { error: null };
+      },
+      onAuthStateChange(callback) {
+        authListener = callback;
+        return { data: { subscription: { unsubscribe() {} } } };
+      },
+    },
+    from(table) { return builder(table); },
+  };
+  window.__mockDb = db;
+  const nativeFetch = window.fetch.bind(window);
+  window.fetch = async (input, init) => {
+    if (String(input).includes("/functions/v1/submit-exam")) {
+      const body = JSON.parse(init.body);
+      const attempt = rows.exam_attempts.find((a) => a.id === body.attempt_id);
+      if (attempt) { attempt.status = "submitted"; attempt.score = 1; attempt.max_score = 1; attempt.submitted_at = new Date().toISOString(); }
+      return new Response(JSON.stringify({ score: 1, max_score: 1 }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    return nativeFetch(input, init);
+  };
+});
+
+try {
+  await page.goto("http://127.0.0.1:" + address.port + "/");
+  await page.locator("#themeToggle").click();
+  assert.ok(await page.locator("body").evaluate((el) => el.classList.contains("dark")), "dark mode toggle");
+  await page.locator("#themeToggle").click();
+  assert.ok(!(await page.locator("body").evaluate((el) => el.classList.contains("dark"))), "light mode toggle");
+
+  await page.locator("#humanCheck").check();
+  await page.waitForTimeout(850);
+  assert.ok(await page.locator("#humanCheck").isChecked(), "simple checkbox confirmation");
+
+  await page.locator("#username").fill("qaadmin");
+  await page.locator("#phone").fill("09123456789");
+  await page.locator("#password").fill("123456");
+  await page.locator("#authBtn").click();
+  await page.locator("#app").waitFor({ state: "visible" });
+  assert.equal(await page.locator("#profilePhone").textContent().then((x) => x.includes("09123456789")), true, "profile phone");
+
+  await page.locator("#adminTab").click();
+  await page.locator("#supportInput").fill("+989123456789");
+  await page.locator("#supportForm button").click();
+  assert.ok((await page.locator("#supportPhone").textContent()).includes("+989123456789"), "support phone save/display");
+
+  await page.locator("#title").fill("QA test exam");
+  await page.locator("#duration").fill("5");
+  await page.locator("#newExam button").click();
+  await page.locator("#adminExams .item").first().waitFor();
+  await page.locator("#adminExams .add").first().click();
+  const questionForm = page.locator("#adminExams .questionForm").first();
+  await questionForm.locator("textarea").fill("Which option is correct?");
+  const optionInputs = questionForm.locator(".options input");
+  await optionInputs.nth(0).fill("Correct");
+  await optionInputs.nth(1).fill("Wrong 1");
+  await optionInputs.nth(2).fill("Wrong 2");
+  await optionInputs.nth(3).fill("Wrong 3");
+  await questionForm.locator("button[type=submit],button").last().click();
+  await page.locator("#adminExams .publish").first().click();
+  await page.locator("#examsPanel button").first().waitFor();
+
+  await page.locator("#examsPanel button").first().click();
+  await page.locator("#takePanel").waitFor({ state: "visible" });
+  await page.locator("#questions input[type=radio]").first().check();
+  await page.waitForTimeout(250);
+  assert.ok((await page.locator("#takeMsg").textContent()).includes("ذخیره پاسخ"), "answer autosave");
+
+  await page.locator("#back").click();
+  await page.locator("#takePanel").waitFor({ state: "hidden" });
+  await page.locator("#examsPanel button").first().click();
+  await page.locator("#takePanel").waitFor({ state: "visible" });
+  assert.ok(await page.locator("#questions input[type=radio]").first().isChecked(), "answer restore/resume");
+
+  await page.locator("#submit").click();
+  await page.locator("#resultsPanel").waitFor({ state: "visible" });
+  assert.ok((await page.locator("#myResults").textContent()).includes("1"), "exam submission and result");
+
+  await page.locator("#resultsTab").click();
+  await page.locator("#examsTab").click();
+  await page.locator("#adminTab").click();
+  await page.locator("#adminExams .delete").first().click();
+  assert.equal(await page.locator("#adminExams .item").count(), 1, "attempt history protects exam deletion");
+  await page.locator("#adminExams .qList button").first().click();
+  assert.equal(await page.locator("#adminExams .qList button").count(), 1, "attempt history protects question deletion");
+
+  await page.locator("#logout").click();
+  await page.locator("#auth").waitFor({ state: "visible" });
+  assert.equal(await page.locator("#username").inputValue(), "", "logout resets auth form");
+  assert.ok(!(await page.locator("#humanCheck").isChecked()), "logout resets human checkbox");
+
+  console.log("PASS: browser smoke test covered theme, auth, support, exam creation, question/options, publishing, attempt resume/autosave/submission, results, history guards, and logout.");
+} finally {
+  await browser.close();
+  await new Promise((resolve) => server.close(resolve));
+}
