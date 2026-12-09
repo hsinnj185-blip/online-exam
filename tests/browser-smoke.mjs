@@ -346,12 +346,12 @@ try {
   await categoryAssignment.locator("button").click();
   await page.locator("#adminExams .publish").first().click();
   stage = "published exam remains visible when category settings query errors";
-  await page.evaluate(async () => { window.__failCategorySettingsRead = true; await listExams(); });
+  await page.evaluate(() => { window.__failCategorySettingsRead = true; document.getElementById("examsTab").click(); });
   await page.locator("#examsPanel .exam-list-card").first().waitFor();
   assert.ok((await page.locator("#examsPanel .exam-list-card").first().textContent()).includes("QA test exam"), "published exam card stays visible on settings read error");
   assert.ok((await page.locator("#examsPanel .exam-list-card").first().textContent()).includes("permission denied for table exam_category_settings"), "settings error is shown inside the exam card");
   assert.ok(await page.locator("#examsPanel .exam-start").first().isDisabled(), "exam cannot start without loaded category settings");
-  await page.evaluate(async () => { window.__failCategorySettingsRead = false; await listExams(); });
+  await page.evaluate(() => { window.__failCategorySettingsRead = false; document.getElementById("examsTab").click(); });
   stage = "switch to published exam list";
   await page.evaluate(() => { document.body.classList.remove("is-admin"); document.querySelector(".user-navigation").style.display = "flex"; document.getElementById("examsTab").click(); });
   await page.locator("#examsPanel button").first().waitFor();
