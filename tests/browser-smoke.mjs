@@ -212,6 +212,8 @@ try {
   await optionInputs.nth(3).fill("Wrong 3");
   await questionForm.locator("button[type=submit],button").last().click();
   await page.locator("#adminExams .publish").first().click();
+  stage = "switch to published exam list";
+  await page.locator("#examsTab").click();
   await page.locator("#examsPanel button").first().waitFor();
 
   stage = "start exam and autosave";
