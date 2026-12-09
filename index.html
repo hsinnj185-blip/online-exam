@@ -290,7 +290,7 @@ const JMONTHS=["فروردین","اردیبهشت","خرداد","تیر","مرد
 const JWEEK=["ش","ی","د","س","چ","پ","ج"];
 const jParts=(date)=>{const p=new Intl.DateTimeFormat("en-US-u-ca-persian-nu-latn",{timeZone:"Asia/Tehran",year:"numeric",month:"numeric",day:"numeric"}).formatToParts(date);return Object.fromEntries(p.filter(x=>["year","month","day"].includes(x.type)).map(x=>[x.type,Number(x.value)]))};
 const jNow=jParts(new Date());
-function jalaliToGregorian(y,m,d){const target=y+"/"+m+"/"+d;const base=Date.UTC(y+621,2,15);for(let n=0;n<55;n++){const dt=new Date(base+n*86400000),p=jParts(new Date(dt.getTime()+12*3600000));if(p.year===y&&p.month===m&&p.day===d)return dt.toISOString().slice(0,10)}return null}
+function jalaliToGregorian(y,m,d){const passed=m<=7?(m-1)*31:6*31+(m-7)*30;const candidate=Date.UTC(y+621,2,15)+(passed+d-1+6)*86400000;for(let n=-2;n<=2;n++){const dt=new Date(candidate+n*86400000),p=jParts(new Date(dt.getTime()+12*3600000));if(p.year===y&&p.month===m&&p.day===d)return dt.toISOString().slice(0,10)}return null}
 function jalaliMonthDays(y,m){for(let d=31;d>=29;d--)if(jalaliToGregorian(y,m,d))return d;return 0}
 function scheduleISO(y,m,d,h,mi){const g=jalaliToGregorian(y,m,d);if(!g)return null;return new Date(g+"T"+String(h).padStart(2,"0")+":"+String(mi).padStart(2,"0")+":00+03:30").toISOString()}
 function scheduleDisplay(y,m,d,h,mi){return String(d).padStart(2,"0")+" "+JMONTHS[m-1]+" "+y+" · "+String(h).padStart(2,"0")+":"+String(mi).padStart(2,"0")}
