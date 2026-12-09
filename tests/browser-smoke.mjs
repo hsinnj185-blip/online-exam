@@ -204,6 +204,8 @@ try {
   assert.ok(await page.request.get("http://127.0.0.1:" + address.port + "/sw.js").then(response => response.ok()), "service worker is served");
   await page.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration()), null, { timeout: 8000 });
   assert.ok(await page.locator("#themeToggle svg").count() === 1, "theme button uses inline SVG");
+  assert.equal(await page.locator("#examStart").getAttribute("type"), "text", "exam schedule uses Persian date input");
+  assert.ok(await page.locator("#examStart").getAttribute("data-jalali-date"), "Persian calendar input is initialized");
   await page.locator("#themeToggle").click();
   assert.ok(await page.locator("body").evaluate((el) => el.classList.contains("dark")), "dark mode toggle");
   await page.locator("#themeToggle").click();
