@@ -273,8 +273,8 @@ try {
   stage = "protect history and publish/unpublish";
   await page.locator("#adminExams .delete").first().click();
   assert.equal(await page.locator("#adminExams > .item").count(), 1, "attempt history protects exam deletion");
-  await page.locator("#adminExams .qList button").first().click();
-  assert.equal(await page.locator("#adminExams .qList button").count(), 1, "attempt history protects question deletion");
+  await page.locator("#adminExams .qList button.red").first().click();
+  assert.equal(await page.locator("#adminExams .qList button.red").count(), 1, "attempt history protects question deletion");
   await page.locator("#adminExams .add").first().click();
   assert.ok(await page.locator("#adminExams .questionForm").first().evaluate((el) => el.classList.contains("hidden")), "published exam blocks question editing");
   await page.locator("#adminExams .publish").first().click();
