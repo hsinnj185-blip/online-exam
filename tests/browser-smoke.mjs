@@ -390,7 +390,8 @@ try {
   await page.locator("#resultsTab").click();
   await page.locator("#examsTab").click();
   await page.locator("#adminTab").click();
-  await page.locator("#backupExport").waitFor();
+  await page.locator(".admin-tabbar button").nth(2).click();
+  await page.locator("#backupExport").waitFor({ state: "visible" });
   assert.equal(await page.locator("#backupImportFile").getAttribute("type"), "file", "backup restore picker is present");
   assert.ok(await page.locator("#adminExams .exam-advanced-settings").count() > 0, "per-exam advanced controls render in admin");
   assert.equal(await page.evaluate(() => typeof window.exportAllResults), "function", "Excel-compatible results export is available");
