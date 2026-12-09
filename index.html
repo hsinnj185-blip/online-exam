@@ -483,9 +483,31 @@ async function loadAdminActivityReport(){
   data.forEach(row=>{const item=document.createElement("div");item.className="item";const p=document.createElement("p");p.textContent=(row.profiles?.username||row.profiles?.full_name||"کاربر")+" · "+({login:"ورود",logout:"خروج",exam_started:"شروع آزمون",exam_submitted:"ثبت آزمون",exam_locked:"قفل اضطراری",exam_unlocked:"رفع قفل",time_extended:"تمدید زمان",settings_changed:"تغییر تنظیمات"}[row.event_type]||row.event_type)+" · "+(row.exams?.title||"")+" · "+faDateTime(row.created_at);item.append(p);root.append(item)});
 }
 
+
+function addBulkQuestionTools(card,examId){
+  const list=card.querySelector(".qList");if(!list||list.querySelector(".bulk-question-tools"))return;
+  const wrap=document.createElement("div");wrap.className="item bulk-question-tools";
+  const category=document.createElement("select");const blank=new Option("دسته‌بندی جدید برای سؤال‌های انتخاب‌شده","");category.add(blank);allCategories.forEach(c=>category.add(new Option(c.name,c.id)));
+  const apply=document.createElement("button");apply.type="button";apply.textContent="اعمال ویرایش گروهی";apply.className="alt";
+  apply.onclick=async()=>{const ids=[...list.querySelectorAll(".bulk-question-pick:checked")].map((el)=>el.closest(".item")?.querySelector("button.red")?.dataset.questionId).filter(Boolean);if(!ids.length||!category.value){alert("سؤال‌ها و دسته‌بندی را انتخاب کن.");return}if(!await confirmSensitiveAction("ویرایش گروهی سؤال‌ها","تغییر دسته‌بندی "+ids.length+" سؤال"))return;const {error}=await db.from("questions").update({category_id:category.value}).in("id",ids);if(error){alert(error.message);return}alert("دسته‌بندی سؤال‌های انتخاب‌شده تغییر کرد.");await adminLoad()};
+  wrap.append(category,apply);list.prepend(wrap);
+}
+async function publishDueExams(){
+  if(profile?.role!=="admin")return;
+  const {data,error}=await db.from("exams").select("id,publish_at,published,archived").eq("published",false);
+  if(error)return;
+  for(const x of (data||[]).filter(v=>v.publish_at&&new Date(v.publish_at).getTime()<=Date.now()&&!v.archived)){
+    const [q,s]=await Promise.all([db.from("questions").select("id,category_id").eq("exam_id",x.id),db.from("exam_category_settings").select("category_id").eq("exam_id",x.id)]);
+    if(q.error||s.error||!q.data?.length)continue;
+    const cats=new Set((s.data||[]).map(v=>v.category_id));if(q.data.some(v=>!v.category_id||!cats.has(v.category_id)))continue;
+    const ids=q.data.map(v=>v.id),k=await db.from("answer_keys").select("question_id").in("question_id",ids);if(k.error||(k.data||[]).length!==ids.length)continue;
+    await db.from("exams").update({published:true}).eq("id",x.id);
+  }
+}
+
 async function adminLoad(){
   setupAdminSections();$("exportResults").onclick=()=>exportAllResults();
-  await archiveExpiredExams();await loadAdminCategories();await loadAdminUsers();await loadArchivedExams();
+  await archiveExpiredExams();await publishDueExams();await loadAdminCategories();await loadAdminUsers();await loadArchivedExams();
   let {data:exams,error}=await db.from("exams").select("id,title,description,duration_minutes,published,created_at,starts_at,ends_at,archived,emergency_locked,private_exam,participant_limit,time_extension_minutes,show_correct_answers_at,question_limit,randomize_questions,randomize_options,publish_at").order("created_at",{ascending:false});
   let root=$("adminExams");root.innerHTML="";
   if(error){root.textContent=error.message;return}
@@ -558,7 +580,7 @@ async function adminLoad(){
         if(count>0){alert("این آزمون سابقه دارد؛ حذف سؤال می‌تواند نمره‌ها را تغییر دهد، بنابراین مسدود شد.");return}
         if(confirm("سؤال حذف شود؟")){let {error}=await db.from("questions").delete().eq("id",q.id);if(error)alert(error.message);else await adminLoad()}
       };
-      item.append(txt,assign,approve,b);d.querySelector(".qList").appendChild(item)
+      const pick=document.createElement("input");pick.type="checkbox";pick.className="bulk-question-pick";pick.setAttribute("aria-label","انتخاب سؤال برای ویرایش گروهی");b.dataset.questionId=q.id;item.append(pick,txt,assign,approve,b);d.querySelector(".qList").appendChild(item)
     });
     root.appendChild(d)
   }
