@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "name": "آزمون کنکورینو",
+  "short_name": "کنکورینو",
+  "description": "سامانه آنلاین آزمون کنکورینو",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#f8f4ff",
+  "theme_color": "#6f42c1",
+  "categories": ["education"],
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
