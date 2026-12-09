@@ -256,6 +256,34 @@ async function showAdminUserDetails(u){
   attempts.data.forEach(a=>{const p=document.createElement("p");p.textContent=(a.exams?.title||"آزمون")+" · "+(a.status==="submitted"?"ثبت نهایی":"در حال انجام")+" · "+(a.status==="submitted"?(a.score??0)+" از "+(a.max_score??0):"—")+" · "+faDateTime(a.started_at);card.append(p)});
 }
 
+function downloadCsv(filename,rows){
+  const quote=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
+  const csv="\\uFEFF"+(rows||[]).map(row=>(row||[]).map(quote).join(",")).join("\\r\\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function exportAllResults(){
+  if(profile?.role!=="admin"){alert("فقط مدیر می‌تواند خروجی نتایج را دریافت کند.");return}
+  const button=$("exportResults");if(button)button.disabled=true;
+  try{
+    const rows=[["نام کاربری","نام و نام خانوادگی","شماره همراه","آزمون","وضعیت","زمان شروع","زمان ثبت نهایی","نمره","حداکثر نمره","درصد","جزئیات دسته‌ها"]];
+    const pageSize=500;let offset=0;
+    while(true){
+      const {data,error}=await db.from("exam_attempts").select("id,status,started_at,submitted_at,score,max_score,category_results,exams(title),profiles(username,full_name,phone)").order("started_at",{ascending:false}).range(offset,offset+pageSize-1);
+      if(error)throw error;
+      const batch=data||[];
+      batch.forEach(a=>{
+        const pct=a.status==="submitted"&&Number(a.max_score)>0?Math.round(Number(a.score||0)/Number(a.max_score)*100):"";
+        const cats=Array.isArray(a.category_results)?a.category_results.map(c=>(c.category_name||"دسته")+" : "+(c.score??0)+"/"+(c.max_score??0)).join(" | "):"";
+        rows.push([a.profiles?.username||"",a.profiles?.full_name||"",a.profiles?.phone||"",a.exams?.title||"",a.status==="submitted"?"ثبت نهایی":"در حال انجام",a.started_at?faDateTime(a.started_at):"",a.submitted_at?faDateTime(a.submitted_at):"",a.score??"",a.max_score??"",pct,cats]);
+      });
+      if(batch.length<pageSize)break;
+      offset+=pageSize;
+    }
+    downloadCsv("konkorinu-results-"+new Date().toISOString().slice(0,10)+".csv",rows);
+  }catch(err){alert("خروجی نتایج آماده نشد: "+(err.message||String(err)))}
+  finally{if(button)button.disabled=false}
+}
 async function loadAdminUsers(){
  const {data,error}=await db.from("profiles").select("id,full_name,phone,username,role,created_at").order("created_at",{ascending:false});
  const root=$("adminUsers");root.innerHTML="";if(error){root.textContent=error.message;return}
