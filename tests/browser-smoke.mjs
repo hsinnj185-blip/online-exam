@@ -189,6 +189,7 @@ await page.addInitScript(() => {
     },
   };
   window.__mockDb = db;
+  window.__mockRows = rows;
   const nativeFetch = window.fetch.bind(window);
   window.fetch = async (input, init) => {
     if (String(input).includes("/functions/v1/submit-exam")) {
@@ -214,13 +215,22 @@ try {
   assert.ok(await page.locator("#themeToggle svg").count() === 1, "theme button uses inline SVG");
   assert.equal(await page.locator("#examStart").getAttribute("type"), "text", "exam schedule uses Persian date input");
   assert.ok(await page.locator("#examStart").getAttribute("data-jalali-date"), "Persian calendar input is initialized");
-  assert.ok(await page.locator("#examStart").isReadOnly(), "admin selects date/time instead of typing");
-  await page.locator("#examStart").locator("xpath=..").locator("button.date-open-button").click();
+  assert.ok(await page.locator("#examStart").getAttribute("readonly") !== null, "admin selects date/time instead of typing");
+  await page.locator("#examStart").click();
   assert.ok(await page.locator(".date-picker-pop").isVisible(), "Persian date-time picker opens");
   assert.equal(await page.locator(".date-picker-pop select").count(), 2, "hour and minute are selectable");
   const calendarBounds = await page.locator(".date-picker-pop").boundingBox();
   assert.ok(calendarBounds && calendarBounds.y + calendarBounds.height <= 844, "calendar is within viewport");
   await page.locator(".date-picker-pop .date-confirm").click();
+  await page.locator("#examEnd").click();
+  assert.ok(await page.locator(".date-picker-pop").isVisible(), "end access date picker opens from the field");
+  await page.locator(".date-picker-pop .cal-head button").nth(1).click();
+  await page.locator(".date-picker-pop select[aria-label=\"انتخاب دقیقه\"]").selectOption("15");
+  await page.locator(".date-picker-pop .date-confirm").click();
+  const accessDates = await page.evaluate(() => ({ start: document.querySelector("#examStart").value, end: document.querySelector("#examEnd").value }));
+  assert.match(accessDates.start, /^\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}$/, "start access date is saved in Jalali format");
+  assert.match(accessDates.end, /^\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}$/, "end access date is saved in Jalali format");
+  assert.ok(accessDates.end.slice(0, 7) > accessDates.start.slice(0, 7), "end access month is later than start");
   await page.locator("#themeToggle").click();
   assert.ok(await page.locator("body").evaluate((el) => el.classList.contains("dark")), "dark mode toggle");
   await page.locator("#themeToggle").click();
@@ -285,6 +295,9 @@ try {
   await page.locator("#duration").fill("5");
   await page.locator('#newExam button[type="submit"]').click();
   await page.locator("#adminExams .item").first().waitFor();
+  const persistedAccess = await page.evaluate(() => window.__mockRows.exams[0]);
+  assert.ok(persistedAccess.starts_at && persistedAccess.ends_at, "both access dates are persisted with the exam");
+  assert.ok(new Date(persistedAccess.ends_at) > new Date(persistedAccess.starts_at), "persisted access end follows start");
   await page.locator("#adminExams .add").first().click();
   const questionForm = page.locator("#adminExams .questionForm").first();
   await questionForm.locator("textarea").fill("Which option is correct?");
