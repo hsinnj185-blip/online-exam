@@ -160,6 +160,7 @@ await page.addInitScript(() => {
         return { data: { user: currentUser, session }, error: null };
       },
       async signUp() { return { data: { user: null, session: null }, error: { message: "Use register-user function" } }; },
+      async refreshSession() { return { data: { session }, error: null }; },
       async getUser() { return { data: { user: currentUser }, error: null }; },
       async getSession() { return { data: { session }, error: null }; },
       async signOut() {
