@@ -68,4 +68,11 @@ assert.ok(sw.includes("caches.open(CACHE_NAME)") && sw.includes("request.mode ==
 assert.ok(fs.existsSync(new URL("../icons/icon.svg", import.meta.url)), "PWA vector icon exists");
 console.log("PASS: PWA manifest, icon, and offline service worker");
 
+assert.ok(html.includes('id="exportResults"') && html.includes("functions/v1/admin-delete-user"), "Admin result export and protected user deletion");
+assert.ok(html.includes("jalaliDateTimeToISO") && html.includes("openPersianCalendar"), "Persian calendar input and conversion");
+assert.ok(html.includes("category_results") && html.includes("category_breakdown"), "Per-category result breakdown");
+assert.ok(html.includes("setupEarlyGame") && html.includes("15000") && html.includes("۵ دقیقه"), "Early exam mini-game flow");
+assert.ok(html.includes("exam-taking #takePanel") && html.includes("blockExamEscape"), "Full-screen exam mode and exit guard");
+
+
 console.log("All static checks passed. Browser-level authentication and click-through tests require a live browser/session and are not covered by this script.");
