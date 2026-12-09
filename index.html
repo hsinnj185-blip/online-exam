@@ -30,8 +30,76 @@ $("examsTab").onclick=()=>panel("exams");$("resultsTab").onclick=async()=>{panel
 async function listExams(){let {data,error}=await db.from("exams").select("id,title,description,duration_minutes").eq("published",true).order("created_at",{ascending:false});let root=$("examsPanel");root.innerHTML="";if(error){root.textContent=error.message;return}if(!data?.length){root.innerHTML='<div class="card">هنوز آزمون منتشرشده‌ای وجود ندارد.</div>';return}data.forEach(x=>{let d=document.createElement("article");d.className="card";d.innerHTML="<h2></h2><p class='muted'></p><div class='row'><span class='muted'></span><button>شروع آزمون</button></div>";d.querySelector("h2").textContent=x.title;d.querySelector("p").textContent=x.description||"آزمون آنلاین";d.querySelector("span").textContent=x.duration_minutes+" دقیقه";d.querySelector("button").onclick=()=>start(x);root.appendChild(d)})}
 async function myResults(){let {data,error}=await db.from("exam_attempts").select("id,started_at,score,max_score,status,exams(title)").eq("user_id",user.id).order("started_at",{ascending:false});let root=$("myResults");root.innerHTML="";if(error){root.textContent=error.message;return}if(!data?.length){root.textContent="هنوز آزمونی انجام نداده‌ای.";return}data.forEach(a=>{let d=document.createElement("div");d.className="item";d.innerHTML="<h3></h3><p class='muted'></p>";d.querySelector("h3").textContent=a.exams?.title||"آزمون";d.querySelector("p").textContent=a.status==="submitted"?"نمره: "+a.score+" از "+a.max_score+" · "+(a.max_score>0?Math.round(Number(a.score||0)/Number(a.max_score)*100)+"٪":"—"):(a.status==="in_progress"?"در حال انجام":"وضعیت: "+a.status);root.appendChild(d)})}
 $("newExam").onsubmit=async e=>{e.preventDefault();message("adminMsg","در حال ساخت…");let {error}=await db.from("exams").insert({title:$("title").value.trim(),description:$("desc").value.trim(),duration_minutes:Number($("duration").value),created_by:user.id});if(error){message("adminMsg",error.message,"error");return}message("adminMsg","آزمون ساخته شد؛ سؤال‌ها را اضافه کن.","good");$("newExam").reset();$("duration").value=30;await adminLoad()};
-async function adminLoad(){let {data:exams,error}=await db.from("exams").select("id,title,description,duration_minutes,published,created_at").order("created_at",{ascending:false});let root=$("adminExams");root.innerHTML="";if(error){root.textContent=error.message;return}(exams||[]).forEach(async x=>{let d=document.createElement("div");d.className="item";d.innerHTML='<div class="row"><div><h3></h3><span class="muted"></span></div><div class="row"><button class="alt publish"></button><button class="red delete">حذف</button><button class="alt add">افزودن سؤال</button></div></div><form class="questionForm hidden"><div class="field"><label>متن سؤال</label><textarea required></textarea></div><div class="grid options"></div><div class="field"><label>گزینه صحیح</label><select><option value="0">گزینه ۱</option><option value="1">گزینه ۲</option><option value="2">گزینه ۳</option><option value="3">گزینه ۴</option></select></div><button>ذخیره سؤال</button></form><div class="qList"></div>';d.querySelector("h3").textContent=x.title;d.querySelector(".muted").textContent=x.duration_minutes+" دقیقه · "+(x.published?"منتشر":"پیش‌نویس");d.querySelectorAll(".options").forEach(g=>g.innerHTML=[1,2,3,4].map(i=>'<div class="field"><label>گزینه '+i+'</label><input required></div>').join(""));d.querySelector(".publish").textContent=x.published?"لغو انتشار":"انتشار";d.querySelector(".publish").onclick=async()=>{if(!x.published){let {data:qs,error:qe}=await db.from("questions").select("id").eq("exam_id",x.id);if(qe||!qs?.length){alert("برای انتشار، ابتدا سؤال اضافه کن.");return}let qids=qs.map(q=>q.id);let {data:keys,error:ke}=await db.from("answer_keys").select("question_id").in("question_id",qids);if(ke||(keys||[]).length!==qids.length){alert("پاسخ صحیح همه سؤال‌ها باید ثبت شده باشد.");return}}let {error}=await db.from("exams").update({published:!x.published}).eq("id",x.id);if(error)alert(error.message);else{await adminLoad();await listExams()}};d.querySelector(".delete").onclick=async()=>{let {count,error:ce}=await db.from("exam_attempts").select("id",{count:"exact",head:true}).eq("exam_id",x.id);if(ce){alert(ce.message);return}if(count>0){alert("این آزمون سابقه شرکت‌کننده دارد؛ برای حفظ نتایج، حذف نمی‌شود. می‌توانی انتشارش را لغو کنی.");return}if(confirm("آزمون و سؤال‌هایش حذف شود؟")){let {error}=await db.from("exams").delete().eq("id",x.id);if(error)alert(error.message);else adminLoad()}};d.querySelector(".add").onclick=async()=>{if(x.published){alert("ابتدا انتشار آزمون را لغو کن.");return}let {count,error}=await db.from("exam_attempts").select("id",{count:"exact",head:true}).eq("exam_id",x.id);if(error){alert(error.message);return}if(count>0){alert("برای حفظ نمره‌های قبلی، سؤال‌های آزمونی که سابقه دارد تغییر نمی‌کنند.");return}d.querySelector(".questionForm").classList.toggle("hidden")};d.querySelector("form").onsubmit=async e=>{e.preventDefault();let {data:q,error}=await db.from("questions").insert({exam_id:x.id,prompt:d.querySelector("textarea").value.trim(),points:1,sort_order:Date.now()%1000000}).select().single();if(error){alert(error.message);return}let texts=[...d.querySelectorAll(".options input")].map(i=>i.value.trim());let {data:opts,error:oe}=await db.from("options").insert(texts.map((option_text,i)=>({question_id:q.id,option_text,sort_order:i}))).select();if(oe){await db.from("questions").delete().eq("id",q.id);alert(oe.message);return}let {error:ke}=await db.from("answer_keys").insert({question_id:q.id,correct_option_id:opts[Number(d.querySelector("select").value)].id});if(ke){await db.from("questions").delete().eq("id",q.id);alert(ke.message);return}alert("سؤال اضافه شد");adminLoad()};let {data:qs}=await db.from("questions").select("id,prompt").eq("exam_id",x.id).order("sort_order");qs?.forEach(q=>{let item=document.createElement("div");item.className="item row";let txt=document.createElement("span");txt.textContent=q.prompt;let b=document.createElement("button");b.className="red";b.textContent="حذف";b.onclick=async()=>{let {count,error:ce}=await db.from("exam_attempts").select("id",{count:"exact",head:true}).eq("exam_id",x.id);if(ce){alert(ce.message);return}if(count>0){alert("این آزمون سابقه دارد؛ حذف سؤال می‌تواند نمره‌ها را تغییر دهد، بنابراین مسدود شد.");return}if(confirm("سؤال حذف شود؟")){let {error}=await db.from("questions").delete().eq("id",q.id);if(error)alert(error.message);else adminLoad()}};item.append(txt,b);d.querySelector(".qList").appendChild(item)});root.appendChild(d)});
-let {data:all,error:ae}=await db.from("exam_attempts").select("id,score,max_score,status,exams(title),profiles(username,full_name)").order("started_at",{ascending:false}).limit(100);let ar=$("allResults");ar.innerHTML="";if(ae){ar.textContent=ae.message;return}if(!all?.length){ar.textContent="هنوز نتیجه‌ای نیست.";return}all.forEach(a=>{let d=document.createElement("div");d.className="item";d.textContent=(a.profiles?.username||a.profiles?.full_name||"کاربر")+" · "+(a.exams?.title||"آزمون")+" · "+(a.status==="submitted"?a.score+"/"+a.max_score:"در حال انجام");ar.appendChild(d)})}
+async function adminLoad(){
+  let {data:exams,error}=await db.from("exams").select("id,title,description,duration_minutes,published,created_at").order("created_at",{ascending:false});
+  let root=$("adminExams");root.innerHTML="";
+  if(error){root.textContent=error.message;return}
+  for(const x of exams||[]){
+    let d=document.createElement("div");d.className="item";
+    d.innerHTML='<div class="row"><div><h3></h3><span class="muted"></span></div><div class="row"><button class="alt publish"></button><button class="red delete">حذف</button><button class="alt add">افزودن سؤال</button></div></div><form class="questionForm hidden"><div class="field"><label>متن سؤال</label><textarea required></textarea></div><div class="grid options"></div><div class="field"><label>گزینه صحیح</label><select><option value="0">گزینه ۱</option><option value="1">گزینه ۲</option><option value="2">گزینه ۳</option><option value="3">گزینه ۴</option></select></div><button type="submit">ذخیره سؤال</button></form><div class="qList"></div>';
+    d.querySelector("h3").textContent=x.title;
+    d.querySelector(".muted").textContent=x.duration_minutes+" دقیقه · "+(x.published?"منتشر":"پیش‌نویس");
+    d.querySelector(".options").innerHTML=[1,2,3,4].map(i=>'<div class="field"><label>گزینه '+i+'</label><input required></div>').join("");
+    d.querySelector(".publish").textContent=x.published?"لغو انتشار":"انتشار";
+    d.querySelector(".publish").onclick=async()=>{
+      if(!x.published){
+        let {data:qs,error:qe}=await db.from("questions").select("id").eq("exam_id",x.id);
+        if(qe||!qs?.length){alert("برای انتشار، ابتدا سؤال اضافه کن.");return}
+        let qids=qs.map(q=>q.id);
+        let {data:keys,error:ke}=await db.from("answer_keys").select("question_id").in("question_id",qids);
+        if(ke||(keys||[]).length!==qids.length){alert("پاسخ صحیح همه سؤال‌ها باید ثبت شده باشد.");return}
+      }
+      let {error}=await db.from("exams").update({published:!x.published}).eq("id",x.id);
+      if(error)alert(error.message);else{await adminLoad();await listExams()}
+    };
+    d.querySelector(".delete").onclick=async()=>{
+      let {count,error:ce}=await db.from("exam_attempts").select("id",{count:"exact",head:true}).eq("exam_id",x.id);
+      if(ce){alert(ce.message);return}
+      if(count>0){alert("این آزمون سابقه شرکت‌کننده دارد؛ برای حفظ نتایج، حذف نمی‌شود. می‌توانی انتشارش را لغو کنی.");return}
+      if(confirm("آزمون و سؤال‌هایش حذف شود؟")){let {error}=await db.from("exams").delete().eq("id",x.id);if(error)alert(error.message);else await adminLoad()}
+    };
+    d.querySelector(".add").onclick=async()=>{
+      if(x.published){alert("ابتدا انتشار آزمون را لغو کن.");return}
+      let {count,error}=await db.from("exam_attempts").select("id",{count:"exact",head:true}).eq("exam_id",x.id);
+      if(error){alert(error.message);return}
+      if(count>0){alert("برای حفظ نمره‌های قبلی، سؤال‌های آزمونی که سابقه دارد تغییر نمی‌کنند.");return}
+      d.querySelector(".questionForm").classList.toggle("hidden")
+    };
+    d.querySelector(".questionForm").onsubmit=async e=>{
+      e.preventDefault();
+      let {data:q,error}=await db.from("questions").insert({exam_id:x.id,prompt:d.querySelector("textarea").value.trim(),points:1,sort_order:Date.now()%1000000}).select().single();
+      if(error){alert(error.message);return}
+      let texts=[...d.querySelectorAll(".options input")].map(i=>i.value.trim());
+      let {data:opts,error:oe}=await db.from("options").insert(texts.map((option_text,i)=>({question_id:q.id,option_text,sort_order:i}))).select();
+      if(oe||!opts||opts.length!==4){await db.from("questions").delete().eq("id",q.id);alert(oe?.message||"ذخیره گزینه‌ها کامل نشد.");return}
+      let correctOption=opts[Number(d.querySelector("select").value)]?.id;
+      if(!correctOption){await db.from("questions").delete().eq("id",q.id);alert("گزینه صحیح انتخاب نشده.");return}
+      let {error:ke}=await db.from("answer_keys").insert({question_id:q.id,correct_option_id:correctOption});
+      if(ke){await db.from("questions").delete().eq("id",q.id);alert(ke.message);return}
+      alert("سؤال اضافه شد");await adminLoad()
+    };
+    let {data:qs,error:qError}=await db.from("questions").select("id,prompt").eq("exam_id",x.id).order("sort_order");
+    if(qError){d.querySelector(".qList").textContent=qError.message}
+    (qs||[]).forEach(q=>{
+      let item=document.createElement("div");item.className="item row";
+      let txt=document.createElement("span");txt.textContent=q.prompt;
+      let b=document.createElement("button");b.className="red";b.textContent="حذف";
+      b.onclick=async()=>{
+        let {count,error:ce}=await db.from("exam_attempts").select("id",{count:"exact",head:true}).eq("exam_id",x.id);
+        if(ce){alert(ce.message);return}
+        if(count>0){alert("این آزمون سابقه دارد؛ حذف سؤال می‌تواند نمره‌ها را تغییر دهد، بنابراین مسدود شد.");return}
+        if(confirm("سؤال حذف شود؟")){let {error}=await db.from("questions").delete().eq("id",q.id);if(error)alert(error.message);else await adminLoad()}
+      };
+      item.append(txt,b);d.querySelector(".qList").appendChild(item)
+    });
+    root.appendChild(d)
+  }
+  let {data:all,error:ae}=await db.from("exam_attempts").select("id,score,max_score,status,exams(title),profiles(username,full_name)").order("started_at",{ascending:false}).limit(100);
+  let ar=$("allResults");ar.innerHTML="";
+  if(ae){ar.textContent=ae.message;return}
+  if(!all?.length){ar.textContent="هنوز نتیجه‌ای نیست.";return}
+  all.forEach(a=>{let d=document.createElement("div");d.className="item";d.textContent=(a.profiles?.username||a.profiles?.full_name||"کاربر")+" · "+(a.exams?.title||"آزمون")+" · "+(a.status==="submitted"?a.score+"/"+a.max_score:"در حال انجام");ar.appendChild(d)})
+}
 async function start(x){
   let {data:qs,error:qe}=await db.from("questions").select("id,prompt,points,sort_order,options(id,option_text,sort_order)").eq("exam_id",x.id).order("sort_order");
   if(qe){alert("بارگذاری سؤال‌ها ناموفق بود: "+qe.message);return}
