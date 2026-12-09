@@ -44,7 +44,7 @@ const dynamic = [
   'd.querySelector(".publish").onclick=',
   'd.querySelector(".delete").onclick=',
   'd.querySelector(".add").onclick=',
-  'd.querySelector("form").onsubmit=',
+  'd.querySelector(".questionForm").onsubmit=',
   'b.onclick=',
 ];
 for (const token of dynamic) assert.ok(html.includes(token), `Missing dynamic control handler: ${token}`);
