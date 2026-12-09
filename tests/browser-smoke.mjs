@@ -248,7 +248,8 @@ try {
   await page.locator("#adminExams .publish").first().click();
   await page.waitForFunction(() => document.querySelector("#examsPanel").textContent.includes("هنوز آزمون منتشرشده‌ای وجود ندارد"));
   await page.locator("#adminExams .publish").first().click();
-  await page.locator("#examsPanel button").first().waitFor();
+  await page.locator("#examsTab").click();
+  await page.locator("#examsPanel button").first().waitFor({ state: "visible" });
 
   stage = "logout reset and username login";
   await page.locator("#logout").click();
