@@ -21,7 +21,7 @@ Deno.serve(async (req: Request) => {
 
     const authClient = createClient(url, anon, {
       auth: { persistSession: false },
-      global: { headers: { Authorization: \`Bearer \${token}\` } },
+      global: { headers: { Authorization: `Bearer ${token}` } },
     });
     const { data: userData, error: authError } = await authClient.auth.getUser(token);
     if (authError || !userData.user) return new Response(JSON.stringify({ error: "Invalid session" }), { status: 401, headers: cors });
