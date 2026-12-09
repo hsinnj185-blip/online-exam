@@ -2,6 +2,7 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const edge = fs.readFileSync(new URL("../supabase/functions/submit-exam/index.ts", import.meta.url), "utf8");
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
 assert.ok(scripts.length > 0, "Inline application script is present");
 new Function(scripts.join("\n"));
@@ -27,10 +28,10 @@ const required = [
   'id="back"',
   'functions/v1/submit-exam',
   'profiles(username,full_name)',
-  'grade_exam_attempt',
 ];
 for (const token of required) assert.ok(html.includes(token), `Missing required feature: ${token}`);
-console.log("PASS: key UI/backend wiring");
+assert.ok(edge.includes("grade_exam_attempt") && edge.includes("admin.rpc"), "Edge Function uses atomic grading RPC");
+console.log("PASS: key UI/backend wiring and atomic Edge Function");
 
 assert.ok(!/service_role|sb_secret_/i.test(html), "No service-role/secret key in public HTML");
 console.log("PASS: no server secret in public page");
