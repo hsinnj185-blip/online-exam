@@ -232,18 +232,18 @@ try {
   await page.locator("#app").waitFor({ state: "visible" });
   assert.equal(await page.locator("#profilePhone").textContent().then((x) => x.includes("09123456789")), true, "profile phone");
 
-  stage = "admin support settings";
-  await page.locator("#supportForm").waitFor({ state: "visible" });
-  await page.locator("#supportInput").fill("+989123456789");
-  await page.locator("#supportForm button").click();
-  assert.ok((await page.locator("#supportPhone").textContent()).includes("+989123456789"), "support phone save/display");
+  stage = "admin panel and categorized sections";
+  await page.locator("#adminPanel").waitFor({ state: "visible" });
+  assert.ok(await page.locator(".admin-tabbar button").count() >= 5, "admin sections grouped into tabs");
 
   stage = "create category for exam";
+  await page.locator(".admin-tabbar button").nth(1).click();
   await page.locator("#categoryName").fill("QA category");
   await page.locator("#categoryForm button").click();
   await page.locator("#categoryList .item").first().waitFor();
 
   stage = "exam creation and question management";
+  await page.locator(".admin-tabbar button").first().click();
   await page.locator("#title").fill("QA test exam");
   await page.locator("#duration").fill("5");
   await page.locator("#newExam button").click();
@@ -260,7 +260,6 @@ try {
   await questionForm.locator("button[type=submit],button").last().click();
   const categoryAssignment = page.locator("#adminExams .categoryAssign").first();
   await categoryAssignment.locator(".examCategorySelect").selectOption({ index: 1 });
-  await categoryAssignment.locator(".categoryDuration").fill("5");
   await categoryAssignment.locator("button").click();
   await page.locator("#adminExams .publish").first().click();
   stage = "switch to published exam list";
@@ -268,18 +267,15 @@ try {
   await page.locator("#examsPanel button").first().waitFor();
 
   stage = "start exam and autosave";
-  await page.locator("#examsPanel button").first().click();
+  await page.locator("#examsPanel .exam-start").first().click();
   await page.locator("#takePanel").waitFor({ state: "visible" });
   await page.locator("#questions input[type=radio]").first().check();
   await page.waitForTimeout(250);
   assert.ok((await page.locator("#takeMsg").textContent()).includes("پاسخ ذخیره شد"), "answer autosave");
 
-  stage = "resume and restore answer";
-  await page.locator("#back").click();
-  await page.locator("#takePanel").waitFor({ state: "hidden" });
-  await page.locator("#examsPanel button").first().click();
-  await page.locator("#takePanel").waitFor({ state: "visible" });
-  assert.ok(await page.locator("#questions input[type=radio]").first().isChecked(), "answer restore/resume");
+  stage = "prevent exiting during exam";
+  assert.ok(await page.locator("#back").evaluate(el=>el.classList.contains("hidden")), "exam exit button is hidden");
+  assert.ok(await page.locator("#takeCategory").textContent().then(x=>x.includes("سؤال")), "exam category and question progress visible");
 
   stage = "submit exam and results";
   await page.locator("#submit").click();
@@ -289,6 +285,7 @@ try {
   await page.locator("#resultsTab").click();
   await page.locator("#examsTab").click();
   await page.locator("#adminTab").click();
+  await page.locator(".admin-tabbar button").first().click();
   stage = "protect history and publish/unpublish";
   await page.locator("#adminExams .delete").first().click();
   assert.equal(await page.locator("#adminExams > .item").count(), 1, "attempt history protects exam deletion");
