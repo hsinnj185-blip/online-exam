@@ -215,7 +215,7 @@ try {
   assert.equal(await page.locator("#profilePhone").textContent().then((x) => x.includes("09123456789")), true, "profile phone");
 
   stage = "admin support settings";
-  await page.locator("#adminTab").click();
+  await page.locator("#supportForm").waitFor({ state: "visible" });
   await page.locator("#supportInput").fill("+989123456789");
   await page.locator("#supportForm button").click();
   assert.ok((await page.locator("#supportPhone").textContent()).includes("+989123456789"), "support phone save/display");
