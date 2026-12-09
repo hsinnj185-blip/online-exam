@@ -28,9 +28,13 @@ const required = [
   'id="back"',
   'functions/v1/submit-exam',
   'profiles(username,full_name)',
+  'attempt_answers',
+  'savedAnswers',
 ];
 for (const token of required) assert.ok(html.includes(token), `Missing required feature: ${token}`);
 assert.ok(edge.includes("grade_exam_attempt") && edge.includes("admin.rpc"), "Edge Function uses atomic grading RPC");
+assert.ok(html.includes("upsert({attempt_id:attempt.id,question_id:q.id,selected_option_id:o.id") && html.includes("savedAnswers"), "Answer autosave and resume are wired");
+assert.ok(html.includes("برای حفظ نتایج") && html.includes("حذف نمی‌شود"), "Deletion is guarded when attempt history exists");
 console.log("PASS: key UI/backend wiring and atomic Edge Function");
 
 assert.ok(!/service_role|sb_secret_/i.test(html), "No service-role/secret key in public HTML");
