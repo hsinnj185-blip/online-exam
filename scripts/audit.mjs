@@ -67,7 +67,7 @@ assert.ok(fs.existsSync(new URL("../icons/icon.svg", import.meta.url)), "PWA vec
 console.log("PASS: PWA manifest, icon, and offline service worker");
 
 assert.ok(html.includes('id="exportResults"') && html.includes("functions/v1/admin-delete-user"), "Admin result export and protected user deletion");
-assert.ok(html.includes("jalaliDateTimeToISO") && html.includes("openPersianCalendar"), "Persian calendar input and conversion");
+assert.ok(html.includes("function jalaliToGregorian") && html.includes("function scheduleISO") && html.includes("openSchedulePicker") && html.includes('id="examStartDisplay"') && html.includes('id="examEndDisplay"') && html.includes("starts_at:startISO") && html.includes("ends_at:endISO"), "Persian calendar picker, conversion, and persisted exam access window");
 assert.ok(html.includes("category_results") && html.includes("category_name"), "Per-category result breakdown");
 assert.ok(html.includes("setupEarlyGame") && html.includes("15000") && html.includes("۵ دقیقه"), "Early exam mini-game flow");
 assert.ok(html.includes("exam-taking #takePanel") && html.includes("blockExamEscape"), "Full-screen exam mode and exit guard");
