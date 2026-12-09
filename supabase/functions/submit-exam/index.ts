@@ -43,11 +43,13 @@ Deno.serve(async (req: Request) => {
         : /already submitted/i.test(msg) ? 409
         : /not available/i.test(msg) ? 403
         : /time limit|no questions|invalid/i.test(msg) ? 400
+        : /not writable|already submitted/i.test(msg) ? 409
         : 500;
       return new Response(JSON.stringify({ error: msg }), { status, headers: cors });
     }
     return new Response(JSON.stringify(data), { status: 200, headers: cors });
-  } catch {
+  } catch (err) {
+    console.error("submit-exam failed", err instanceof Error ? err.message : String(err));
     return new Response(JSON.stringify({ error: "Unexpected server error" }), { status: 500, headers: cors });
   }
 });
