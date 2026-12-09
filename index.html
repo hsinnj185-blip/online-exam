@@ -187,7 +187,7 @@ b.addEventListener("click",()=>{const dark=!document.body.classList.contains("da
 window.examSupabaseReady.then(()=>{
 applySeasonalTheme();setInterval(applySeasonalTheme,3600000);
 const URL="https://gcpdxwbjtrfosadtxeod.supabase.co",KEY="sb_publishable_1jF0jF2bjv75vCwAyxD4aQ_nxynmTz9",db=supabase.createClient(URL,KEY);
-const $=id=>document.getElementById(id);let user=null,profile=null,signup=false,attempt=null,exam=null,tick=null,heartbeatTick=null,attendanceTick=null,examListTick=null,left=0,deadlineAt=0,pendingAnswerSaves=0,currentQuestion=0,currentCategory=null,currentCategoryDuration=30,activeQuestions=[],allCategories=[],submissionBusy=false;
+const $=id=>document.getElementById(id);let user=null,profile=null,signup=false,attempt=null,exam=null,tick=null,heartbeatTick=null,attendanceTick=null,examListTick=null,left=0,deadlineAt=0,pendingAnswerSaves=0,currentQuestion=0,currentCategory=null,currentCategoryDuration=30,activeQuestions=[],allCategories=[],submissionBusy=false,schedulePublishTick=null;
 
 const motivationOpenings=["امروز فرصت تازه‌ای برای","هر قدمی که برمی‌داری، تو را به","با تمرکز و آرامش می‌توانی به","به خودت فرصت بده تا به","امروز با تلاش کوچک، به","مسیر موفقیت از همین لحظه و با","با هر سؤال، یک قدم به","تو توان ساختن آینده‌ای روشن را با","آرامش ذهن و پشتکار تو را به","امروز می‌توانی از دیروزت","هدف بزرگت با قدم‌های","با اعتماد به تلاش خودت، به","این آزمون فرصتی است برای","یک شروع خوب می‌تواند تو را به","با برنامه‌ریزی و استمرار، به","هر دقیقه تمرکز، تو را به","امروز را به روزی برای","از مسیر یادگیری لذت ببر و به","توانایی‌هایت را به یاد بیاور و به","شروع کن؛ مسیر پیشرفت با"];
 const motivationEndings=["هدف‌هایت نزدیک‌تر کند.","نتیجه‌ای بهتر نزدیک می‌کند.","آینده‌ای که می‌خواهی بسازی.","قدم بعدی موفقیتت را برداری.","نسخه قوی‌تری از خودت تبدیل شوی.","توانایی‌هایت را بهتر نشان بدهی.","بهترین عملکردت را نزدیک کنی.","با امید و انگیزه ادامه بدهی.","با اطمینان بیشتری پیش بروی.","به خودت افتخار کنی."];
@@ -509,8 +509,8 @@ async function publishDueExams(){
 }
 
 async function adminLoad(){
-  setupAdminSections();$("exportResults").onclick=()=>exportAllResults();
-  await archiveExpiredExams();await publishDueExams();await loadAdminCategories();await loadAdminUsers();await loadArchivedExams();
+  setupAdminSections();await setupBackupControls();$("exportResults").onclick=()=>exportAllResults();
+  await archiveExpiredExams();await publishDueExams();if(!schedulePublishTick)schedulePublishTick=setInterval(()=>publishDueExams(),30000);await loadAdminCategories();await loadAdminUsers();await loadArchivedExams();
   let {data:exams,error}=await db.from("exams").select("id,title,description,duration_minutes,published,created_at,starts_at,ends_at,archived,emergency_locked,private_exam,participant_limit,time_extension_minutes,show_correct_answers_at,question_limit,randomize_questions,randomize_options,publish_at").order("created_at",{ascending:false});
   let root=$("adminExams");root.innerHTML="";
   if(error){root.textContent=error.message;return}
@@ -573,6 +573,7 @@ async function adminLoad(){
     };
     let {data:qs,error:qError}=await db.from("questions").select("id,prompt,category_id").eq("exam_id",x.id).order("sort_order");
     if(qError){d.querySelector(".qList").textContent=qError.message}
+    const promptMap=new Map();(qs||[]).forEach(q=>{const key=(q.prompt||"").replace(/\s+/g," ").trim().toLocaleLowerCase();if(key)promptMap.set(key,(promptMap.get(key)||0)+1)});const duplicates=[...promptMap.entries()].filter(([,n])=>n>1);if(duplicates.length){const warn=document.createElement("p");warn.className="error";warn.textContent="هشدار: "+duplicates.length.toLocaleString("fa-IR")+" متن سؤال تکراری در این آزمون پیدا شد.";d.querySelector(".qList").append(warn)}
     (qs||[]).forEach(q=>{
       let item=document.createElement("div");item.className="item row";
       let txt=document.createElement("span");txt.textContent=q.prompt;const assign=document.createElement("select");const blank=document.createElement("option");blank.value="";blank.textContent="تأیید / انتخاب دسته";assign.appendChild(blank);allCategories.forEach(cat=>{const op=document.createElement("option");op.value=cat.id;op.textContent=cat.name;assign.appendChild(op)});assign.value=q.category_id||"";const approve=document.createElement("button");approve.className="alt";approve.textContent="ثبت دسته";approve.onclick=async()=>{const {error}=await db.from("questions").update({category_id:assign.value||null}).eq("id",q.id);if(error)alert(error.message);else{alert("دسته‌بندی سؤال تأیید شد.");await adminLoad()}};
@@ -591,7 +592,7 @@ async function adminLoad(){
   let ar=$("allResults");ar.innerHTML="";
   if(ae){ar.textContent=ae.message;return}
   if(!all?.length){ar.textContent="هنوز نتیجه‌ای نیست.";return}
-  all.forEach(a=>{let d=document.createElement("div");d.className="item";d.textContent=(a.profiles?.username||a.profiles?.full_name||"کاربر")+" · "+(a.exams?.title||"آزمون")+" · "+(a.status==="submitted"?Math.round(Number(a.score||0)/Math.max(1,Number(a.max_score||0))*100)+"٪":"در حال انجام")+" · "+faDateTime(a.started_at);ar.appendChild(d)});await refreshAttendance()
+  all.forEach(a=>{let d=document.createElement("div");d.className="item";d.textContent=(a.profiles?.username||a.profiles?.full_name||"کاربر")+" · "+(a.exams?.title||"آزمون")+" · "+(a.status==="submitted"?Math.round(Number(a.score||0)/Math.max(1,Number(a.max_score||0))*100)+"٪":"در حال انجام")+" · "+faDateTime(a.started_at);ar.appendChild(d)});await refreshAttendance();await loadAdminActivityReport()
 }
 function showExamStartDialog(examData,questionCount,minutesUntilClose){
   return new Promise(resolve=>{
