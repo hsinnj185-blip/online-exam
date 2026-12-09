@@ -29,7 +29,7 @@ const required = [
   'profiles(username,full_name)',
   'grade_exam_attempt',
 ];
-for (const token of required) assert.ok(html.includes(token), `Missing required feature: \${token}`);
+for (const token of required) assert.ok(html.includes(token), `Missing required feature: ${token}`);
 console.log("PASS: key UI/backend wiring");
 
 assert.ok(!/service_role|sb_secret_/i.test(html), "No service-role/secret key in public HTML");
@@ -42,7 +42,7 @@ const dynamic = [
   'd.querySelector("form").onsubmit=',
   'b.onclick=',
 ];
-for (const token of dynamic) assert.ok(html.includes(token), `Missing dynamic control handler: \${token}`);
+for (const token of dynamic) assert.ok(html.includes(token), `Missing dynamic control handler: ${token}`);
 console.log("PASS: dynamic admin/question button handlers");
 
 assert.ok(html.includes('replace(/[\\s-]/g,"")'), "Phone normalization handles whitespace");
