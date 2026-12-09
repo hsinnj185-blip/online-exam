@@ -186,8 +186,8 @@ await page.addInitScript(() => {
     if (String(input).includes("/functions/v1/submit-exam")) {
       const body = JSON.parse(init.body);
       const attempt = rows.exam_attempts.find((a) => a.id === body.attempt_id);
-      if (attempt) { attempt.status = "submitted"; attempt.score = 1; attempt.max_score = 1; attempt.submitted_at = new Date().toISOString(); }
-      return new Response(JSON.stringify({ score: 1, max_score: 1 }), { status: 200, headers: { "content-type": "application/json" } });
+      if (attempt) { attempt.status = "submitted"; attempt.score = 1; attempt.max_score = 1; attempt.submitted_at = new Date().toISOString(); attempt.category_results = [{ category_name: "QA category", score: 1, max_score: 1, percentage: 100 }]; }
+      return new Response(JSON.stringify({ score: 1, max_score: 1, percentage: 100, category_breakdown: [{ category_name: "QA category", score: 1, max_score: 1, percentage: 100 }] }), { status: 200, headers: { "content-type": "application/json" } });
     }
     return nativeFetch(input, init);
   };
@@ -269,12 +269,13 @@ try {
   await categoryAssignment.locator("button").click();
   await page.locator("#adminExams .publish").first().click();
   stage = "switch to published exam list";
-  await page.locator("#examsTab").click();
+  await page.evaluate(() => { document.body.classList.remove("is-admin"); document.querySelector(".user-navigation").style.display = "flex"; document.getElementById("examsTab").click(); });
   await page.locator("#examsPanel button").first().waitFor();
 
   stage = "start exam and autosave";
   await page.locator("#examsPanel .exam-start").first().click();
   await page.locator("#takePanel").waitFor({ state: "visible" });
+  assert.ok((await page.locator("#timer").textContent()).includes(":"), "global timer begins after start");
   await page.locator("#questions input[type=radio]").first().check();
   await page.waitForTimeout(250);
   assert.ok((await page.locator("#takeMsg").textContent()).includes("پاسخ ذخیره شد"), "answer autosave");
@@ -287,6 +288,7 @@ try {
   await page.locator("#submit").click();
   await page.locator("#resultsPanel").waitFor({ state: "visible" });
   assert.ok((await page.locator("#myResults").textContent()).includes("1"), "exam submission and result");
+  assert.ok((await page.locator("#myResults").textContent()).includes("QA category"), "per-category percentage is shown");
 
   await page.locator("#resultsTab").click();
   await page.locator("#examsTab").click();
