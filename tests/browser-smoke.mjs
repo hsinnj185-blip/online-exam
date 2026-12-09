@@ -33,6 +33,8 @@ await page.addInitScript(() => {
     exam_attempts: [],
     attempt_answers: [],
     app_settings: [],
+    exam_categories: [],
+    exam_category_settings: [],
   };
   let currentUser = null;
   let storedUser = null;
@@ -96,7 +98,7 @@ await page.addInitScript(() => {
         const values = Array.isArray(payload) ? payload : [payload];
         result = values.map((value) => {
           const row = { id: id(), created_at: new Date().toISOString(), ...value };
-          if (table === "exams") { row.published = false; row.created_by = currentUser?.id; }
+          if (table === "exams") { row.published = false; row.created_by = currentUser?.id; row.archived = false; row.starts_at = null; row.ends_at = null; }
           if (table === "questions") { row.points = 1; row.created_at = new Date().toISOString(); }
           if (table === "exam_attempts") { row.started_at = new Date().toISOString(); row.status = "in_progress"; }
           tableRows.push(row);
@@ -154,7 +156,7 @@ await page.addInitScript(() => {
         if (name !== "register-user") return { data: null, error: { message: "Unknown function" } };
         currentUser = { id: id(), email: "u" + Array.from(body.username).map(ch => ch.charCodeAt(0).toString(16).padStart(2, "0")).join("") + "@accounts.online-exam.invalid" };
         storedUser = currentUser;
-        rows.profiles.push({ id: currentUser.id, username: body.username, full_name: body.username, role: "admin", phone: body.phone });
+        rows.profiles.push({ id: currentUser.id, username: body.username, full_name: body.full_name, role: "admin", phone: body.phone });
         return { data: { ok: true }, error: null };
       },
     },
@@ -204,6 +206,7 @@ try {
 
   stage = "signup and profile boot";
   await page.locator("#signupUsername").fill("qaadmin");
+  await page.locator("#signupFullName").fill("QA Admin");
   await page.locator("#signupPhone").fill("۰۹۱۲۳۴۵۶۷۸۹");
   await page.locator("#signupPassword").fill("123456");
   await page.locator("#signupBtn").click();
@@ -216,6 +219,11 @@ try {
   await page.locator("#supportForm button").click();
   assert.ok((await page.locator("#supportPhone").textContent()).includes("+989123456789"), "support phone save/display");
 
+  stage = "create category for exam";
+  await page.locator("#categoryName").fill("QA category");
+  await page.locator("#categoryForm button").click();
+  await page.locator("#categoryList .item").first().waitFor();
+
   stage = "exam creation and question management";
   await page.locator("#title").fill("QA test exam");
   await page.locator("#duration").fill("5");
@@ -223,13 +231,17 @@ try {
   await page.locator("#adminExams .item").first().waitFor();
   await page.locator("#adminExams .add").first().click();
   const questionForm = page.locator("#adminExams .questionForm").first();
-  await questionForm.locator("textarea").fill("Which option is correct?");
+  await questionForm.locator("textarea").fill("Which option is correct?");\n  await questionForm.locator(".questionCategory").selectOption({ index: 1 });
   const optionInputs = questionForm.locator(".options input");
   await optionInputs.nth(0).fill("Correct");
   await optionInputs.nth(1).fill("Wrong 1");
   await optionInputs.nth(2).fill("Wrong 2");
   await optionInputs.nth(3).fill("Wrong 3");
   await questionForm.locator("button[type=submit],button").last().click();
+  const categoryAssignment = page.locator("#adminExams .categoryAssign").first();
+  await categoryAssignment.locator(".examCategorySelect").selectOption({ index: 1 });
+  await categoryAssignment.locator(".categoryDuration").fill("5");
+  await categoryAssignment.locator("button").click();
   await page.locator("#adminExams .publish").first().click();
   stage = "switch to published exam list";
   await page.locator("#examsTab").click();
