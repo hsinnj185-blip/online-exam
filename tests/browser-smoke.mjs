@@ -266,32 +266,9 @@ try {
   await page.locator("#adminPanel").waitFor({ state: "visible" });
   assert.ok(await page.locator(".admin-tabbar button").count() >= 5, "admin sections grouped into tabs");
   await page.locator(".admin-tabbar button").first().click();
-  assert.equal(await page.locator("#examStart").getAttribute("type"), "text", "start access date input is initialized");
-  assert.ok(await page.locator("#examStart").getAttribute("readonly") !== null, "start date uses picker");
-  await page.locator("#examStart").locator("xpath=..").locator(".date-open-button").click();
-  assert.ok(await page.locator(".date-picker-pop").isVisible(), "start access date picker opens when admin form is visible");
-  assert.equal(await page.locator(".date-picker-pop select[aria-label=\"انتخاب ساعت\"] option").count(), 24, "hour selector uses a full 24-hour clock");
-  assert.equal(await page.locator(".date-picker-pop select[aria-label=\"انتخاب دقیقه\"] option").count(), 60, "minute selector offers all minutes");
-  const popupBounds = await page.locator(".date-picker-pop").boundingBox();
-  const confirmBounds = await page.locator(".date-picker-pop .date-confirm").boundingBox();
-  const viewportHeight = await page.evaluate(() => window.innerHeight);
-  assert.ok(popupBounds && popupBounds.y >= 0 && popupBounds.y + popupBounds.height <= viewportHeight, "calendar is inside the viewport");
-  assert.ok(confirmBounds && confirmBounds.y >= 0 && confirmBounds.y + confirmBounds.height <= viewportHeight, "confirm button is visible within the viewport");
-  await page.locator('.date-picker-pop select[aria-label="انتخاب ساعت"]').selectOption("10");
-  await page.locator('.date-picker-pop select[aria-label="انتخاب دقیقه"]').selectOption("5");
-  await page.locator(".date-picker-pop .date-confirm").click();
-  await page.locator("#examEnd").click();
-  assert.ok(await page.locator(".date-picker-pop").isVisible(), "end access date picker opens from its input");
-  await page.locator(".date-picker-pop .cal-head button").nth(1).click();
-  await page.locator(".date-picker-pop .cal-grid button:not(.outside)").nth(14).click();
-  await page.locator('.date-picker-pop select[aria-label="انتخاب ساعت"]').selectOption("14");
-  await page.locator('.date-picker-pop select[aria-label="انتخاب دقیقه"]').selectOption("15");
-  await page.locator(".date-picker-pop .date-confirm").click();
-  const accessDates = await page.evaluate(() => ({ start: document.querySelector("#examStart").value, end: document.querySelector("#examEnd").value }));
-  assert.match(accessDates.start, /^\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}$/, "start date/time is committed");
-  assert.match(accessDates.end, /^\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}$/, "end date/time is committed");
-  assert.ok(accessDates.end.slice(0, 7) > accessDates.start.slice(0, 7), "end date is after start date");
-
+  assert.equal(await page.locator("#examStart").count(), 0, "start access date field is removed");
+  assert.equal(await page.locator("#examEnd").count(), 0, "end access date field is removed");
+  assert.equal(await page.locator(".date-picker-pop").count(), 0, "calendar picker is removed");
 
   stage = "create category for exam";
   await page.locator(".admin-tabbar button").nth(1).click();
