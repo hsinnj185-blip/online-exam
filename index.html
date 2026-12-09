@@ -428,6 +428,7 @@ async function testExamPublication(examRow){
   if(qs.length){const ids=qs.map(q=>q.id),{data:keys,error}=await db.from("answer_keys").select("question_id").in("question_id",ids);if(error)issues.push(error.message);else if((keys||[]).length!==ids.length)issues.push("برای بعضی سؤال‌ها پاسخ صحیح ثبت نشده است.")}
   alert(issues.length?"نتیجه بررسی انتشار:\n• "+issues.join("\n• "):"آزمون از نظر سؤال‌ها، دسته‌بندی‌ها و کلید پاسخ آماده انتشار است. این بررسی هنوز انتشار را انجام نمی‌دهد.");
 }
+function tehranDateTimeLocal(value){if(!value)return "";const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(value));const v=Object.fromEntries(p.filter(x=>x.type!=="literal").map(x=>[x.type,x.value]));return v.year+"-"+v.month+"-"+v.day+"T"+v.hour+":"+v.minute}
 async function renderExamAdvancedControls(card,x){
   const box=document.createElement("section");box.className="item exam-advanced-settings";
   const title=document.createElement("h3");title.textContent="تنظیمات پیشرفته آزمون";
@@ -439,8 +440,8 @@ async function renderExamAdvancedControls(card,x){
   const privateWrap=document.createElement("label");privateWrap.className="checkrow";const privateCheck=document.createElement("input");privateCheck.type="checkbox";privateCheck.checked=!!x.private_exam;const privateText=document.createElement("span");privateText.textContent="آزمون خصوصی (فقط کاربران مجاز)";privateWrap.append(privateCheck,privateText);grid.append(privateWrap);
   const randomWrap=document.createElement("label");randomWrap.className="checkrow";const randomCheck=document.createElement("input");randomCheck.type="checkbox";randomCheck.checked=!!x.randomize_questions;const randomText=document.createElement("span");randomText.textContent="انتخاب تصادفی سؤال‌ها";randomWrap.append(randomCheck,randomText);grid.append(randomWrap);
   const optionWrap=document.createElement("label");optionWrap.className="checkrow";const optionCheck=document.createElement("input");optionCheck.type="checkbox";optionCheck.checked=!!x.randomize_options;const optionText=document.createElement("span");optionText.textContent="به‌هم‌ریختن ترتیب گزینه‌ها";optionWrap.append(optionCheck,optionText);grid.append(optionWrap);
-  const answerTime=field("زمان مجاز نمایش پاسخ صحیح",Object.assign(document.createElement("input"),{type:"datetime-local",value:x.show_correct_answers_at?new Date(new Date(x.show_correct_answers_at).getTime()-new Date(x.show_correct_answers_at).getTimezoneOffset()*60000).toISOString().slice(0,16):""}));
-  const publishTime=field("زمان انتشار خودکار (اختیاری)",Object.assign(document.createElement("input"),{type:"datetime-local",value:x.publish_at?new Date(new Date(x.publish_at).getTime()-new Date(x.publish_at).getTimezoneOffset()*60000).toISOString().slice(0,16):""}));
+  const answerTime=field("زمان مجاز نمایش پاسخ صحیح",Object.assign(document.createElement("input"),{type:"datetime-local",value:tehranDateTimeLocal(x.show_correct_answers_at)}));
+  const publishTime=field("زمان انتشار خودکار (اختیاری)",Object.assign(document.createElement("input"),{type:"datetime-local",value:tehranDateTimeLocal(x.publish_at)}));
   const allowed=field("نام کاربری مجاز برای آزمون خصوصی (هر نام در یک خط)",Object.assign(document.createElement("textarea"),{placeholder:"username1\nusername2"}));
   const actions=document.createElement("div");actions.className="row";
   const save=document.createElement("button");save.type="button";save.textContent="ذخیره تنظیمات";
@@ -451,7 +452,7 @@ async function renderExamAdvancedControls(card,x){
   save.onclick=async()=>{
     const cap=capacity.value.trim()?Number(capacity.value):null,ext=Number(extension.value||0),limit=qlimit.value.trim()?Number(qlimit.value):null;
     if((cap!==null&&(!Number.isInteger(cap)||cap<1||cap>100000))||!Number.isInteger(ext)||ext<0||ext>600||(limit!==null&&(!Number.isInteger(limit)||limit<1||limit>10000))){alert("مقادیر ظرفیت، تمدید زمان یا تعداد سؤال معتبر نیست.");return}
-    const toIso=v=>v?new Date(v).toISOString():null;
+    const toIso=v=>v?new Date(v+":00+03:30").toISOString():null;
     const answerAt=toIso(answerTime.value),publishAt=toIso(publishTime.value);
     const usernames=[...new Set(allowed.value.split(/[\n,،;；]+/).map(v=>v.trim().toLowerCase()).filter(Boolean))];
     if(privateCheck.checked&&!usernames.length){const existing=await db.from("exam_allowed_users").select("user_id").eq("exam_id",x.id);if(existing.error){alert(existing.error.message);return}if(!existing.data?.length){alert("برای آزمون خصوصی حداقل یک نام کاربری مجاز تعیین کن.");return}}
@@ -480,12 +481,16 @@ async function renderExamAdvancedControls(card,x){
 }
 async function loadAdminActivityReport(){
   const root=$("adminActivityReport");if(!root)return;
-  const {data,error}=await db.from("exam_activity_logs").select("event_type,created_at,metadata,profiles(username,full_name),exams(title)").order("created_at",{ascending:false}).limit(150);
-  root.innerHTML="";if(error){root.textContent="گزارش ورود و خروج بارگذاری نشد: "+error.message;return}
-  if(!data?.length){root.textContent="هنوز رویدادی ثبت نشده است.";return}
-  data.forEach(row=>{const item=document.createElement("div");item.className="item";const p=document.createElement("p");p.textContent=(row.profiles?.username||row.profiles?.full_name||"کاربر")+" · "+({login:"ورود",logout:"خروج",exam_started:"شروع آزمون",exam_submitted:"ثبت آزمون",exam_locked:"قفل اضطراری",exam_unlocked:"رفع قفل",time_extended:"تمدید زمان",settings_changed:"تغییر تنظیمات"}[row.event_type]||row.event_type)+" · "+(row.exams?.title||"")+" · "+faDateTime(row.created_at);item.append(p);root.append(item)});
+  const [logs,active]=await Promise.all([
+    db.from("exam_activity_logs").select("event_type,created_at,metadata,profiles(username,full_name),exams(title)").order("created_at",{ascending:false}).limit(150),
+    db.from("exam_attempts").select("last_seen_at,started_at,profiles(username,full_name),exams(title)").eq("status","in_progress").order("last_seen_at",{ascending:false}).limit(200)
+  ]);
+  root.innerHTML="";
+  if(active.data){const disconnected=active.data.filter(a=>a.last_seen_at&&Date.now()-new Date(a.last_seen_at).getTime()>75000);if(disconnected.length){const heading=document.createElement("p");heading.className="error";heading.textContent="قطع ارتباط احتمالی · "+disconnected.length.toLocaleString("fa-IR")+" آزمون بدون heartbeat بیش از ۷۵ ثانیه";root.append(heading);disconnected.forEach(a=>{const item=document.createElement("div");item.className="item";item.textContent=(a.profiles?.username||a.profiles?.full_name||"کاربر")+" · "+(a.exams?.title||"آزمون")+" · آخرین ارتباط: "+faDateTime(a.last_seen_at);root.append(item)})}}
+  if(logs.error){const note=document.createElement("p");note.className="error";note.textContent="گزارش رویدادها بارگذاری نشد: "+logs.error.message;root.append(note);return}
+  if(!logs.data?.length&&!root.children.length){root.textContent="هنوز رویدادی ثبت نشده است.";return}
+  (logs.data||[]).forEach(row=>{const item=document.createElement("div");item.className="item";const p=document.createElement("p");p.textContent=(row.profiles?.username||row.profiles?.full_name||"کاربر")+" · "+({login:"ورود",logout:"خروج",exam_started:"شروع آزمون",exam_submitted:"ثبت آزمون",exam_locked:"قفل اضطراری",exam_unlocked:"رفع قفل",time_extended:"تمدید زمان",settings_changed:"تغییر تنظیمات"}[row.event_type]||row.event_type)+" · "+(row.exams?.title||"")+" · "+faDateTime(row.created_at);item.append(p);root.append(item)});
 }
-
 
 function addBulkQuestionTools(card,examId){
   const list=card.querySelector(".qList");if(!list||list.querySelector(".bulk-question-tools"))return;
@@ -511,19 +516,19 @@ async function publishDueExams(){
 
 async function setupBackupControls(){
   const usersCard=$("usersCard");if(!usersCard||$("backupExport"))return;
-  const box=document.createElement("div");box.className="item";box.innerHTML="<h3>پشتیبان‌گیری و بازیابی</h3><p class='muted'>نسخه پشتیبان شامل آزمون‌ها، دسته‌بندی‌ها، سؤال‌ها، گزینه‌ها، کلید پاسخ، تنظیمات و سوابق است. فایل را در محل امن نگه دار.</p>";
+  const box=document.createElement("div");box.className="item";box.innerHTML="<h3>پشتیبان‌گیری و بازیابی</h3><p class='muted'>نسخه پشتیبان شامل آزمون‌ها، دسته‌بندی‌ها، سؤال‌ها، گزینه‌ها، کلید پاسخ و تنظیمات است؛ حساب‌های کاربری و نتایج شرکت‌کنندگان در این فایل قرار نمی‌گیرند.</p>";
   const exportButton=document.createElement("button");exportButton.id="backupExport";exportButton.type="button";exportButton.textContent="دانلود نسخه پشتیبان JSON";exportButton.className="alt";
   const file=document.createElement("input");file.type="file";file.accept="application/json,.json";file.id="backupImportFile";file.setAttribute("aria-label","انتخاب فایل پشتیبان");
   const restore=document.createElement("button");restore.type="button";restore.textContent="بازیابی از فایل";restore.className="red";
   box.append(exportButton,file,restore);usersCard.append(box);
-  const tables=["exams","exam_categories","exam_category_settings","questions","options","answer_keys","exam_allowed_users","exam_attempts","attempt_answers"];
+  const tables=["exam_categories","exams","exam_category_settings","questions","options","answer_keys","exam_allowed_users"];
   exportButton.onclick=async()=>{exportButton.disabled=true;try{const backup={format:"konkorinu-backup",version:1,created_at:new Date().toISOString(),tables:{}};for(const table of tables){const {data,error}=await db.from(table).select("*");if(error)throw new Error(table+": "+error.message);backup.tables[table]=data||[]}const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="konkorinu-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(url);await db.from("exam_activity_logs").insert({actor_id:user.id,event_type:"backup_created"})}catch(err){alert("تهیه نسخه پشتیبان ناموفق بود: "+err.message)}finally{exportButton.disabled=false}};
-  restore.onclick=async()=>{const chosen=file.files?.[0];if(!chosen){alert("ابتدا فایل پشتیبان JSON را انتخاب کن.");return}let backup;try{backup=JSON.parse(await chosen.text())}catch{alert("فایل JSON معتبر نیست.");return}if(backup?.format!=="konkorinu-backup"||backup.version!==1||!backup.tables){alert("ساختار فایل پشتیبان متعلق به کنکورینو نیست یا نسخه آن پشتیبانی نمی‌شود.");return}if(!await confirmSensitiveAction("بازیابی نسخه پشتیبان","ادغام داده‌های فایل پشتیبان با اطلاعات فعلی (بدون حذف داده‌های فعلی)"))return;restore.disabled=true;try{const order=["exam_categories","exams","questions","options","answer_keys","exam_category_settings","exam_allowed_users","exam_attempts","attempt_answers"];for(const table of order){const rows=backup.tables[table];if(!Array.isArray(rows)||!rows.length)continue;const conflict=table==="exam_category_settings"?"exam_id,category_id":table==="exam_allowed_users"?"exam_id,user_id":table==="attempt_answers"?"attempt_id,question_id":"id";const {error}=await db.from(table).upsert(rows,{onConflict:conflict});if(error)throw new Error(table+": "+error.message)}await db.from("exam_activity_logs").insert({actor_id:user.id,event_type:"backup_restored",metadata:{source_created_at:backup.created_at||null}});alert("بازیابی به‌صورت ادغام انجام شد؛ هیچ داده فعلی حذف نشد.");await adminLoad();await listExams()}catch(err){alert("بازیابی کامل نشد. بخشی از داده‌ها ممکن است ثبت شده باشند؛ خطا: "+err.message)}finally{restore.disabled=false}};
+  restore.onclick=async()=>{const chosen=file.files?.[0];if(!chosen){alert("ابتدا فایل پشتیبان JSON را انتخاب کن.");return}let backup;try{backup=JSON.parse(await chosen.text())}catch{alert("فایل JSON معتبر نیست.");return}if(backup?.format!=="konkorinu-backup"||backup.version!==1||!backup.tables){alert("ساختار فایل پشتیبان متعلق به کنکورینو نیست یا نسخه آن پشتیبانی نمی‌شود.");return}if(!await confirmSensitiveAction("بازیابی نسخه پشتیبان","ادغام تنظیمات و بانک سؤال فایل پشتیبان با اطلاعات فعلی (بدون حذف داده‌های فعلی)"))return;restore.disabled=true;try{const order=["exam_categories","exams","questions","options","answer_keys","exam_category_settings","exam_allowed_users"];for(const table of order){const rows=backup.tables[table];if(!Array.isArray(rows)||!rows.length)continue;const conflict=table==="exam_category_settings"?"exam_id,category_id":table==="exam_allowed_users"?"exam_id,user_id":"id";const {error}=await db.from(table).upsert(rows,{onConflict:conflict});if(error)throw new Error(table+": "+error.message)}await db.from("exam_activity_logs").insert({actor_id:user.id,event_type:"backup_restored",metadata:{source_created_at:backup.created_at||null}});alert("بازیابی به‌صورت ادغام انجام شد؛ هیچ داده فعلی حذف نشد.");await adminLoad();await listExams()}catch(err){alert("بازیابی کامل نشد. بخشی از داده‌ها ممکن است ثبت شده باشند؛ خطا: "+err.message)}finally{restore.disabled=false}};
 }
 
 async function adminLoad(){
   setupAdminSections();await setupBackupControls();$("exportResults").onclick=()=>exportAllResults();
-  await archiveExpiredExams();await publishDueExams();if(!schedulePublishTick)schedulePublishTick=setInterval(()=>publishDueExams(),30000);await loadAdminCategories();await loadAdminUsers();await loadArchivedExams();
+  await archiveExpiredExams();await publishDueExams();if(!schedulePublishTick)schedulePublishTick=setInterval(()=>publishDueExams(),30000);await loadAdminCategories();await loadAdminUsers();await loadArchivedExams();await loadAdminActivityReport();
   let {data:exams,error}=await db.from("exams").select("id,title,description,duration_minutes,published,created_at,starts_at,ends_at,archived,emergency_locked,private_exam,participant_limit,time_extension_minutes,show_correct_answers_at,question_limit,randomize_questions,randomize_options,publish_at").order("created_at",{ascending:false});
   let root=$("adminExams");root.innerHTML="";
   if(error){root.textContent=error.message;return}
@@ -541,8 +546,9 @@ async function adminLoad(){
     allCategories.forEach(cat=>{let o=document.createElement("option");o.value=cat.id;o.textContent=cat.name;qcat.appendChild(o);o=document.createElement("option");o.value=cat.id;o.textContent=cat.name;ecat.appendChild(o)});
     d.querySelector(".categoryAssign").onsubmit=async ev=>{ev.preventDefault();const categoryId=ecat.value,duration=Number(x.duration_minutes);if(!categoryId)return;const {error}=await db.from("exam_category_settings").upsert({exam_id:x.id,category_id:categoryId,duration_minutes:duration},{onConflict:"exam_id,category_id"});if(error){alert(error.message);return}alert("دسته‌بندی به آزمون اضافه شد؛ مدت زمان از تایمر کل آزمون گرفته می‌شود.");await adminLoad();await listExams()};
     d.querySelector(".publish").textContent=x.published?"لغو انتشار":"انتشار";
-    d.querySelector(".archive").onclick=async()=>{if(!confirm("این آزمون از فهرست فعال خارج و به آرشیو منتقل شود؟"))return;const {error}=await db.from("exams").update({archived:true,archived_at:new Date().toISOString(),published:false}).eq("id",x.id);if(error)alert(error.message);else{await adminLoad();await listExams()}};
+    d.querySelector(".archive").onclick=async()=>{if(!await confirmSensitiveAction(x.title,"انتقال آزمون به آرشیو"))return;const {error}=await db.from("exams").update({archived:true,archived_at:new Date().toISOString(),published:false}).eq("id",x.id);if(error)alert(error.message);else{await adminLoad();await listExams()}};
     d.querySelector(".publish").onclick=async()=>{
+      if(!await confirmSensitiveAction(x.title,x.published?"لغو انتشار آزمون":"انتشار آزمون"))return;
       if(!x.published){
         let {data:qs,error:qe}=await db.from("questions").select("id,category_id").eq("exam_id",x.id);
         if(qe||!qs?.length){alert("برای انتشار، ابتدا سؤال اضافه کن.");return}
@@ -560,7 +566,7 @@ async function adminLoad(){
       let {count,error:ce}=await db.from("exam_attempts").select("id",{count:"exact",head:true}).eq("exam_id",x.id);
       if(ce){alert(ce.message);return}
       if(count>0){alert("این آزمون سابقه شرکت‌کننده دارد؛ برای حفظ نتایج، حذف نمی‌شود. می‌توانی انتشارش را لغو کنی.");return}
-      if(confirm("آزمون و سؤال‌هایش حذف شود؟")){let {error}=await db.from("exams").delete().eq("id",x.id);if(error)alert(error.message);else await adminLoad()}
+      if(await confirmSensitiveAction(x.title,"حذف آزمون و سؤال‌هایش")){let {error}=await db.from("exams").delete().eq("id",x.id);if(error)alert(error.message);else await adminLoad()}
     };
     d.querySelector(".add").onclick=async()=>{
       if(x.published){alert("ابتدا انتشار آزمون را لغو کن.");return}
