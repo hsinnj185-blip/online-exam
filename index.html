@@ -265,8 +265,8 @@ $("categoryForm").onsubmit=async e=>{
   if(profileError||!activeProfile)throw new Error("پروفایل حساب فعلی از دیتابیس خوانده نشد.");
   profile=activeProfile;
   if(activeProfile.role!=="admin")throw new Error("حساب فعلی («"+(activeProfile.username||"نامشخص")+"») مدیر نیست. از حساب admin خارج شو و وارد شو.");
-  const {error}=await db.from("exam_categories").insert({name});
-  if(error){if(error.code==="23505")throw new Error("این دسته‌بندی قبلاً ثبت شده است.");if(error.code==="42501")throw new Error("سیاست دسترسی دیتابیس حساب فعلی را مدیر تشخیص نداد. از حساب admin خارج شو، دوباره وارد شو و صفحه را تازه‌سازی کن.");throw error}
+  const {data:created,error}=await db.functions.invoke("admin-create-category",{body:{name}});
+  if(error||created?.error){const detail=await functionErrorMessage(error);if(error?.context?.status===409||created?.error?.includes("قبلاً"))throw new Error("این دسته‌بندی قبلاً ثبت شده است.");throw new Error(created?.error||detail||"ثبت دسته‌بندی ناموفق بود.")}
   message("categoryMsg","دسته‌بندی ساخته شد.","good");$("categoryName").value="";await loadAdminCategories()
  }catch(error){message("categoryMsg","ثبت دسته‌بندی ناموفق بود: "+(error.message||"خطای نامشخص"),"error")}finally{if(submit)submit.disabled=false}
 };
