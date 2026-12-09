@@ -324,7 +324,12 @@ try {
   await optionInputs.nth(1).fill("Wrong 1");
   await optionInputs.nth(2).fill("Wrong 2");
   await optionInputs.nth(3).fill("Wrong 3");
+  await questionForm.locator(".correctAnswer").selectOption("2");
   await questionForm.locator("button[type=submit],button").last().click();
+  const savedQuestion = await page.evaluate(() => ({ question: window.__mockRows.questions[0], options: window.__mockRows.options, keys: window.__mockRows.answer_keys }));
+  assert.ok(savedQuestion.question, "question saves when a category is selected");
+  assert.equal(savedQuestion.keys.length, 1, "selected correct answer creates answer key");
+  assert.equal(savedQuestion.options.find(option => option.id === savedQuestion.keys[0].correct_option_id)?.sort_order, 2, "correct answer is mapped to selected option, not the category select");
   const categoryAssignment = page.locator("#adminExams .categoryAssign").first();
   await categoryAssignment.locator(".examCategorySelect").selectOption({ index: 1 });
   await categoryAssignment.locator("button").click();
