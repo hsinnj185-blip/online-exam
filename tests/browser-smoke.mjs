@@ -174,6 +174,7 @@ let stage = "browser launch";
 try {
   stage = "initial page and theme controls";
   await page.goto("http://127.0.0.1:" + address.port + "/");
+  assert.ok(await page.locator("#themeToggle svg").count() === 1, "theme button uses inline SVG");
   await page.locator("#themeToggle").click();
   assert.ok(await page.locator("body").evaluate((el) => el.classList.contains("dark")), "dark mode toggle");
   await page.locator("#themeToggle").click();
@@ -183,6 +184,9 @@ try {
   await page.locator("#humanCheck").click();
   await page.waitForTimeout(850);
   assert.ok(await page.locator("#humanCheck").isChecked(), "simple checkbox confirmation");
+  assert.ok(await page.locator("#humanCheck").isDisabled(), "verified human checkbox is locked");
+  await page.locator("#humanCheck").evaluate((el) => { if (!el.disabled) el.click(); });
+  assert.ok(await page.locator("#humanCheck").isChecked(), "verified checkbox cannot be unticked");
 
   stage = "signup and profile boot";
   await page.locator("#username").fill("qaadmin");
