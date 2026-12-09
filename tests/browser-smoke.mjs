@@ -373,7 +373,7 @@ try {
   assert.ok(await page.locator("#takeCategory").textContent().then(x=>x.includes("سؤال")), "exam category and question progress visible");
 
   stage = "last question navigation notice";
-  assert.equal(await page.locator("#questionNext").getAttribute("aria-disabled"), "true", "next question is visually disabled on the last question");
+  assert.ok(await page.locator("#questionNext").evaluate(el=>el.classList.contains("is-end")), "next question is visually inactive on the last question");
   await page.locator("#questionNext").click();
   assert.ok((await page.locator("#takeMsg").textContent()).includes("سؤال‌ها به پایان رسیده‌اند"), "last question click announces that questions ended");
   stage = "submit exam retry and results";
