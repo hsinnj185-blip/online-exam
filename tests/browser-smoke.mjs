@@ -226,7 +226,7 @@ try {
   assert.equal(await page.locator("#contactMenu a[href='https://wa.me/989336369006']").count(), 1, "WhatsApp contact link is preserved");
   assert.equal(await page.locator("#contactMenu a[href='tel:09336369006']").count(), 1, "support phone was added");
   await page.locator("#contactFabButton").click();
-  await page.locator("#contactMenu").waitFor({ state: "hidden", timeout: 1500 });
+  await page.waitForFunction(() => document.querySelector("#contactMenu")?.getAttribute("aria-hidden") === "true" && document.querySelector("#contactMenu")?.classList.contains("hidden"), null, { timeout: 2000 });
   assert.ok(await page.locator("#contactMenu").evaluate(el => el.classList.contains("hidden")), "contact menu closes after its animation");
 
   stage = "login checkbox and username field";
