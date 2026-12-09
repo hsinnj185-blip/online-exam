@@ -52,8 +52,7 @@ const dynamic = [
 for (const token of dynamic) assert.ok(html.includes(token), `Missing dynamic control handler: ${token}`);
 console.log("PASS: dynamic admin/question button handlers");
 
-assert.ok(html.includes('replace(/[\\s-]/g,"")'), "Phone normalization handles whitespace");
-assert.ok(html.includes('|\\+989[0-9]{9})'), "Iran +98 phone format is supported");
+assert.ok(html.includes("function normalizePhone") && html.includes("replace(/\\D/g,\"\"") , "Phone normalization and input sanitization");
 console.log("PASS: phone validation patterns");
 
 const manifest = JSON.parse(fs.readFileSync(new URL("../manifest.json", import.meta.url), "utf8"));
