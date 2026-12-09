@@ -9,7 +9,7 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: pages
+  group: pages-recovery-v2
   cancel-in-progress: true
 jobs:
   deploy:
