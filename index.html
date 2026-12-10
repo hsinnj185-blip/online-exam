@@ -993,7 +993,7 @@ async function start(x,selectedCategoryIds){
   if(qs.some(q=>!q.options||q.options.length!==4)){alert("یکی از سؤال‌ها چهار گزینه کامل ندارد؛ مدیر باید آزمون را اصلاح کند.");return}
   if(!await showExamStartDialog(x,qs.length,minutesUntilClose))return;
   let a=previousAttempt;
-  if(!a){let created=await db.from("exam_attempts").insert({exam_id:x.id,category_id:null,user_id:user.id,category_results:{selected_category_ids:[...selected],selected_question_ids:qs.map(q=>q.id)},question_ids:qs.map(q=>q.id)}).select("id,started_at,category_id,category_results,question_ids").single();if(created.error){alert(created.error.message);return}a=created.data}
+  if(!a){let created=await db.from("exam_attempts").insert({exam_id:x.id,category_id:null,user_id:user.id,category_results:{selected_category_ids:[...selected],selected_question_ids:qs.map(q=>q.id)},question_ids:qs.map(q=>q.id)}).select("id,started_at,category_id,category_results,question_ids").single();if(created.error){alert(created.error.message);return}a=created.data;const byId=new Map((allQuestions||[]).map(q=>[q.id,q]));qs=(a.question_ids||[]).map(id=>byId.get(id)).filter(Boolean);if(!qs.length){alert("سؤال‌های انتخاب‌شده توسط سرور بارگذاری نشدند؛ دوباره تلاش کن.");return}}
   attempt=a;exam=x;currentCategory=null;currentCategoryDuration=(Number(x.duration_minutes)||30)+(Number(x.time_extension_minutes)||0);deadlineAt=new Date(a.started_at).getTime()+currentCategoryDuration*60000;activeQuestions=qs;
   try{localStorage.setItem("konkorinu:selected:"+user.id+":"+x.id,JSON.stringify([...selected]))}catch{}
   document.body.classList.add("exam-taking");window.onbeforeunload=null;window.onpopstate=null;
