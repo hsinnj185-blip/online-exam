@@ -212,6 +212,7 @@ body.dark .analytics-bar,body.dark #examProgressTrack{background:#40334f}
 body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 @media(max-width:600px){.user-feature-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.user-feature-tabs button{padding:8px 4px;font-size:12px}.feature-calendar span,.feature-calendar button{min-height:38px}.exam-focus #takePanel{padding:12px}}
 
+.exam-start-meta{padding:9px 12px;border-radius:12px;background:#f5f0fc;margin:10px 0}body.dark .exam-start-meta{background:#302343}
 </style><script>
 window.examSupabaseReady=new Promise((resolve,reject)=>{
   const sources=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","https://unpkg.com/@supabase/supabase-js@2"];
@@ -734,6 +735,8 @@ function showExamStartDialog(examData,questionCount,minutesUntilClose){
     overlay.className="exam-start-overlay";
     overlay.innerHTML='<section class="exam-start-modal" role="dialog" aria-modal="true" aria-labelledby="examStartModalTitle" aria-describedby="examStartModalDescription"><div class="exam-start-art"><svg viewBox="0 0 120 100" aria-hidden="true"><path d="M20 78 36 23l52 0 12 55z" fill="#ffffff" opacity=".22"/><rect x="34" y="18" width="52" height="66" rx="10" fill="#fff"/><path d="M46 35h28M46 47h28M46 59h18" stroke="#8a5bd0" stroke-width="4" stroke-linecap="round"/><circle cx="87" cy="72" r="20" fill="#f8d77b"/><path d="m78 72 6 6 12-14" fill="none" stroke="#65459a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>آماده‌ای؟</span></div><h2 id="examStartModalTitle"></h2><p id="examStartModalDescription">قبل از شروع، شرایط آزمون را مرور کن. با تأیید، تایمر فعال می‌شود.</p><div class="exam-start-stats"><div><span>تعداد سؤال</span><strong class="exam-start-count"></strong></div><div><span>مدت آزمون</span><strong class="exam-start-duration"></strong></div><div><span>وضعیت</span><strong>زمان‌دار</strong></div></div><div class="exam-start-notice"><span class="exam-start-notice-icon">!</span><p>بعد از شروع، تایمر از زمان ثبت‌شده ادامه دارد؛ حتی اگر از سایت خارج شوی. پاسخ‌ها هنگام انتخاب ذخیره می‌شوند و با ورود دوباره می‌توانی ادامه بدهی.</p></div><div class="exam-start-actions"><button type="button" class="alt exam-start-cancel">فعلاً نه</button><button type="button" id="examStartModalConfirm" class="exam-start-confirm">شروع آزمون <span aria-hidden="true">←</span></button></div></section>';
     const title=overlay.querySelector("#examStartModalTitle");
+    const meta=document.createElement("p");meta.className="exam-start-meta muted";meta.textContent="شروع: "+faDateTime(examData.starts_at)+" · پایان: "+faDateTime(examData.ends_at);overlay.querySelector(".exam-start-stats").after(meta);
+    overlay.querySelector("#examStartModalDescription").textContent=examData.description||"قبل از شروع، شرایط آزمون را مرور کن. با تأیید، تایمر فعال می‌شود.";
     title.textContent=examData.title||"آزمون آنلاین";
     overlay.querySelector(".exam-start-count").textContent=Number(questionCount).toLocaleString("fa-IR")+" سؤال";
     overlay.querySelector(".exam-start-duration").textContent=Number(examData.duration_minutes||30).toLocaleString("fa-IR")+" دقیقه";
@@ -802,7 +805,7 @@ async function submit(auto){
     const out=await res.json().catch(()=>({error:"پاسخ سرور قابل خواندن نیست"}));
     if(!res.ok||out?.error){message("takeMsg",(out?.error||"ثبت نهایی انجام نشد؛ دوباره تلاش کن.")+" (کد "+res.status.toLocaleString("fa-IR")+")","error");return}
     if(attempt!==submittedAttempt)return;
-    if(tick)clearInterval(tick);if(heartbeatTick)clearInterval(heartbeatTick);heartbeatTick=null;document.body.classList.remove("exam-taking");window.onbeforeunload=null;document.removeEventListener("keydown",blockExamEscape,true);window.onpopstate=null;
+    if(tick)clearInterval(tick);if(heartbeatTick)clearInterval(heartbeatTick);heartbeatTick=null;document.body.classList.remove("exam-taking","exam-focus");window.onbeforeunload=null;document.removeEventListener("keydown",blockExamEscape,true);window.onpopstate=null;
     message("takeMsg","آزمون با موفقیت ثبت شد. درصد کلی: "+Math.round(Number(out.percentage||0)).toLocaleString("fa-IR")+"٪ · درست: "+Number(out.correct_count||0).toLocaleString("fa-IR")+" · غلط: "+Number(out.incorrect_count||0).toLocaleString("fa-IR")+" · بی‌پاسخ: "+Number(out.unanswered_count||0).toLocaleString("fa-IR"),"good");
     attempt=null;$("takePanel").classList.add("hidden");$("app").classList.remove("hidden");panel("results");await myResults();await loadProfileStats();
   }catch(err){console.error("Exam final submission failed",err);message("takeMsg","ثبت نهایی با خطای ارتباطی مواجه شد؛ آزمون باز مانده است. اتصال را بررسی کن و دوباره ثبت نهایی را بزن.","error")}
