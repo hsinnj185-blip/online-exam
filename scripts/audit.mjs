@@ -74,6 +74,7 @@ assert.ok(html.includes("exam-taking #takePanel") && html.includes("blockExamEsc
 assert.ok(html.includes("function renderDashboard") && html.includes("function renderCalendar") && html.includes("function renderParticipantArchive") && html.includes("function renderAnalytics"), "Participant dashboard, calendar, archive and analytics");
 assert.ok(html.includes("function attemptReviewUnlocked") && html.includes("پس از پایان زمان آزمون") && html.includes("مشاهده کارنامه و پاسخ‌ها"), "Participant archive gates answer review until the personal timer ends");
 assert.ok(html.includes("answer-review-modal") && html.includes("-webkit-overflow-scrolling:touch") && html.includes("overscroll-behavior-y:contain"), "Answer review uses a dedicated touch-scrollable full-height overlay");
+assert.ok(html.includes('featureCalendarYear.toLocaleString("fa-IR",{useGrouping:false})'), "Persian calendar year is formatted without digit-group separators");
 const reviewGate = fs.readFileSync(new URL("../supabase/migrations/20261210120442_gate_answer_review_until_attempt_timer_ends.sql", import.meta.url), "utf8");
 assert.ok(reviewGate.includes("Attempt timer has not ended") && reviewGate.includes("v_started_at+make_interval(mins=>v_duration_minutes)") && reviewGate.includes("private.is_admin()"), "Server-side answer key access is blocked until timer expiry");
 
