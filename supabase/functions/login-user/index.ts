@@ -35,7 +35,7 @@ Deno.serve(async (req: Request) => {
     const { data, error } = await auth.auth.signInWithPassword({ email: usernameEmail(username), password });
     if (error || !data.session || !data.user) {
       const code = error?.code === "invalid_credentials" ? "invalid_credentials" : error?.code || "login_failed";
-      return json({ error: "نام کاربری یا رمز عبور صحیح نیست.", code }, 401);
+      return json({ error: "نام کاربری یا رمز عبور صحیح نیست.", code }, 200);
     }
     return json({ ok: true, session: data.session });
   } catch (error) {
