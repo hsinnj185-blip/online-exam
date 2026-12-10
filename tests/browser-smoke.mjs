@@ -27,6 +27,7 @@ const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage();
 page.on("dialog", (dialog) => { if(dialog.type()==="prompt"){const expected=dialog.message().split("\n").pop();dialog.accept(expected)}else dialog.accept() });
 
+await page.route("https://challenges.cloudflare.com/**", (route) => route.abort());
 await page.route("https://gcpdxwbjtrfosadtxeod.supabase.co/rest/v1/", (route) => route.fulfill({ status: 200, body: "" })); // mocked Supabase REST reachability
 await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", (route) => route.abort());
 await page.route("https://unpkg.com/@supabase/supabase-js@2", (route) =>
@@ -38,6 +39,29 @@ await page.route("https://unpkg.com/@supabase/supabase-js@2", (route) =>
 );
 
 await page.addInitScript(() => {
+  let mockWidgetId = 0;
+  let mockCaptchaToken = 0;
+  const mockWidgets = new Map();
+  window.turnstile = {
+    render(container, options) {
+      const id = ++mockWidgetId;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "mock-turnstile-button";
+      button.textContent = "Mock CAPTCHA";
+      button.addEventListener("click", () => {
+        options.callback("mock-turnstile-token-" + (++mockCaptchaToken));
+        button.textContent = "Verified";
+      });
+      container.replaceChildren(button);
+      mockWidgets.set(id, button);
+      return id;
+    },
+    reset(id) {
+      const button = mockWidgets.get(id);
+      if (button) button.textContent = "Mock CAPTCHA";
+    },
+  };
   const rows = {
     profiles: [],
     exams: [],
@@ -167,6 +191,7 @@ await page.addInitScript(() => {
 
   const db = {
     auth: {
+      async setSession() { return { data: { user: currentUser, session }, error: null }; },
       async signInWithPassword({ email, password } = {}) {
         if (!storedUser || !email || storedUser.email !== email || password !== storedPassword) return { data: { user: null, session: null }, error: { code: "invalid_credentials", message: "Invalid login credentials" } };
         currentUser = storedUser; session = { access_token: "mock-token", user: currentUser };
@@ -202,6 +227,14 @@ await page.addInitScript(() => {
           if (body.current_password !== storedPassword || body.new_password.length < 8) return { data: { error: "Current password is incorrect" }, error: null };
           return { data: { success: true }, error: null };
         }
+        if (name === "login-user") {
+          const email = "u" + Array.from(body.username).map(ch => ch.charCodeAt(0).toString(16).padStart(2, "0")).join("") + "@accounts.online-exam.invalid";
+          if (!storedUser || storedUser.email !== email || body.password !== storedPassword) return { data: { error: "نام کاربری یا رمز عبور صحیح نیست.", code: "invalid_credentials" }, error: null };
+          currentUser = storedUser;
+          session = { access_token: "mock-token", refresh_token: "mock-refresh", user: currentUser };
+          if (authListener) authListener("SIGNED_IN", session);
+          return { data: { ok: true, session }, error: null };
+        }
         if (name === "register-user" && body.action === "check_username") {
           return { data: { exists: rows.profiles.some(profile => profile.username === body.username) }, error: null };
         }
@@ -210,7 +243,8 @@ await page.addInitScript(() => {
         storedUser = currentUser;
         storedPassword = body.password;
         rows.profiles.push({ id: currentUser.id, username: body.username, full_name: body.full_name, role: "admin", phone: body.phone });
-        return { data: { ok: true }, error: null };
+        session = { access_token: "mock-token", refresh_token: "mock-refresh", user: currentUser };
+        return { data: { ok: true, session }, error: null };
       },
     },
     from(table) { return builder(table); },
@@ -311,7 +345,7 @@ try {
   await page.waitForFunction(() => document.querySelector("#contactMenu")?.getAttribute("aria-hidden") === "true" && document.querySelector("#contactMenu")?.classList.contains("hidden"), null, { timeout: 2000 });
   assert.ok(await page.locator("#contactMenu").evaluate(el => el.classList.contains("hidden")), "contact menu closes after its animation");
 
-  stage = "login checkbox and username field";
+  stage = "login Turnstile and username field";
   assert.equal(await page.locator("#loginUsername").getAttribute("placeholder"), null, "username field has no hint");
   assert.equal(await page.locator("body").textContent().then((x) => x.includes("تأیید تیک فقط در همین تب ذخیره می‌شود")), false, "checkbox persistence note is removed");
   assert.ok(!(await page.locator("#loginBtn").isDisabled()), "login button is available to explain missing fields and CAPTCHA");
@@ -321,17 +355,14 @@ try {
   assert.ok((await page.locator("#loginMsg").textContent()).includes("نام کاربری را وارد کن"), "login explains missing username");
   await page.locator("#loginUsername").fill("qaadmin");
   await page.locator("#loginPassword").fill("12345678");
+  await solveCaptcha("login");
   await page.locator("#loginBtn").click();
-  assert.ok((await page.locator("#loginMsg").textContent()).includes("من ربات نیستم"), "login explains unchecked human verification");
-  await page.locator("#loginHumanCheck").click();
-  assert.ok(await page.locator("#loginBtn").isDisabled(), "login is temporarily disabled while CAPTCHA is checking");
-  await page.waitForTimeout(750);
-  assert.ok(await page.locator("#loginHumanCheck").isChecked(), "login checkbox verified");
-  assert.ok(await page.locator("#loginHumanCheck").isDisabled(), "login checkbox locks after verification");
-  await page.locator("#loginHumanCheck").evaluate((el) => { if (!el.disabled) el.click(); });
-  assert.ok(await page.locator("#loginHumanCheck").isChecked(), "login checkbox cannot be unticked");
+  assert.ok((await page.locator("#loginMsg").textContent()).includes("تأیید امنیتی"), "login explains missing Turnstile verification");
+  await solveCaptcha("login");
+  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "تأیید شد", "login Turnstile token is accepted by the widget callback");
+  await page.locator("#loginBtn").click();
 
-  stage = "signup form and separate checkbox";
+  stage = "signup form and Turnstile";
   await page.locator("#signupModeTab").click();
   assert.ok(await page.locator("#signupForm").evaluate((el) => el.classList.contains("auth-enter")), "signup tab animates into view");
   assert.equal(await page.locator("#signupUsername").getAttribute("placeholder"), null, "signup username field has no hint");
@@ -352,12 +383,9 @@ try {
   assert.ok((await page.locator("#signupMsg").textContent()).includes("شماره تلفن همراه را وارد کن"), "signup explains missing phone");
   await page.locator("#signupPhone").fill("09123456789");
   await page.locator("#signupBtn").click();
-  assert.ok((await page.locator("#signupMsg").textContent()).includes("من ربات نیستم"), "signup explains unchecked human verification");
-  await page.locator("#signupHumanCheck").click();
-  assert.ok(await page.locator("#signupBtn").isDisabled(), "signup is temporarily disabled while CAPTCHA is checking");
-  await page.waitForTimeout(750);
-  assert.ok(await page.locator("#signupHumanCheck").isChecked(), "signup checkbox verified");
-  assert.ok(await page.locator("#signupHumanCheck").isDisabled(), "signup checkbox locks after verification");
+  assert.ok((await page.locator("#signupMsg").textContent()).includes("تأیید امنیتی"), "signup explains missing Turnstile verification");
+  await solveCaptcha("signup");
+  assert.equal(await page.locator("#signupCaptchaStatus").textContent(), "تأیید شد", "signup Turnstile token is accepted by the widget callback");
 
   stage = "signup and profile boot";
   await page.locator("#signupUsername").fill("qaadmin");
@@ -373,15 +401,15 @@ try {
   assert.equal(await page.locator("#welcomeSplash .splash-progress span").evaluate(el => getComputedStyle(el).animationDuration), "2s", "welcome splash progress lasts two seconds");
   await page.locator("#logout").click();
   await page.locator("#auth").waitFor({ state: "visible" });
-  await page.waitForFunction(() => document.querySelector("#loginHumanCheck") && !document.querySelector("#loginHumanCheck").disabled);
+  await page.waitForFunction(() => document.querySelector("#loginTurnstile .mock-turnstile-button"));
   await page.locator("#loginUsername").fill("notregistered");
   await page.locator("#loginPassword").fill("12345678");
-  await page.locator("#loginHumanCheck").click();
-  await page.waitForTimeout(750);
+  await solveCaptcha("login");
   await page.locator("#loginBtn").click();
   await page.waitForFunction(() => document.querySelector("#loginMsg").textContent.includes("نام کاربری ثبت نشده است"));
   await page.locator("#loginUsername").fill("qaadmin");
   await page.locator("#loginPassword").fill("wrong-pass");
+  await solveCaptcha("login");
   await page.locator("#loginBtn").click();
   await page.waitForFunction(() => document.querySelector("#loginMsg").textContent.includes("رمز عبور اشتباه است"));
   await page.locator("#loginPassword").fill("12345678");
@@ -531,14 +559,14 @@ try {
   await page.locator("#auth").waitFor({ state: "visible" });
   assert.equal(await page.locator("#loginUsername").inputValue(), "qaadmin", "logout clears password but remembers username for the next sign-in");
   assert.equal(await page.locator("#loginPassword").inputValue(), "", "logout never remembers the password");
-  assert.ok(!(await page.locator("#loginHumanCheck").isChecked()), "login checkbox resets after logout");
-  assert.ok(!(await page.locator("#signupHumanCheck").isChecked()), "signup checkbox resets after logout");
-  await page.locator("#loginHumanCheck").click();
-  await page.waitForTimeout(750);
-  assert.ok(await page.locator("#loginHumanCheck").isChecked(), "login verification can be checked again");
+  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "در انتظار تأیید", "login Turnstile resets after logout");
+  assert.equal(await page.locator("#signupCaptchaStatus").textContent(), "در انتظار تأیید", "signup Turnstile resets after logout");
+  await solveCaptcha("login");
+  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "تأیید شد", "login Turnstile can be solved again after logout");
   await page.evaluate(() => { const p=window.__mockRows.profiles.find(x=>x.username==="qaadmin"); if(p)p.role="participant"; });
   await page.locator("#loginUsername").fill("qaadmin");
   await page.locator("#loginPassword").fill("12345678");
+  await solveCaptcha("login");
   await page.locator("#loginBtn").click();
   await page.locator("#welcomeSplash").waitFor({ state: "visible" });
   await page.locator("#app").waitFor({ state: "visible" });
@@ -602,15 +630,15 @@ try {
   await page.locator("#dashboardTab").click();
   await page.locator("#dashboardPanel").waitFor({ state: "visible" });
   await page.locator("#logout").click();
-  await page.locator("#loginHumanCheck").click();
-  await page.waitForTimeout(750);
-  assert.ok(await page.locator("#loginHumanCheck").isChecked(), "checkbox is checked before refresh");
+  await solveCaptcha("login");
+  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "تأیید شد", "Turnstile is solved before refresh");
   await page.reload();
-  assert.ok(!(await page.locator("#loginHumanCheck").isChecked()), "login checkbox resets on page refresh");
-  assert.ok(!(await page.locator("#signupHumanCheck").isChecked()), "signup checkbox resets on page refresh");
+  await page.waitForFunction(() => document.querySelector("#loginTurnstile .mock-turnstile-button"));
+  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "در انتظار تأیید", "login Turnstile resets on page refresh");
+  assert.equal(await page.locator("#signupCaptchaStatus").textContent(), "در انتظار تأیید", "signup Turnstile resets on page refresh");
   assert.equal(await page.locator("body").textContent().then((x) => x.includes("تأیید تیک فقط در همین تب ذخیره می‌شود")), false, "checkbox persistence note is absent");
 
-  console.log("PASS: browser smoke test covered checkbox refresh reset, animated auth tabs, theme, signup/login/logout, support, exam creation, question/options, publish/unpublish, graphical start dialog, last-question notice, failed-submit retry, autosave/submission, results, and history guards.");
+  console.log("PASS: browser smoke test covered Turnstile refresh reset, animated auth tabs, theme, signup/login/logout, support, exam creation, question/options, publish/unpublish, graphical start dialog, last-question notice, failed-submit retry, autosave/submission, results, and history guards.");
 } catch (error) {
   fs.writeFileSync("browser-smoke-report.txt", "Failed stage: " + stage + "\\n" + (error?.stack || String(error)));
   throw error;
