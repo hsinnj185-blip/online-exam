@@ -1,1 +1,90 @@
-{"id":"8ad0ac99-ac32-4614-9687-f0b842cf8120","slug":"register-user","name":"register-user","status":"ACTIVE","version":6,"created_at":1796816394017,"updated_at":1796902390251,"verify_jwt":true,"import_map":false,"entrypoint_path":"/tmp/user_fn_gcpdxwbjtrfosadtxeod_8ad0ac99-ac32-4614-9687-f0b842cf8120_6/source/index.ts","ezbr_sha256":"e46e397074a943963593816f975e70e50b98b14b077f59b7ec6d8cdb026cb9fc","files":[{"name":"index.ts","content":"import \"jsr:@supabase/functions-js/edge-runtime.d.ts\";\nimport { createClient } from \"npm:@supabase/supabase-js@2\";\n\nconst cors = {\n  \"Access-Control-Allow-Origin\": \"*\",\n  \"Access-Control-Allow-Headers\": \"authorization, x-client-info, apikey, content-type\",\n  \"Access-Control-Allow-Methods\": \"POST, OPTIONS\",\n  \"Content-Type\": \"application/json\",\n};\n\nfunction json(body: unknown, status = 200) {\n  return new Response(JSON.stringify(body), { status, headers: cors });\n}\nfunction normalizeDigits(value: string) {\n  return value\n    .replace(/[۰-۹]/g, d => String(\"۰۱۲۳۴۵۶۷۸۹\".indexOf(d)))\n    .replace(/[٠-٩]/g, d => String(\"٠١٢٣٤٥٦٧٨٩\".indexOf(d)))\n    .replace(/\\D/g, \"\");\n}\n\nDeno.serve(async (req: Request) => {\n  if (req.method === \"OPTIONS\") return new Response(\"ok\", { headers: cors });\n  if (req.method !== \"POST\") return json({ error: \"Method not allowed\" }, 405);\n\n  try {\n    const url = Deno.env.get(\"SUPABASE_URL\");\n    const serviceKey = Deno.env.get(\"SUPABASE_SERVICE_ROLE_KEY\") || Deno.env.get(\"SUPABASE_SECRET_KEY\");\n    if (!url || !serviceKey) return json({ error: \"Server auth configuration is missing\" }, 500);\n\n    const body = await req.json();\n    const username = String(body?.username ?? \"\").trim().toLowerCase();\n    const fullName = String(body?.full_name ?? \"\").trim().replace(/\\\\s+/g, \" \");\n    const password = String(body?.password ?? \"\");\n    const phone = normalizeDigits(String(body?.phone ?? \"\"));\n\n    if (!/^[a-z0-9._-]{3,24}$/.test(username)) return json({ error: \"نام کاربری باید ۳ تا ۲۴ حرف یا عدد و نشانه مجاز باشد.\" }, 400);\n    if (body?.action === \"check_username\") {\n      const adminCheck = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });\n      const { data: available, error } = await adminCheck.rpc(\"check_username_available\", { candidate_username: username });\n      if (error) {\n        console.error(\"register-user sign-in username diagnostic failed\", error.code, error.message);\n        return json({ error: \"بررسی نام کاربری موقتاً در دسترس نیست.\" }, 500);\n      }\n      return json({ exists: available !== true });\n    }\n    if (fullName.length < 2 || fullName.length > 100) return json({ error: \"نام و نام خانوادگی را کامل وارد کن.\" }, 400);\n    if (password.length < 6 || password.length > 72) return json({ error: \"رمز عبور باید حداقل ۶ کاراکتر باشد.\" }, 400);\n    if (!/^09\\d{9}$/.test(phone)) return json({ error: \"شماره همراه باید دقیقاً ۱۱ رقم باشد و با ۰۹ شروع شود.\" }, 400);\n\n    const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });\n    const { data: available, error: existingError } = await admin.rpc(\"check_username_available\", { candidate_username: username });\n    if (existingError) {\n      console.error(\"register-user username check failed\", existingError.code, existingError.message);\n      return json({ error: \"بررسی نام کاربری ناموفق بود. لطفاً بعداً دوباره تلاش کن.\" }, 500);\n    }\n    if (available !== true) return json({ error: \"این نام کاربری قبلاً ثبت شده است.\" }, 409);\n\n    const hex = Array.from(username).map(ch => ch.charCodeAt(0).toString(16).padStart(2, \"0\")).join(\"\");\n    const email = \"u\" + hex + \"@accounts.online-exam.invalid\";\n    const { data: created, error: createError } = await admin.auth.admin.createUser({\n      email,\n      password,\n      email_confirm: true,\n      user_metadata: { username, full_name: fullName },\n    });\n    if (createError || !created.user) {\n      console.error(\"register-user createUser failed\", createError?.code, createError?.message);\n      const msg = createError?.message || \"\";\n      if (/already|exists|registered/i.test(msg)) return json({ error: \"این نام کاربری قبلاً ثبت شده است.\" }, 409);\n      return json({ error: \"ساخت حساب ناموفق بود. تنظیمات سرور را بررسی کن.\" }, 500);\n    }\n\n    const { error: profileError } = await admin.from(\"profiles\").upsert({\n      id: created.user.id,\n      username,\n      full_name: fullName,\n      phone,\n      role: \"participant\",\n    }, { onConflict: \"id\" });\n\n    if (profileError) {\n      console.error(\"register-user profile upsert failed\", profileError.code, profileError.message);\n      await admin.auth.admin.deleteUser(created.user.id);\n      return json({ error: \"ذخیره پروفایل ناموفق بود؛ حساب ناقص حذف شد. دوباره تلاش کن.\" }, 500);\n    }\n    return json({ ok: true });\n  } catch {\n    return json({ error: \"خطای غیرمنتظره در ثبت‌نام. دوباره تلاش کن.\" }, 500);\n  }\n});\n"}]}
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Content-Type": "application/json",
+};
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: cors });
+}
+function normalizeDigits(value: string) {
+  return value
+    .replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+    .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/\D/g, "");
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+
+  try {
+    const url = Deno.env.get("SUPABASE_URL");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SUPABASE_SECRET_KEY");
+    if (!url || !serviceKey) return json({ error: "Server auth configuration is missing" }, 500);
+
+    const body = await req.json();
+    const username = String(body?.username ?? "").trim().toLowerCase();
+    const fullName = String(body?.full_name ?? "").trim().replace(/\\s+/g, " ");
+    const password = String(body?.password ?? "");
+    const phone = normalizeDigits(String(body?.phone ?? ""));
+
+    if (!/^[a-z0-9._-]{3,24}$/.test(username)) return json({ error: "نام کاربری باید ۳ تا ۲۴ حرف یا عدد و نشانه مجاز باشد." }, 400);
+    if (body?.action === "check_username") {
+      const adminCheck = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+      const { data: available, error } = await adminCheck.rpc("check_username_available", { candidate_username: username });
+      if (error) {
+        console.error("register-user sign-in username diagnostic failed", error.code, error.message);
+        return json({ error: "بررسی نام کاربری موقتاً در دسترس نیست." }, 500);
+      }
+      return json({ exists: available !== true });
+    }
+    if (fullName.length < 2 || fullName.length > 100) return json({ error: "نام و نام خانوادگی را کامل وارد کن." }, 400);
+    if (password.length < 6 || password.length > 72) return json({ error: "رمز عبور باید حداقل ۶ کاراکتر باشد." }, 400);
+    if (!/^09\d{9}$/.test(phone)) return json({ error: "شماره همراه باید دقیقاً ۱۱ رقم باشد و با ۰۹ شروع شود." }, 400);
+
+    const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: available, error: existingError } = await admin.rpc("check_username_available", { candidate_username: username });
+    if (existingError) {
+      console.error("register-user username check failed", existingError.code, existingError.message);
+      return json({ error: "بررسی نام کاربری ناموفق بود. لطفاً بعداً دوباره تلاش کن." }, 500);
+    }
+    if (available !== true) return json({ error: "این نام کاربری قبلاً ثبت شده است." }, 409);
+
+    const hex = Array.from(username).map(ch => ch.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+    const email = "u" + hex + "@accounts.online-exam.invalid";
+    const { data: created, error: createError } = await admin.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+      user_metadata: { username, full_name: fullName },
+    });
+    if (createError || !created.user) {
+      console.error("register-user createUser failed", createError?.code, createError?.message);
+      const msg = createError?.message || "";
+      if (/already|exists|registered/i.test(msg)) return json({ error: "این نام کاربری قبلاً ثبت شده است." }, 409);
+      return json({ error: "ساخت حساب ناموفق بود. تنظیمات سرور را بررسی کن." }, 500);
+    }
+
+    const { error: profileError } = await admin.from("profiles").upsert({
+      id: created.user.id,
+      username,
+      full_name: fullName,
+      phone,
+      role: "participant",
+    }, { onConflict: "id" });
+
+    if (profileError) {
+      console.error("register-user profile upsert failed", profileError.code, profileError.message);
+      await admin.auth.admin.deleteUser(created.user.id);
+      return json({ error: "ذخیره پروفایل ناموفق بود؛ حساب ناقص حذف شد. دوباره تلاش کن." }, 500);
+    }
+    return json({ ok: true });
+  } catch {
+    return json({ error: "خطای غیرمنتظره در ثبت‌نام. دوباره تلاش کن." }, 500);
+  }
+});
