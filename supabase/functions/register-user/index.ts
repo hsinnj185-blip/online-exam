@@ -11,6 +11,23 @@ const cors = {
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: cors });
 }
+function readDefaultKey(jsonName: string, ...legacyNames: string[]) {
+  const raw = Deno.env.get(jsonName);
+  if (raw) {
+    try {
+      const keys = JSON.parse(raw);
+      if (typeof keys?.default === "string" && keys.default) return keys.default;
+    } catch (error) {
+      console.warn("Unable to parse Supabase key set", jsonName, error);
+    }
+  }
+  for (const name of legacyNames) {
+    const value = Deno.env.get(name);
+    if (value) return value;
+  }
+  return null;
+}
+
 function normalizeDigits(value: string) {
   return value
     .replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
@@ -24,7 +41,7 @@ Deno.serve(async (req: Request) => {
 
   try {
     const url = Deno.env.get("SUPABASE_URL");
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SUPABASE_SECRET_KEY");
+    const serviceKey = readDefaultKey("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEY");
     if (!url || !serviceKey) return json({ error: "Server auth configuration is missing" }, 500);
 
     const body = await req.json();
@@ -94,7 +111,7 @@ Deno.serve(async (req: Request) => {
       await admin.auth.admin.deleteUser(created.user.id);
       return json({ error: "ذخیره پروفایل ناموفق بود؛ حساب ناقص حذف شد. دوباره تلاش کن." }, 500);
     }
-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
+    const anonKey = readDefaultKey("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY", "SUPABASE_PUBLISHABLE_KEY");
     if (!anonKey) return json({ error: "تنظیم ورود خودکار روی سرور کامل نیست." }, 500);
     const authClient = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: signedIn, error: signInError } = await authClient.auth.signInWithPassword({ email, password });
