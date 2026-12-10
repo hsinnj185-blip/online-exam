@@ -228,6 +228,26 @@ await page.addInitScript(() => {
 });
 
 let stage = "browser launch";
+async function answerTextDialog(expected) {
+  const card = page.locator(".admin-dialog-card").last();
+  await card.waitFor({ state: "visible" });
+  await card.locator("input").fill(expected);
+  await card.locator(".accept").click();
+  await card.waitFor({ state: "detached" });
+}
+async function cancelMathDialog() {
+  const card = page.locator(".admin-dialog-card").last();
+  await card.waitFor({ state: "visible" });
+  await card.locator(".cancel").click();
+  await card.waitFor({ state: "detached" });
+}
+async function closeNoticeIfVisible() {
+  const close = page.locator(".admin-dialog-card .notice-close").last();
+  if (await close.count()) {
+    await close.click();
+    await close.waitFor({ state: "detached" });
+  }
+}
 try {
   stage = "initial page and theme controls";
   await page.goto("http://127.0.0.1:" + address.port + "/");
@@ -357,7 +377,9 @@ try {
   const categoryAssignment = page.locator("#adminExams .categoryAssign").first();
   await categoryAssignment.locator(".examCategorySelect").selectOption({ index: 1 });
   await categoryAssignment.locator("button").click();
+  await closeNoticeIfVisible();
   await page.locator("#adminExams .publish").first().click();
+  await answerTextDialog("QA test exam");
   stage = "published exam remains visible when category settings query errors";
   await page.evaluate(() => { document.body.classList.remove("is-admin"); document.querySelector(".user-navigation").style.display = "flex"; window.__failCategorySettingsRead = true; document.getElementById("examsTab").click(); });
   await page.waitForFunction(() => document.querySelector("#examsPanel .exam-list-card")?.textContent.includes("permission denied for table exam_category_settings"));
@@ -413,14 +435,18 @@ try {
   await page.locator(".admin-tabbar button").first().click();
   stage = "protect history and publish/unpublish";
   await page.locator("#adminExams .delete").first().click();
-  assert.equal(await page.locator("#adminExams > .item").count(), 1, "attempt history protects exam deletion");
+  await cancelMathDialog();
+  assert.equal(await page.locator("#adminExams > .item").count(), 1, "cancelled math challenge leaves exam unchanged");
   await page.locator("#adminExams .qList button.red").first().click();
+  await closeNoticeIfVisible();
   assert.equal(await page.locator("#adminExams .qList button.red").count(), 1, "attempt history protects question deletion");
   await page.locator("#adminExams .add").first().click();
   assert.ok(await page.locator("#adminExams .questionForm").first().evaluate((el) => el.classList.contains("hidden")), "published exam blocks question editing");
   await page.locator("#adminExams .publish").first().click();
+  await answerTextDialog("QA test exam");
   await page.waitForFunction(() => document.querySelector("#examsPanel").textContent.includes("هنوز آزمون منتشرشده‌ای وجود ندارد"));
   await page.locator("#adminExams .publish").first().click();
+  await answerTextDialog("QA test exam");
   await page.locator("#examsTab").click();
   await page.locator("#examsPanel button").first().waitFor({ state: "visible" });
 
