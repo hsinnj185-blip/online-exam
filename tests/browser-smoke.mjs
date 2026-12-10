@@ -555,12 +555,29 @@ try {
   assert.ok((await page.locator("#participantArchive").textContent()).includes("QA test exam"), "participant archive lists completed exam");
   assert.ok((await page.locator("#participantArchive").textContent()).includes("پس از پایان زمان آزمون"), "archive keeps review locked before timer expiry");
   await page.evaluate(() => { window.__mockRows.exam_attempts[0].started_at = new Date(Date.now() - 6 * 60 * 1000).toISOString(); });
+  await page.evaluate(() => {
+    const attempt = window.__mockRows.exam_attempts[0];
+    const examId = attempt.exam_id;
+    for (let i = 2; i <= 24; i++) {
+      const id = "qa-scroll-question-" + i;
+      window.__mockRows.questions.push({ id, exam_id: examId, prompt: "سؤال آزمایشی برای بررسی اسکرول شماره " + i, sort_order: i, category_id: window.__mockRows.questions[0].category_id });
+      window.__mockRows.options.push({ id: id + "-a", question_id: id, option_text: "گزینه اول", sort_order: 1 }, { id: id + "-b", question_id: id, option_text: "گزینه دوم", sort_order: 2 });
+      attempt.question_ids.push(id);
+    }
+  });
   await page.locator("#archiveTab").click();
   await page.locator("#participantArchive button").filter({ hasText: "مشاهده کارنامه و پاسخ‌ها" }).waitFor();
   await page.locator("#participantArchive button").filter({ hasText: "مشاهده کارنامه و پاسخ‌ها" }).click();
   await page.locator(".exam-review-modal").waitFor({ state: "visible" });
   assert.ok((await page.locator(".exam-review-content").textContent()).includes("پاسخ انتخابی شما"), "review shows the participant's selected answer");
   assert.ok((await page.locator(".exam-review-content").textContent()).includes("پاسخ صحیح"), "review shows the correct answer after timer expiry");
+  const reviewScroller = page.locator(".answer-review-modal");
+  const scrollMetrics = await reviewScroller.evaluate(el => ({ scrollHeight: el.scrollHeight, clientHeight: el.clientHeight }));
+  assert.ok(scrollMetrics.scrollHeight > scrollMetrics.clientHeight, "long answer review has a scrollable viewport");
+  await reviewScroller.evaluate(el => { el.scrollTop = el.scrollHeight; });
+  const lastReviewQuestion = page.locator(".exam-review-content > .item").last();
+  await lastReviewQuestion.waitFor();
+  assert.ok(await lastReviewQuestion.evaluate(el => { const r = el.getBoundingClientRect(); return r.bottom <= window.innerHeight + 2 && r.top >= 0; }), "participant can scroll to the final reviewed question");
   await page.locator(".exam-review-modal button").first().click();
   await page.locator("#settingsTab").click();
   await page.locator("#settingsPanel").waitFor({ state: "visible" });
