@@ -101,7 +101,7 @@ assert.ok(html.includes('id="loginForm" class="auth-form" data-mode="login" nova
 assert.ok(html.includes('لطفاً نام کاربری را وارد کن') && html.includes('لطفاً رمز عبور را وارد کن') && html.includes('لطفاً شماره تلفن همراه را وارد کن') && html.includes('برای ورود یا ثبت‌نام، ابتدا تیک «من ربات نیستم» را بزن'), "Login and signup report missing fields and CAPTCHA clearly");
 assert.ok(html.includes('body:{action:"check_username",username}') && html.includes('رمز عبور اشتباه است') && html.includes('این نام کاربری ثبت نشده است'), "Sign-in distinguishes unknown usernames from wrong passwords");
 const registerUserFn = fs.readFileSync(new URL("../supabase/functions/register-user/index.ts", import.meta.url), "utf8");
-assert.ok(registerUserFn.includes('body?.action === "check_username"') && registerUserFn.includes('check_username_available'), "Server-side username diagnostic is implemented without exposing service credentials");
+assert.ok(registerUserFn.includes('body?.action === "check_username"') && registerUserFn.includes('from("profiles").select("id")'), "Server-side username diagnostic is implemented without exposing service credentials");
 console.log("PASS: participant account, username reservation, and secure deletion flows");
 
 console.log("All static checks passed. Browser-level authentication and click-through tests require a live browser/session and are not covered by this script.");
