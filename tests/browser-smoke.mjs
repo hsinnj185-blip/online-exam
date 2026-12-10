@@ -333,9 +333,10 @@ try {
   await page.locator("#loginUsername").fill("qaadmin");
   await page.locator("#loginPassword").fill("12345678");
   await page.locator("#loginBtn").click();
-  assert.ok((await page.locator("#loginMsg").textContent()).includes("تأیید امنیتی"), "login explains missing checkbox CAPTCHA verification");
+  assert.ok((await page.locator("#loginMsg").textContent()).includes("من ربات نیستم"), "login explains missing checkbox CAPTCHA verification");
+  assert.ok(await page.locator("#welcomeSplash").evaluate(el => el.classList.contains("hidden")), "loading splash stays hidden until authentication succeeds");
   await solveCaptcha("login");
-  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "تأیید شد", "login checkbox CAPTCHA token is accepted by the widget callback");
+  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "تأیید شد", "login checkbox CAPTCHA state is accepted");
   await page.locator("#loginBtn").click();
 
   stage = "signup form and checkbox CAPTCHA";
@@ -359,9 +360,10 @@ try {
   assert.ok((await page.locator("#signupMsg").textContent()).includes("شماره تلفن همراه را وارد کن"), "signup explains missing phone");
   await page.locator("#signupPhone").fill("09123456789");
   await page.locator("#signupBtn").click();
-  assert.ok((await page.locator("#signupMsg").textContent()).includes("تأیید امنیتی"), "signup explains missing checkbox CAPTCHA verification");
+  assert.ok((await page.locator("#signupMsg").textContent()).includes("من ربات نیستم"), "signup explains missing checkbox CAPTCHA verification");
+  assert.ok(await page.locator("#welcomeSplash").evaluate(el => el.classList.contains("hidden")), "signup splash stays hidden until account creation succeeds");
   await solveCaptcha("signup");
-  assert.equal(await page.locator("#signupCaptchaStatus").textContent(), "تأیید شد", "signup checkbox CAPTCHA token is accepted by the widget callback");
+  assert.equal(await page.locator("#signupCaptchaStatus").textContent(), "تأیید شد", "signup checkbox CAPTCHA state is accepted");
 
   stage = "signup and profile boot";
   await page.locator("#signupUsername").fill("qaadmin");
