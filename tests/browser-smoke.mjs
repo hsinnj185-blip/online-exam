@@ -41,7 +41,8 @@ await page.route("https://unpkg.com/@supabase/supabase-js@2", (route) =>
   }),
 );
 
-const rows = {
+await page.addInitScript(() => {
+  const rows = {
     profiles: [],
     exams: [],
     questions: [],
