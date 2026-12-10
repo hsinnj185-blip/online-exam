@@ -126,9 +126,11 @@ assert.ok(hardeningMigration.includes("private.can_access_attempt_question") && 
 const rpcWrapperMigration = fs.readFileSync(new URL("../supabase/migrations/20261210123334_wrap_public_definer_rpcs_and_private_policy.sql", import.meta.url), "utf8");
 const privilegeMigration = fs.readFileSync(new URL("../supabase/migrations/20261210123629_revoke_non_rls_table_privileges_from_end_users.sql", import.meta.url), "utf8");
 const activityLogMigration = fs.readFileSync(new URL("../supabase/migrations/20261210123928_restrict_client_activity_log_events.sql", import.meta.url), "utf8");
+const attemptSelectionMigration = fs.readFileSync(new URL("../supabase/migrations/20261210124149_enforce_server_selected_question_sets_and_attempt_resume.sql", import.meta.url), "utf8");
 assert.ok(rpcWrapperMigration.includes("SECURITY INVOKER") && rpcWrapperMigration.includes("private.get_exam_answer_keys_for_attempt") && rpcWrapperMigration.includes("private.heartbeat_exam_attempt"), "Exposed RPCs use invoker-safe wrappers around private implementations");
 assert.ok(privilegeMigration.includes("REVOKE TRUNCATE, REFERENCES, TRIGGER") && privilegeMigration.includes("ALTER DEFAULT PRIVILEGES"), "End-user roles cannot truncate tables or create triggers/references, including on future tables");
 assert.ok(activityLogMigration.includes("event_type IN ('login','logout')") && activityLogMigration.includes("private.is_admin()"), "Participants cannot spoof server-generated exam activity events");
+assert.ok(attemptSelectionMigration.includes("new.question_ids:=v_question_ids") && attemptSelectionMigration.includes("selected_category_ids") && attemptSelectionMigration.includes("question_limit") && html.includes("qs=(a.question_ids||[]).map(id=>byId.get(id)).filter(Boolean)"), "The server enforces category and question limits; the client renders only the authoritative question set");
 
 console.log("PASS: release hardening regressions");
 
