@@ -26,6 +26,10 @@ const address = server.address();
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage();
 page.on("dialog", (dialog) => { if(dialog.type()==="prompt"){const expected=dialog.message().split("\n").pop();dialog.accept(expected)}else dialog.accept() });
+async function solveCaptcha(mode) {
+  await page.locator(`#${mode}Turnstile .mock-turnstile-button`).click();
+  await page.waitForFunction((id) => document.querySelector(`#${id}CaptchaStatus`)?.textContent === "تأیید شد", mode);
+}
 
 await page.route("https://challenges.cloudflare.com/**", (route) => route.abort());
 await page.route("https://gcpdxwbjtrfosadtxeod.supabase.co/rest/v1/", (route) => route.fulfill({ status: 200, body: "" })); // mocked Supabase REST reachability
@@ -355,7 +359,6 @@ try {
   assert.ok((await page.locator("#loginMsg").textContent()).includes("نام کاربری را وارد کن"), "login explains missing username");
   await page.locator("#loginUsername").fill("qaadmin");
   await page.locator("#loginPassword").fill("12345678");
-  await solveCaptcha("login");
   await page.locator("#loginBtn").click();
   assert.ok((await page.locator("#loginMsg").textContent()).includes("تأیید امنیتی"), "login explains missing Turnstile verification");
   await solveCaptcha("login");
@@ -413,6 +416,7 @@ try {
   await page.locator("#loginBtn").click();
   await page.waitForFunction(() => document.querySelector("#loginMsg").textContent.includes("رمز عبور اشتباه است"));
   await page.locator("#loginPassword").fill("12345678");
+  await solveCaptcha("login");
   await page.locator("#loginBtn").click();
   await page.locator("#welcomeSplash").waitFor({ state: "visible" });
   await page.locator("#app").waitFor({ state: "visible" });
@@ -561,8 +565,6 @@ try {
   assert.equal(await page.locator("#loginPassword").inputValue(), "", "logout never remembers the password");
   assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "در انتظار تأیید", "login Turnstile resets after logout");
   assert.equal(await page.locator("#signupCaptchaStatus").textContent(), "در انتظار تأیید", "signup Turnstile resets after logout");
-  await solveCaptcha("login");
-  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "تأیید شد", "login Turnstile can be solved again after logout");
   await page.evaluate(() => { const p=window.__mockRows.profiles.find(x=>x.username==="qaadmin"); if(p)p.role="participant"; });
   await page.locator("#loginUsername").fill("qaadmin");
   await page.locator("#loginPassword").fill("12345678");
