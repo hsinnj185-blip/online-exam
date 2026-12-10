@@ -52,7 +52,7 @@ Deno.serve(async (req: Request) => {
 
     if (!/^[a-z0-9._-]{3,24}$/.test(username)) return json({ error: "نام کاربری باید ۳ تا ۲۴ حرف یا عدد و نشانه مجاز باشد." }, 400);
     if (fullName.length < 2 || fullName.length > 100) return json({ error: "نام و نام خانوادگی را کامل وارد کن." }, 400);
-    if (password.length < 8 || password.length > 72) return json({ error: "رمز عبور باید حداقل ۶ کاراکتر باشد." }, 400);
+    if (password.length < 8 || password.length > 72) return json({ error: "رمز عبور باید حداقل ۸ کاراکتر باشد." }, 400);
     if (!/^09\d{9}$/.test(phone)) return json({ error: "شماره همراه باید دقیقاً ۱۱ رقم باشد و با ۰۹ شروع شود." }, 400);
 
     const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
