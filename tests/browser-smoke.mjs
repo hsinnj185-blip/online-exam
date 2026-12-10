@@ -27,6 +27,7 @@ const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage();
 page.on("dialog", (dialog) => { if(dialog.type()==="prompt"){const expected=dialog.message().split("\n").pop();dialog.accept(expected)}else dialog.accept() });
 
+await page.route("https://gcpdxwbjtrfosadtxeod.supabase.co/rest/v1/", (route) => route.fulfill({ status: 200, body: "" })); // mocked Supabase REST reachability
 await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", (route) => route.abort());
 await page.route("https://unpkg.com/@supabase/supabase-js@2", (route) =>
   route.fulfill({
@@ -421,10 +422,32 @@ try {
   await page.locator("#loginHumanCheck").click();
   await page.waitForTimeout(750);
   assert.ok(await page.locator("#loginHumanCheck").isChecked(), "login verification can be checked again");
+  await page.evaluate(() => { const p=window.__mockRows.profiles.find(x=>x.username==="qaadmin"); if(p)p.role="participant"; });
   await page.locator("#loginUsername").fill("qaadmin");
   await page.locator("#loginPassword").fill("123456");
   await page.locator("#loginBtn").click();
   await page.locator("#app").waitFor({ state: "visible" });
+  stage = "participant dashboard, calendar, archive, personalization and device diagnostics";
+  await page.locator("#userFeatureTabs").waitFor({ state: "visible" });
+  await page.locator("#dashboardPanel").waitFor({ state: "visible" });
+  assert.ok(await page.locator("#profileCard").isVisible(), "participant dashboard includes profile summary");
+  await page.locator("#calendarTab").click();
+  await page.locator("#calendarPanel").waitFor({ state: "visible" });
+  assert.ok(await page.locator("#examCalendarGrid button").count() > 0, "Persian exam calendar renders days");
+  await page.locator("#archiveTab").click();
+  await page.locator("#archivePanel").waitFor({ state: "visible" });
+  assert.ok((await page.locator("#participantArchive").textContent()).includes("QA test exam"), "participant archive lists completed exam");
+  await page.locator("#settingsTab").click();
+  await page.locator("#settingsPanel").waitFor({ state: "visible" });
+  await page.locator("#fontScale").selectOption("1.08");
+  await page.locator("#accentChoice").selectOption("emerald");
+  await page.locator("#reduceMotionToggle").check();
+  assert.ok(await page.locator("body").evaluate(el=>el.classList.contains("reduce-motion")), "reduced motion preference applies");
+  await page.locator("#runDeviceCheck").click();
+  await page.waitForFunction(() => document.querySelector("#deviceCheckResult").textContent.includes("دسترسی به سرور آزمون"));
+  assert.ok((await page.locator("#deviceCheckResult").textContent()).includes("در دسترس"), "device diagnostics checks Supabase reachability");
+  await page.locator("#dashboardTab").click();
+  await page.locator("#dashboardPanel").waitFor({ state: "visible" });
   await page.locator("#logout").click();
   await page.locator("#loginHumanCheck").click();
   await page.waitForTimeout(750);
