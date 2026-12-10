@@ -233,14 +233,12 @@ await page.addInitScript(() => {
         }
         if (name === "login-user") {
           const email = "u" + Array.from(body.username).map(ch => ch.charCodeAt(0).toString(16).padStart(2, "0")).join("") + "@accounts.online-exam.invalid";
-          if (!storedUser || storedUser.email !== email || body.password !== storedPassword) return { data: { error: "نام کاربری یا رمز عبور صحیح نیست.", code: "invalid_credentials" }, error: null };
+          if (!storedUser || storedUser.email !== email) return { data: { error: "این نام کاربری ثبت نشده است.", code: "username_not_found" }, error: null };
+          if (body.password !== storedPassword) return { data: { error: "رمز عبور اشتباه است.", code: "invalid_credentials" }, error: null };
           currentUser = storedUser;
           session = { access_token: "mock-token", refresh_token: "mock-refresh", user: currentUser };
           if (authListener) authListener("SIGNED_IN", session);
           return { data: { ok: true, session }, error: null };
-        }
-        if (name === "register-user" && body.action === "check_username") {
-          return { data: { exists: rows.profiles.some(profile => profile.username === body.username) }, error: null };
         }
         if (name !== "register-user") return { data: null, error: { message: "Unknown function" } };
         currentUser = { id: id(), email: "u" + Array.from(body.username).map(ch => ch.charCodeAt(0).toString(16).padStart(2, "0")).join("") + "@accounts.online-exam.invalid" };
