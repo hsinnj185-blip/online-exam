@@ -27,7 +27,7 @@ const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage();
 page.on("dialog", (dialog) => { if(dialog.type()==="prompt"){const expected=dialog.message().split("\n").pop();dialog.accept(expected)}else dialog.accept() });
 async function solveCaptcha(mode) {
-  await page.locator(`#${mode}CaptchaCheck`).check();
+  await page.locator(`#${mode}CaptchaCard .captcha-check`).click();
   await page.waitForFunction((id) => document.querySelector(`#${id}CaptchaStatus`)?.textContent === "تأیید شد", mode);
 }
 
