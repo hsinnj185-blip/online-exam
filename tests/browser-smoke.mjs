@@ -243,10 +243,11 @@ async function cancelMathDialog() {
 }
 async function closeNoticeIfVisible() {
   const close = page.locator(".admin-dialog-card .notice-close").last();
-  if (await close.count()) {
+  try {
+    await close.waitFor({ state: "visible", timeout: 1200 });
     await close.click();
     await close.waitFor({ state: "detached" });
-  }
+  } catch {}
 }
 try {
   stage = "initial page and theme controls";
