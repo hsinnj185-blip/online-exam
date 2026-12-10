@@ -27,11 +27,10 @@ const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage();
 page.on("dialog", (dialog) => { if(dialog.type()==="prompt"){const expected=dialog.message().split("\n").pop();dialog.accept(expected)}else dialog.accept() });
 async function solveCaptcha(mode) {
-  await page.locator(`#${mode}Turnstile .mock-turnstile-button`).click();
+  await page.locator(`#${mode}CaptchaCheck`).check();
   await page.waitForFunction((id) => document.querySelector(`#${id}CaptchaStatus`)?.textContent === "تأیید شد", mode);
 }
 
-await page.route("https://challenges.cloudflare.com/**", (route) => route.abort());
 await page.route("https://gcpdxwbjtrfosadtxeod.supabase.co/rest/v1/", (route) => route.fulfill({ status: 200, body: "" })); // mocked Supabase REST reachability
 await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", (route) => route.abort());
 await page.route("https://unpkg.com/@supabase/supabase-js@2", (route) =>
@@ -42,31 +41,7 @@ await page.route("https://unpkg.com/@supabase/supabase-js@2", (route) =>
   }),
 );
 
-await page.addInitScript(() => {
-  let mockWidgetId = 0;
-  let mockCaptchaToken = 0;
-  const mockWidgets = new Map();
-  window.turnstile = {
-    render(container, options) {
-      const id = ++mockWidgetId;
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "mock-turnstile-button";
-      button.textContent = "Mock CAPTCHA";
-      button.addEventListener("click", () => {
-        options.callback("mock-turnstile-token-" + (++mockCaptchaToken));
-        button.textContent = "Verified";
-      });
-      container.replaceChildren(button);
-      mockWidgets.set(id, button);
-      return id;
-    },
-    reset(id) {
-      const button = mockWidgets.get(id);
-      if (button) button.textContent = "Mock CAPTCHA";
-    },
-  };
-  const rows = {
+const rows = {
     profiles: [],
     exams: [],
     questions: [],
@@ -347,7 +322,7 @@ try {
   await page.waitForFunction(() => document.querySelector("#contactMenu")?.getAttribute("aria-hidden") === "true" && document.querySelector("#contactMenu")?.classList.contains("hidden"), null, { timeout: 2000 });
   assert.ok(await page.locator("#contactMenu").evaluate(el => el.classList.contains("hidden")), "contact menu closes after its animation");
 
-  stage = "login Turnstile and username field";
+  stage = "login checkbox CAPTCHA and username field";
   assert.equal(await page.locator("#loginUsername").getAttribute("placeholder"), null, "username field has no hint");
   assert.equal(await page.locator("body").textContent().then((x) => x.includes("تأیید تیک فقط در همین تب ذخیره می‌شود")), false, "checkbox persistence note is removed");
   assert.ok(!(await page.locator("#loginBtn").isDisabled()), "login button is available to explain missing fields and CAPTCHA");
@@ -358,12 +333,12 @@ try {
   await page.locator("#loginUsername").fill("qaadmin");
   await page.locator("#loginPassword").fill("12345678");
   await page.locator("#loginBtn").click();
-  assert.ok((await page.locator("#loginMsg").textContent()).includes("تأیید امنیتی"), "login explains missing Turnstile verification");
+  assert.ok((await page.locator("#loginMsg").textContent()).includes("تأیید امنیتی"), "login explains missing checkbox CAPTCHA verification");
   await solveCaptcha("login");
-  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "تأیید شد", "login Turnstile token is accepted by the widget callback");
+  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "تأیید شد", "login checkbox CAPTCHA token is accepted by the widget callback");
   await page.locator("#loginBtn").click();
 
-  stage = "signup form and Turnstile";
+  stage = "signup form and checkbox CAPTCHA";
   await page.locator("#signupModeTab").click();
   assert.ok(await page.locator("#signupForm").evaluate((el) => el.classList.contains("auth-enter")), "signup tab animates into view");
   assert.equal(await page.locator("#signupUsername").getAttribute("placeholder"), null, "signup username field has no hint");
@@ -384,9 +359,9 @@ try {
   assert.ok((await page.locator("#signupMsg").textContent()).includes("شماره تلفن همراه را وارد کن"), "signup explains missing phone");
   await page.locator("#signupPhone").fill("09123456789");
   await page.locator("#signupBtn").click();
-  assert.ok((await page.locator("#signupMsg").textContent()).includes("تأیید امنیتی"), "signup explains missing Turnstile verification");
+  assert.ok((await page.locator("#signupMsg").textContent()).includes("تأیید امنیتی"), "signup explains missing checkbox CAPTCHA verification");
   await solveCaptcha("signup");
-  assert.equal(await page.locator("#signupCaptchaStatus").textContent(), "تأیید شد", "signup Turnstile token is accepted by the widget callback");
+  assert.equal(await page.locator("#signupCaptchaStatus").textContent(), "تأیید شد", "signup checkbox CAPTCHA token is accepted by the widget callback");
 
   stage = "signup and profile boot";
   await page.locator("#signupUsername").fill("qaadmin");
@@ -402,7 +377,7 @@ try {
   assert.equal(await page.locator("#welcomeSplash .splash-progress span").evaluate(el => getComputedStyle(el).animationDuration), "2s", "welcome splash progress lasts two seconds");
   await page.locator("#logout").click();
   await page.locator("#auth").waitFor({ state: "visible" });
-  await page.waitForFunction(() => document.querySelector("#loginTurnstile .mock-turnstile-button"));
+  await page.waitForFunction(() => document.querySelector("#loginCaptchaCheck"));
   await page.locator("#loginUsername").fill("notregistered");
   await page.locator("#loginPassword").fill("12345678");
   await solveCaptcha("login");
@@ -561,8 +536,8 @@ try {
   await page.locator("#auth").waitFor({ state: "visible" });
   assert.equal(await page.locator("#loginUsername").inputValue(), "qaadmin", "logout clears password but remembers username for the next sign-in");
   assert.equal(await page.locator("#loginPassword").inputValue(), "", "logout never remembers the password");
-  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "در انتظار تأیید", "login Turnstile resets after logout");
-  assert.equal(await page.locator("#signupCaptchaStatus").textContent(), "در انتظار تأیید", "signup Turnstile resets after logout");
+  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "در انتظار تأیید", "login checkbox CAPTCHA resets after logout");
+  assert.equal(await page.locator("#signupCaptchaStatus").textContent(), "در انتظار تأیید", "signup checkbox CAPTCHA resets after logout");
   await page.evaluate(() => { const p=window.__mockRows.profiles.find(x=>x.username==="qaadmin"); if(p)p.role="participant"; });
   await page.locator("#loginUsername").fill("qaadmin");
   await page.locator("#loginPassword").fill("12345678");
@@ -631,14 +606,14 @@ try {
   await page.locator("#dashboardPanel").waitFor({ state: "visible" });
   await page.locator("#logout").click();
   await solveCaptcha("login");
-  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "تأیید شد", "Turnstile is solved before refresh");
+  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "تأیید شد", "checkbox CAPTCHA is solved before refresh");
   await page.reload();
-  await page.waitForFunction(() => document.querySelector("#loginTurnstile .mock-turnstile-button"));
-  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "در انتظار تأیید", "login Turnstile resets on page refresh");
-  assert.equal(await page.locator("#signupCaptchaStatus").textContent(), "در انتظار تأیید", "signup Turnstile resets on page refresh");
+  await page.waitForFunction(() => document.querySelector("#loginCaptchaCheck"));
+  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "در انتظار تأیید", "login checkbox CAPTCHA resets on page refresh");
+  assert.equal(await page.locator("#signupCaptchaStatus").textContent(), "در انتظار تأیید", "signup checkbox CAPTCHA resets on page refresh");
   assert.equal(await page.locator("body").textContent().then((x) => x.includes("تأیید تیک فقط در همین تب ذخیره می‌شود")), false, "checkbox persistence note is absent");
 
-  console.log("PASS: browser smoke test covered Turnstile refresh reset, animated auth tabs, theme, signup/login/logout, support, exam creation, question/options, publish/unpublish, graphical start dialog, last-question notice, failed-submit retry, autosave/submission, results, and history guards.");
+  console.log("PASS: browser smoke test covered checkbox CAPTCHA refresh reset, animated auth tabs, theme, signup/login/logout, support, exam creation, question/options, publish/unpublish, graphical start dialog, last-question notice, failed-submit retry, autosave/submission, results, and history guards.");
 } catch (error) {
   fs.writeFileSync("browser-smoke-report.txt", "Failed stage: " + stage + "\\n" + (error?.stack || String(error)));
   throw error;
