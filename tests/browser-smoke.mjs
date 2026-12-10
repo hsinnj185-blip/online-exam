@@ -421,7 +421,8 @@ try {
   stage = "logout then login using username and password only";
   await page.locator("#logout").click();
   await page.locator("#auth").waitFor({ state: "visible" });
-  assert.equal(await page.locator("#loginUsername").inputValue(), "", "logout resets login form");
+  assert.equal(await page.locator("#loginUsername").inputValue(), "qaadmin", "logout clears password but remembers username for the next sign-in");
+  assert.equal(await page.locator("#loginPassword").inputValue(), "", "logout never remembers the password");
   assert.ok(!(await page.locator("#loginHumanCheck").isChecked()), "login checkbox resets after logout");
   assert.ok(!(await page.locator("#signupHumanCheck").isChecked()), "signup checkbox resets after logout");
   await page.locator("#loginHumanCheck").click();
