@@ -34,15 +34,6 @@ Deno.serve(async (req: Request) => {
     const phone = normalizeDigits(String(body?.phone ?? ""));
 
     if (!/^[a-z0-9._-]{3,24}$/.test(username)) return json({ error: "نام کاربری باید ۳ تا ۲۴ حرف یا عدد و نشانه مجاز باشد." }, 400);
-    if (body?.action === "check_username") {
-      const adminCheck = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-      const { data: account, error } = await adminCheck.from("profiles").select("id").eq("username", username).maybeSingle();
-      if (error) {
-        console.error("register-user sign-in username diagnostic failed", error.code, error.message);
-        return json({ error: "بررسی نام کاربری موقتاً در دسترس نیست." }, 500);
-      }
-      return json({ exists: Boolean(account?.id) });
-    }
     const captchaToken = String(body?.captcha_token ?? "");
     const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
     if (!turnstileSecret) return json({ error: "تنظیم امنیتی کپچا روی سرور انجام نشده است." }, 500);
