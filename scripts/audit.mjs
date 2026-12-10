@@ -73,12 +73,12 @@ assert.ok(html.includes("setupEarlyGame") && html.includes("15000") && html.incl
 assert.ok(html.includes("exam-taking #takePanel") && html.includes("blockExamEscape"), "Full-screen exam mode and exit guard");
 assert.ok(html.includes("function renderDashboard") && html.includes("function renderCalendar") && html.includes("function renderParticipantArchive") && html.includes("function renderAnalytics"), "Participant dashboard, calendar, archive and analytics");
 assert.ok(html.includes("function attemptReviewUnlocked") && html.includes("پس از پایان زمان آزمون") && html.includes("مشاهده کارنامه و پاسخ‌ها"), "Participant archive gates answer review until the personal timer ends");
-const reviewGate = fs.readFileSync(new URL("../supabase/migrations/20261210130000_gate_answer_review_until_attempt_timer_ends.sql", import.meta.url), "utf8");
+const reviewGate = fs.readFileSync(new URL("../supabase/migrations/20261210120442_gate_answer_review_until_attempt_timer_ends.sql", import.meta.url), "utf8");
 assert.ok(reviewGate.includes("Attempt timer has not ended") && reviewGate.includes("v_started_at+make_interval(mins=>v_duration_minutes)") && reviewGate.includes("private.is_admin()"), "Server-side answer key access is blocked until timer expiry");
 
 assert.ok(html.includes("function renderExamQuestionTools") && html.includes("function updateExamQuestionMap") && html.includes("saveIndicator"), "Exam navigation, review markers and autosave status");
 assert.ok(html.includes("function applyFeaturePrefs") && html.includes("function featureLoadPrefs") && html.includes("runDeviceCheck"), "Personalization and device/network diagnostics");
-assert.ok(sw.includes("konkorinu-pwa-v14"), "PWA cache version is bumped for login support note placement");
+assert.ok(sw.includes("konkorinu-pwa-v15"), "PWA cache version is bumped for login support note placement");
 assert.ok(html.includes('id="loginForgotPasswordNote"') && html.includes("#loginForm .account-help-note") && (html.match(/اگر رمز عبور خود را فراموش کرده‌اید/g)||[]).length===1 && !/settingsPanel[\s\S]{0,3000}loginForgotPasswordNote/.test(html), "Forgot-password support note appears only in the login form, not settings");
 
 
@@ -92,7 +92,7 @@ console.log("PASS: administrator protection and password reset wiring");
 
 const deleteExamFn = fs.readFileSync(new URL("../supabase/functions/admin-delete-exam/index.ts", import.meta.url), "utf8");
 const changePasswordFn = fs.readFileSync(new URL("../supabase/functions/change-password/index.ts", import.meta.url), "utf8");
-const usernameMigration = fs.readFileSync(new URL("../supabase/migrations/20261210130000_secure_usernames_and_admin_exam_delete.sql", import.meta.url), "utf8");
+const usernameMigration = fs.readFileSync(new URL("../supabase/migrations/20261210104609_secure_usernames_and_admin_exam_delete.sql", import.meta.url), "utf8");
 assert.ok(html.indexOf('id="profileCard"') > html.indexOf('id="settingsPanel"'), "Participant profile is inside settings");
 assert.ok(!html.includes('id="profilePhone"') && !html.includes('$("profilePhone")'), "Participant profile does not display signup phone");
 assert.ok(html.includes('id="welcomeSplash"') && html.includes('await showWelcomeSplash("")') && html.includes('await showWelcomeSplash(fullName)') && html.includes("splashProgress 2s"), "Login and signup show the animated two-second branded splash");
@@ -108,5 +108,20 @@ assert.ok(html.includes('body:{action:"check_username",username}') && html.inclu
 const registerUserFn = fs.readFileSync(new URL("../supabase/functions/register-user/index.ts", import.meta.url), "utf8");
 assert.ok(registerUserFn.includes('body?.action === "check_username"') && registerUserFn.includes('from("profiles").select("id")'), "Server-side username diagnostic is implemented without exposing service credentials");
 console.log("PASS: participant account, username reservation, and secure deletion flows");
+
+
+const hardeningMigration = fs.readFileSync(new URL("../supabase/migrations/20261210122801_attempt_resume_review_and_auto_submit_hardening.sql", import.meta.url), "utf8");
+const deleteExamSource = fs.readFileSync(new URL("../supabase/functions/admin-delete-exam/index.ts", import.meta.url), "utf8");
+const changePasswordSource = fs.readFileSync(new URL("../supabase/functions/change-password/index.ts", import.meta.url), "utf8");
+const registerUserSource = fs.readFileSync(new URL("../supabase/functions/register-user/index.ts", import.meta.url), "utf8");
+assert.ok(html.includes("async function submitExpiredAttempt") && html.includes("await submitExpiredAttempt(previousAttempt.id)"), "Expired in-progress attempts are finalized from saved answers before question loading");
+assert.ok(html.includes('if(x.emergency_locked&&previousAttempt?.status!=="in_progress")'), "Emergency lock blocks new attempts but does not block resuming an existing attempt");
+assert.ok(html.includes('await start(examRow,a.category_results?.selected_category_ids||[])'), "Participant archive resumes an attempt even after the exam is archived");
+assert.ok(html.includes("latestExam.data?.time_extension_minutes") && html.includes("deadlineAt=started+minutes*60000"), "Live time extensions are synchronized during an active attempt");
+assert.ok(/minlength="8"/.test(html) && html.includes("if(password.length<8)"), "Signup password minimum matches the server-side policy");
+assert.ok(/replace\(\/\^Bearer\\s\+\/i/.test(deleteExamSource) && /replace\(\/\^Bearer\\s\+\/i/.test(changePasswordSource), "Protected Edge Functions strip the Bearer prefix correctly");
+assert.ok(registerUserSource.includes("password.length < 8") && registerUserSource.includes('replace(/\\s+/g, " ")'), "Registration validates 8-character passwords and normalizes whitespace server-side");
+assert.ok(hardeningMigration.includes("private.can_access_attempt_question") && hardeningMigration.includes("admin_password_reset") && hardeningMigration.includes("10000") && hardeningMigration.includes("publish_due_exams"), "Database hardening covers active-attempt RLS, audit logging, 10k answers, and automatic expiry grading");
+console.log("PASS: release hardening regressions");
 
 console.log("All static checks passed. Browser-level authentication and click-through tests require a live browser/session and are not covered by this script.");
