@@ -354,6 +354,8 @@ try {
   assert.equal(await page.locator("#profilePhone").count(), 0, "signup phone is not displayed in participant profile");
   assert.equal(await page.locator("#welcomeSplash .splash-progress span").evaluate(el => getComputedStyle(el).animationDuration), "2s", "welcome splash progress lasts two seconds");
   await page.locator("#logout").click();
+  await page.locator("#auth").waitFor({ state: "visible" });
+  await page.waitForFunction(() => document.querySelector("#loginHumanCheck") && !document.querySelector("#loginHumanCheck").disabled);
   await page.locator("#loginUsername").fill("notregistered");
   await page.locator("#loginPassword").fill("123456");
   await page.locator("#loginHumanCheck").click();
