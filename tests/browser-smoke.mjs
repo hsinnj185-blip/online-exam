@@ -4,6 +4,7 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+for (const id of ["userFeatureTabs","dashboardPanel","calendarPanel","archivePanel","settingsPanel","examProgressWrap","examQuestionMap","saveIndicator","focusModeButton","markQuestionButton","runDeviceCheck"]) assert.ok(html.includes(`id="${id}"`), `Participant feature UI exists: ${id}`);
 const staticFiles = {
   "/": ["../index.html", "text/html; charset=utf-8"],
   "/index.html": ["../index.html", "text/html; charset=utf-8"],
