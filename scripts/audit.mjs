@@ -36,7 +36,7 @@ const required = [
 for (const token of required) assert.ok(html.includes(token), `Missing required feature: ${token}`);
 assert.ok(edge.includes("grade_exam_attempt") && edge.includes("admin.rpc"), "Edge Function uses atomic grading RPC");
 assert.ok(html.includes("upsert({attempt_id:attempt.id,question_id:q.id,selected_option_id:o.id") && html.includes("savedAnswers"), "Answer autosave and resume are wired");
-assert.ok(html.includes("function confirmDestructiveAction") && html.includes("async function permanentlyDeleteExam") && html.includes("await permanentlyDeleteExam(x.id)"), "Exam deletion requires math verification and removes dependent records");
+assert.ok(html.includes("function confirmDestructiveAction") && html.includes("async function permanentlyDeleteExam") && html.includes("await permanentlyDeleteExam(x.id)") && html.includes('db.functions.invoke("admin-delete-exam"'), "Exam deletion requires math verification and uses the admin-only server endpoint");
 console.log("PASS: key UI/backend wiring and atomic Edge Function");
 
 assert.ok(!/service_role|sb_secret_/i.test(html), "No service-role/secret key in public HTML");
@@ -74,7 +74,7 @@ assert.ok(html.includes("exam-taking #takePanel") && html.includes("blockExamEsc
 assert.ok(html.includes("function renderDashboard") && html.includes("function renderCalendar") && html.includes("function renderParticipantArchive") && html.includes("function renderAnalytics"), "Participant dashboard, calendar, archive and analytics");
 assert.ok(html.includes("function renderExamQuestionTools") && html.includes("function updateExamQuestionMap") && html.includes("saveIndicator"), "Exam navigation, review markers and autosave status");
 assert.ok(html.includes("function applyFeaturePrefs") && html.includes("function featureLoadPrefs") && html.includes("runDeviceCheck"), "Personalization and device/network diagnostics");
-assert.ok(sw.includes("konkorinu-pwa-v9"), "PWA cache version is bumped for administrator security updates");
+assert.ok(sw.includes("konkorinu-pwa-v10"), "PWA cache version is bumped for account and welcome updates");
 
 
 const passwordFn = fs.readFileSync(new URL("../supabase/functions/admin-reset-user-password/index.ts", import.meta.url), "utf8");
@@ -83,5 +83,20 @@ assert.ok(html.includes("showAdminPasswordReset") && html.includes('reset.textCo
 assert.ok(passwordFn.includes("auth.admin.updateUserById") && passwordFn.includes('caller?.role !== "admin"') && passwordFn.includes('target.role !== "participant"'), "Password reset is server-side and admin-authorized");
 assert.ok(adminMigration.includes("protect_administrator_profile") && adminMigration.includes("protect_administrator_auth_user") && adminMigration.includes("raw_app_meta_data"), "Admin account deletion/demotion protection and server role metadata");
 console.log("PASS: administrator protection and password reset wiring");
+
+
+const deleteExamFn = fs.readFileSync(new URL("../supabase/functions/admin-delete-exam/index.ts", import.meta.url), "utf8");
+const changePasswordFn = fs.readFileSync(new URL("../supabase/functions/change-password/index.ts", import.meta.url), "utf8");
+const usernameMigration = fs.readFileSync(new URL("../supabase/migrations/20261210130000_secure_usernames_and_admin_exam_delete.sql", import.meta.url), "utf8");
+assert.ok(html.indexOf('id="profileCard"') > html.indexOf('id="settingsPanel"'), "Participant profile is inside settings");
+assert.ok(!html.includes('id="profilePhone"') && !html.includes('$("profilePhone")'), "Participant profile does not display signup phone");
+assert.ok(html.includes('id="welcomeSplash"') && html.includes('await showWelcomeSplash("")') && html.includes('await showWelcomeSplash(fullName)') && html.includes("splashProgress 3s"), "Login and signup show the animated three-second branded splash");
+assert.ok(html.includes('id="welcome"') && html.includes('String(p.full_name||"").trim()||"دوست عزیز"'), "Welcome message uses the display name rather than username");
+assert.ok(html.includes('اگر رمز عبور خود را فراموش کرده‌اید، با پشتیبانی تماس بگیرید') && html.includes('db.functions.invoke("change-password"'), "Settings provide password-change and forgotten-password support guidance");
+assert.ok(html.includes('await logAdminSessionEvent("login",user.id)') && html.includes('if(user&&profile?.role==="admin")await db.from("exam_activity_logs").insert({actor_id:user.id,event_type:"logout"})'), "Only administrator login/logout events are recorded going forward");
+assert.ok(deleteExamFn.includes('caller?.role!=="admin"') && deleteExamFn.includes('admin.rpc("admin_delete_exam"'), "Exam deletion is protected by administrator authorization and an atomic database RPC");
+assert.ok(changePasswordFn.includes('signInWithPassword') && changePasswordFn.includes('auth.admin.updateUserById'), "Password change verifies current password before update");
+assert.ok(usernameMigration.includes("username_reservations") && usernameMigration.includes("profiles_username_lower_uidx") && usernameMigration.includes("check_username_available"), "Usernames are case-insensitively unique and remain reserved after account removal");
+console.log("PASS: participant account, username reservation, and secure deletion flows");
 
 console.log("All static checks passed. Browser-level authentication and click-through tests require a live browser/session and are not covered by this script.");
