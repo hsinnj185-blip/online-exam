@@ -634,7 +634,7 @@ function formatCountdown(seconds){seconds=Math.max(0,seconds);const d=Math.floor
 function attemptReviewUnlocked(a){const mins=Number(a.exams?.duration_minutes||0)+Number(a.exams?.time_extension_minutes||0);const started=Date.parse(a.started_at||"");return a.status==="submitted"&&Number.isFinite(started)&&mins>0&&Date.now()>=started+mins*60000}
 async function showAttemptReview(a){
  if(!attemptReviewUnlocked(a)){alert("مرور سؤال‌ها و پاسخ‌ها پس از پایان زمان مجاز آزمون فعال می‌شود.");return}
- const modal=document.createElement("div");modal.className="exam-review-modal";modal.setAttribute("role","dialog");modal.setAttribute("aria-modal","true");
+ const modal=document.createElement("div");modal.className="exam-review-modal answer-review-modal";modal.setAttribute("role","dialog");modal.setAttribute("aria-modal","true");
  const card=document.createElement("section");card.className="exam-review-card card";
  const heading=document.createElement("h2");heading.textContent="مرور سؤال‌ها و پاسخ‌ها";
  const intro=document.createElement("p");intro.className="muted";intro.textContent="این آزمون ثبت نهایی شده است؛ امکان پاسخ‌دادن دوباره وجود ندارد.";
