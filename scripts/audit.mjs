@@ -74,7 +74,14 @@ assert.ok(html.includes("exam-taking #takePanel") && html.includes("blockExamEsc
 assert.ok(html.includes("function renderDashboard") && html.includes("function renderCalendar") && html.includes("function renderParticipantArchive") && html.includes("function renderAnalytics"), "Participant dashboard, calendar, archive and analytics");
 assert.ok(html.includes("function renderExamQuestionTools") && html.includes("function updateExamQuestionMap") && html.includes("saveIndicator"), "Exam navigation, review markers and autosave status");
 assert.ok(html.includes("function applyFeaturePrefs") && html.includes("function featureLoadPrefs") && html.includes("runDeviceCheck"), "Personalization and device/network diagnostics");
-assert.ok(sw.includes("konkorinu-pwa-v5"), "PWA cache version is bumped for the new participant UI");
+assert.ok(sw.includes("konkorinu-pwa-v6"), "PWA cache version is bumped for administrator security updates");
 
+
+const passwordFn = fs.readFileSync(new URL("../supabase/functions/admin-reset-user-password/index.ts", import.meta.url), "utf8");
+const adminMigration = fs.readFileSync(new URL("../supabase/migrations/20261209200000_protect_administrator_accounts.sql", import.meta.url), "utf8");
+assert.ok(html.includes("showAdminPasswordReset") && html.includes('reset.textContent="تغییر رمز عبور"') && html.includes('db.functions.invoke("admin-reset-user-password"'), "Admin user list exposes real password reset");
+assert.ok(passwordFn.includes("auth.admin.updateUserById") && passwordFn.includes('caller?.role!=="admin"') && passwordFn.includes('target.role!=="participant"'), "Password reset is server-side and admin-authorized");
+assert.ok(adminMigration.includes("protect_administrator_profile") && adminMigration.includes("protect_administrator_auth_user") && adminMigration.includes("raw_app_meta_data"), "Admin account deletion/demotion protection and server role metadata");
+console.log("PASS: administrator protection and password reset wiring");
 
 console.log("All static checks passed. Browser-level authentication and click-through tests require a live browser/session and are not covered by this script.");
