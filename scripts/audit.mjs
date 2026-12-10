@@ -80,7 +80,7 @@ assert.ok(sw.includes("konkorinu-pwa-v6"), "PWA cache version is bumped for admi
 const passwordFn = fs.readFileSync(new URL("../supabase/functions/admin-reset-user-password/index.ts", import.meta.url), "utf8");
 const adminMigration = fs.readFileSync(new URL("../supabase/migrations/20261209200000_protect_administrator_accounts.sql", import.meta.url), "utf8");
 assert.ok(html.includes("showAdminPasswordReset") && html.includes('reset.textContent="تغییر رمز عبور"') && html.includes('db.functions.invoke("admin-reset-user-password"'), "Admin user list exposes real password reset");
-assert.ok(passwordFn.includes("auth.admin.updateUserById") && passwordFn.includes('caller?.role!=="admin"') && passwordFn.includes('target.role!=="participant"'), "Password reset is server-side and admin-authorized");
+assert.ok(passwordFn.includes("auth.admin.updateUserById") && passwordFn.includes('caller?.role !== "admin"') && passwordFn.includes('target.role !== "participant"'), "Password reset is server-side and admin-authorized");
 assert.ok(adminMigration.includes("protect_administrator_profile") && adminMigration.includes("protect_administrator_auth_user") && adminMigration.includes("raw_app_meta_data"), "Admin account deletion/demotion protection and server role metadata");
 console.log("PASS: administrator protection and password reset wiring");
 
