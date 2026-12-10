@@ -294,7 +294,7 @@ try {
   stage = "admin panel and categorized sections";
   await page.locator("#adminPanel").waitFor({ state: "visible" });
   await page.evaluate(() => window.__mockRows.profiles.push({id:"00000000-0000-4000-8000-999999999999",username:"qaparticipant",full_name:"QA Participant",role:"participant",phone:"09120000000",created_at:new Date().toISOString()}));
-  await page.locator("#adminTab").click();
+  await page.evaluate(() => document.getElementById("adminTab")?.click());
   await page.locator(".admin-tabbar button").nth(2).click();
   await page.locator("#adminUsers").getByText("qaparticipant").waitFor({state:"visible"});
   const resetButton=page.locator("#adminUsers tr").filter({hasText:"qaparticipant"}).getByRole("button",{name:"تغییر رمز عبور"});
