@@ -51,26 +51,6 @@ Deno.serve(async (req: Request) => {
     const phone = normalizeDigits(String(body?.phone ?? ""));
 
     if (!/^[a-z0-9._-]{3,24}$/.test(username)) return json({ error: "نام کاربری باید ۳ تا ۲۴ حرف یا عدد و نشانه مجاز باشد." }, 400);
-    const captchaToken = String(body?.captcha_token ?? "");
-    const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
-    if (!turnstileSecret) return json({ error: "تنظیم امنیتی کپچا روی سرور انجام نشده است." }, 500);
-    if (!captchaToken || captchaToken.length > 2048) return json({ error: "تأیید امنیتی نامعتبر است. دوباره تلاش کن." }, 400);
-    let captchaResult: any;
-    try {
-      const verifyResponse = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ secret: turnstileSecret, response: captchaToken, remoteip: req.headers.get("CF-Connecting-IP") || undefined }),
-        signal: AbortSignal.timeout(10000),
-      });
-      if (!verifyResponse.ok) return json({ error: "سرویس تأیید امنیتی موقتاً در دسترس نیست." }, 503);
-      captchaResult = await verifyResponse.json();
-    } catch (error) {
-      console.error("register-user Turnstile verification unavailable", error);
-      return json({ error: "ارتباط با سرویس تأیید امنیتی برقرار نشد. دوباره تلاش کن." }, 503);
-    }
-    if (!captchaResult?.success || captchaResult.action !== "signup" || captchaResult.hostname !== "hsinnj185-blip.github.io") {
-      return json({ error: "تأیید امنیتی ناموفق بود یا دامنه معتبر نیست. دوباره تلاش کن." }, 403);
-    }
     if (fullName.length < 2 || fullName.length > 100) return json({ error: "نام و نام خانوادگی را کامل وارد کن." }, 400);
     if (password.length < 6 || password.length > 72) return json({ error: "رمز عبور باید حداقل ۶ کاراکتر باشد." }, 400);
     if (!/^09\d{9}$/.test(phone)) return json({ error: "شماره همراه باید دقیقاً ۱۱ رقم باشد و با ۰۹ شروع شود." }, 400);
