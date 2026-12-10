@@ -45,7 +45,7 @@ assert.ok(!/service_role|sb_secret_/i.test(html), "No server secret in public HT
 assert.ok(!html.includes("challenges.cloudflare.com") && !html.includes("0x4AAAAAAGpjD5v0ycEPjBLz"), "Cloudflare Turnstile is removed from the public login UI");
 assert.ok(!registerFn.includes("siteverify") && !registerFn.includes("TURNSTILE_SECRET_KEY"), "Registration no longer requires Turnstile tokens");
 assert.ok(!loginFn.includes("siteverify") && !loginFn.includes("TURNSTILE_SECRET_KEY"), "Login no longer requires Turnstile tokens");
-console.log("PASS: custom checkbox CAPTCHA UI replaces Turnstile (visual confirmation only)");
+console.log("PASS: playful delayed CAPTCHA interaction replaces the static checkbox UI (visual-only; not server-side bot protection)");
 
 const dynamic = [
   'd.querySelector(".publish").onclick=',
@@ -111,7 +111,7 @@ assert.ok(deleteExamFn.includes('caller?.role!=="admin"') && deleteExamFn.includ
 assert.ok(changePasswordFn.includes('signInWithPassword') && changePasswordFn.includes('auth.admin.updateUserById'), "Password change verifies current password before update");
 assert.ok(usernameMigration.includes("username_reservations") && usernameMigration.includes("profiles_username_lower_uidx") && usernameMigration.includes("check_username_available"), "Usernames are case-insensitively unique and remain reserved after account removal");
 assert.ok(html.includes('id="loginForm" class="auth-form" data-mode="login" novalidate') && html.includes('id="signupForm" class="auth-form hidden" data-mode="signup" novalidate'), "Auth forms use explicit Persian field validation");
-assert.ok(html.includes("captchaVerifiedFor") && html.includes('id="loginCaptchaCheck"') && html.includes('id="signupCaptchaCheck"') && html.includes("resetCaptcha(\"login\")"), "Login and signup require the custom checkbox and reset it after attempts");
+assert.ok(html.includes("captchaVerifiedFor") && html.includes('id="loginCaptchaCheck"') && html.includes('id="signupCaptchaCheck"') && html.includes("resetCaptcha(\"login\")") && html.includes("من دنبال یه رباتم، شما رباتی؟") && html.includes("دارم بررسی می‌کنم...") && html.includes("},2300)") && html.includes("input.disabled=true") && !html.includes("برای ورود، تیک تأیید را فعال کن"), "Login and signup use the playful delayed, locked CAPTCHA interaction and reset it after attempts");
 assert.ok(html.includes('db.functions.invoke("login-user"') && html.includes("username_not_found") && html.includes("رمز عبور اشتباه است") && html.includes("این نام کاربری ثبت نشده است"), "Sign-in uses the login endpoint and gives clear credential diagnostics");
 assert.ok(loginFn.includes('from("profiles").select("id")') && loginFn.includes("username_not_found"), "Username diagnostics run server-side inside the login endpoint");
 assert.ok(registerFn.includes("auth.admin.createUser") && registerFn.includes("signInWithPassword"), "Registration creates the account and returns a server-created session");
