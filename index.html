@@ -781,14 +781,15 @@ async function renderExamAdvancedControls(card,x){
 async function loadAdminActivityReport(){
   const root=$("adminActivityReport");if(!root)return;
   const [logs,active]=await Promise.all([
-    db.from("exam_activity_logs").select("event_type,created_at,metadata,profiles(username,full_name),exams(title)").order("created_at",{ascending:false}).limit(150),
+    db.from("exam_activity_logs").select("event_type,created_at,metadata,profiles(username,full_name,role),exams(title)").order("created_at",{ascending:false}).limit(150),
     db.from("exam_attempts").select("last_seen_at,started_at,profiles(username,full_name),exams(title)").eq("status","in_progress").order("last_seen_at",{ascending:false}).limit(200)
   ]);
   root.innerHTML="";
   if(active.data){const disconnected=active.data.filter(a=>a.last_seen_at&&Date.now()-new Date(a.last_seen_at).getTime()>75000);if(disconnected.length){const heading=document.createElement("p");heading.className="error";heading.textContent="قطع ارتباط احتمالی · "+disconnected.length.toLocaleString("fa-IR")+" آزمون بدون heartbeat بیش از ۷۵ ثانیه";root.append(heading);disconnected.forEach(a=>{const item=document.createElement("div");item.className="item";item.textContent=(a.profiles?.username||a.profiles?.full_name||"کاربر")+" · "+(a.exams?.title||"آزمون")+" · آخرین ارتباط: "+faDateTime(a.last_seen_at);root.append(item)})}}
   if(logs.error){const note=document.createElement("p");note.className="error";note.textContent="گزارش رویدادها بارگذاری نشد: "+logs.error.message;root.append(note);return}
-  if(!logs.data?.length&&!root.children.length){root.textContent="هنوز رویدادی ثبت نشده است.";return}
-  (logs.data||[]).forEach(row=>{const item=document.createElement("div");item.className="item";const p=document.createElement("p");p.textContent=(row.profiles?.username||row.profiles?.full_name||"کاربر")+" · "+({login:"ورود",logout:"خروج",exam_started:"شروع آزمون",exam_submitted:"ثبت آزمون",exam_locked:"قفل اضطراری",exam_unlocked:"رفع قفل",time_extended:"تمدید زمان",settings_changed:"تغییر تنظیمات"}[row.event_type]||row.event_type)+" · "+(row.exams?.title||"")+" · "+faDateTime(row.created_at);item.append(p);root.append(item)});
+  const visibleLogs=(logs.data||[]).filter(row=>!["login","logout"].includes(row.event_type)||row.profiles?.role==="admin");
+  if(!visibleLogs.length&&!root.children.length){root.textContent="هنوز رویدادی ثبت نشده است.";return}
+  visibleLogs.forEach(row=>{const item=document.createElement("div");item.className="item";const p=document.createElement("p");p.textContent=(row.profiles?.username||row.profiles?.full_name||"کاربر")+" · "+({login:"ورود",logout:"خروج",exam_started:"شروع آزمون",exam_submitted:"ثبت آزمون",exam_locked:"قفل اضطراری",exam_unlocked:"رفع قفل",time_extended:"تمدید زمان",settings_changed:"تغییر تنظیمات"}[row.event_type]||row.event_type)+" · "+(row.exams?.title||"")+" · "+faDateTime(row.created_at);item.append(p);root.append(item)});
 }
 
 function addBulkQuestionTools(card,examId){
