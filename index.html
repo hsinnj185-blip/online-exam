@@ -213,6 +213,118 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
 @media(max-width:600px){.user-feature-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.user-feature-tabs button{padding:8px 4px;font-size:12px}.feature-calendar span,.feature-calendar button{min-height:38px}.exam-focus #takePanel{padding:12px}}
 
 .exam-start-meta{padding:9px 12px;border-radius:12px;background:#f5f0fc;margin:10px 0}body.dark .exam-start-meta{background:#302343}
+
+/* KONKORINU premium motion + responsive system */
+:root{--motion-fast:180ms;--motion-mid:360ms;--motion-slow:720ms;--ease-premium:cubic-bezier(.2,.8,.2,1);--glass-border:rgba(255,255,255,.62)}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{isolation:isolate;overflow-x:hidden}
+body:before,body:after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(2px);opacity:.55}
+body:before{width:min(42vw,520px);height:min(42vw,520px);top:-12%;right:-12%;background:radial-gradient(circle,#b49af244,transparent 68%);animation:ambientDrift 18s ease-in-out infinite alternate}
+body:after{width:min(36vw,420px);height:min(36vw,420px);bottom:-12%;left:-10%;background:radial-gradient(circle,#8ed6ad38,transparent 68%);animation:ambientDrift 22s ease-in-out infinite alternate-reverse}
+@keyframes ambientDrift{from{transform:translate3d(-12px,-10px,0) scale(.92)}to{transform:translate3d(35px,28px,0) scale(1.12)}}
+.card,.item,.feature-stat,.feature-row,.stat,.admin-tabbar,.user-feature-tabs{transition:transform var(--motion-mid) var(--ease-premium),box-shadow var(--motion-mid) var(--ease-premium),border-color var(--motion-mid),background var(--motion-mid)}
+.card{position:relative;overflow:hidden;animation:surfaceEnter .65s var(--ease-premium) both}
+.card:after{content:"";position:absolute;inset:0 auto 0 -130%;width:55%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.25),transparent);transform:skewX(-18deg);transition:left .85s var(--ease-premium)}
+.card:hover:after{left:150%}
+.item:hover,.feature-stat:hover,.stat:hover{transform:translateY(-3px);box-shadow:0 16px 38px #4e258f18;border-color:#bca8ed}
+@keyframes surfaceEnter{from{opacity:0;transform:translateY(15px) scale(.99);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+button{position:relative;overflow:hidden;min-height:44px;transition:transform var(--motion-fast) var(--ease-premium),box-shadow var(--motion-mid),filter var(--motion-fast)}
+button:before{content:"";position:absolute;inset:0 auto 0 -120%;width:70%;background:linear-gradient(100deg,transparent,#ffffff42,transparent);transform:skewX(-20deg);transition:left .65s var(--ease-premium);pointer-events:none}
+button:hover:before{left:150%}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #a88be8;outline-offset:3px}
+.admin-dashboard-header{position:relative;isolation:isolate;overflow:hidden;padding:clamp(20px,4vw,34px);border:1px solid #ffffff66;border-radius:30px;background:linear-gradient(128deg,#35205f 0%,#6540a6 48%,#9a7bd4 100%);box-shadow:0 24px 70px #4e258f35;animation:adminHeroEnter .8s var(--ease-premium) both}
+.admin-dashboard-header:before{content:"";position:absolute;z-index:-1;width:340px;height:340px;right:-110px;top:-190px;border:1px solid #ffffff35;border-radius:50%;box-shadow:0 0 0 24px #ffffff0c,0 0 0 52px #ffffff08,0 0 0 82px #ffffff05;animation:haloRotate 26s linear infinite}
+.admin-dashboard-header:after{content:"";position:absolute;z-index:-1;width:220px;height:220px;left:-100px;bottom:-150px;border-radius:50%;background:#c9b6ff33;filter:blur(12px)}
+@keyframes adminHeroEnter{from{opacity:0;transform:translateY(-16px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes haloRotate{to{transform:rotate(360deg)}}
+.admin-brandline h1{font-size:clamp(21px,3vw,30px);letter-spacing:-.6px}
+.admin-logo{position:relative;overflow:hidden;box-shadow:0 10px 28px #21113b55,inset 0 1px #ffffff65;animation:logoBreathe 4s ease-in-out infinite}
+@keyframes logoBreathe{0%,100%{box-shadow:0 10px 28px #21113b44,inset 0 1px #ffffff65}50%{box-shadow:0 14px 38px #21113b70,0 0 0 8px #ffffff0c,inset 0 1px #ffffff65}}
+.admin-kpis{gap:12px}
+.admin-kpis .stat{min-width:0;border-radius:20px;transition:transform .3s,background .3s}
+.admin-kpis .stat:hover{transform:translateY(-4px) scale(1.015);background:#ffffff30}
+.admin-kpis .stat strong{font-size:clamp(22px,3vw,30px);font-variant-numeric:tabular-nums}
+.admin-security-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.admin-security-item{display:flex;align-items:center;gap:10px;min-width:0;padding:12px 14px;border:1px solid #ffffff36;border-radius:17px;background:#ffffff13;color:#fff;backdrop-filter:blur(16px);font-size:12px}
+.admin-security-item svg{width:22px;height:22px;flex:0 0 22px;stroke:currentColor;fill:none;stroke-width:1.7}
+.admin-security-item strong{display:block;font-size:12px;color:#fff}
+.admin-security-item small{display:block;color:#eee5ff;font-size:10px}
+.admin-tabbar{position:sticky;top:8px;z-index:20;backdrop-filter:blur(20px);box-shadow:0 8px 26px #4e258f12}
+.admin-tabbar button{border-radius:13px;transition:all .25s}
+.admin-tabbar button.active{box-shadow:0 8px 24px #6f42c145;transform:translateY(-1px)}
+.admin-tab-pane>.card{animation:surfaceEnter .5s var(--ease-premium) both}
+.admin-tab-pane>.card:nth-child(2){animation-delay:.06s}
+.admin-tab-pane>.card:nth-child(3){animation-delay:.12s}
+.admin-tab-pane>.card:nth-child(4){animation-delay:.18s}
+.admin-section-title{font-size:17px}
+.user-navigation{padding:10px 2px}
+.user-navigation h1{font-size:clamp(21px,4vw,30px)}
+.user-feature-tabs{position:sticky;top:8px;z-index:18;backdrop-filter:blur(18px);box-shadow:0 8px 25px #4e258f0d}
+.feature-hero{position:relative;overflow:hidden;box-shadow:0 15px 38px #4e258f22}
+.feature-hero:after{content:"";position:absolute;width:170px;height:170px;right:-55px;top:-95px;border:1px solid #ffffff42;border-radius:50%;box-shadow:0 0 0 22px #ffffff10,0 0 0 46px #ffffff08;animation:haloRotate 30s linear infinite}
+.feature-stat{transition:transform .28s var(--ease-premium),box-shadow .28s}
+.feature-row{border-radius:16px}
+.feature-row:hover{transform:translateX(-3px);border-color:#bca8ed}
+.exam-start-modal,.jalali-picker,.exam-review-card{box-shadow:0 28px 90px #1c103c55!important;animation:modalPop .38s var(--ease-premium) both}
+@keyframes modalPop{from{opacity:0;transform:translateY(14px) scale(.97);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+table{width:100%;border-collapse:separate;border-spacing:0}
+th,td{overflow-wrap:anywhere;vertical-align:middle}
+thead th{background:#f0eaff;color:#4e258f}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:#8c6bca0d}
+input,select,textarea{min-width:0}
+img,svg,video{max-width:100%}
+@media(max-width:760px){
+ .wrap{padding:12px}
+ .admin-dashboard-header{border-radius:23px;padding:19px}
+ .admin-brandline{align-items:flex-start}
+ .admin-logo{width:46px;height:46px;flex:0 0 46px}
+ .admin-kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .admin-kpis .stat{padding:10px 7px;text-align:center}
+ .admin-kpis .stat strong{font-size:20px}
+ .admin-kpis .stat small{font-size:10px;line-height:1.5}
+ .admin-security-strip{grid-template-columns:1fr;gap:7px}
+ .admin-security-item{padding:9px 11px}
+ body.is-admin #adminPanel{grid-template-columns:minmax(0,1fr)}
+ body.is-admin #adminPanel>.card,body.is-admin #adminPanel>.card:nth-child(n){grid-column:1}
+ .admin-tabbar,.user-feature-tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;overscroll-behavior-x:contain}
+ .admin-tabbar::-webkit-scrollbar,.user-feature-tabs::-webkit-scrollbar{display:none}
+ .admin-tabbar button,.user-feature-tabs button{flex:0 0 auto;white-space:nowrap;min-width:max-content}
+ .user-navigation{align-items:flex-start}
+ .user-navigation>.tabs{width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+ .user-navigation>.tabs button{flex:1 0 auto;white-space:nowrap}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .feature-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .card{padding:15px;margin:11px 0;border-radius:20px}
+ .hero,.feature-hero{padding:18px;border-radius:20px}
+ .item{padding:12px}
+ button{min-height:44px;padding:10px 13px}
+ .admin-tab-pane>.card{min-width:0}
+ table{display:block;max-width:100%;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+ th,td{padding:9px 10px!important;font-size:12px}
+}
+@media(max-width:420px){
+ .wrap{padding:9px}
+ .brand{font-size:18px}
+ .grid,.feature-stat-grid{grid-template-columns:minmax(0,1fr)}
+ .admin-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .admin-kpis .stat strong{font-size:18px}
+ .admin-brandline h1{font-size:20px}
+ .admin-brandline p{font-size:11px}
+ .field{margin:10px 0}
+ input,select,textarea{font-size:16px}
+ .row{gap:8px}
+ .question-actions{gap:7px}
+ .question-actions button{min-width:0;padding:9px 10px;font-size:13px}
+ .exam-start-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){
+ body:before,body:after,.admin-dashboard-header:before,.admin-logo,.feature-hero:after{animation:none!important}
+ .card,.item,.feature-stat,.feature-row,.stat,button{transition:none!important}
+ .card:after,button:before{display:none!important}
+}
+body.reduce-motion:before,body.reduce-motion:after,body.reduce-motion .admin-dashboard-header:before,body.reduce-motion .admin-logo,body.reduce-motion .feature-hero:after{animation:none!important}
+body.reduce-motion .card,body.reduce-motion .item,body.reduce-motion .feature-stat,body.reduce-motion .feature-row,body.reduce-motion .stat,body.reduce-motion button{transition:none!important}
 </style><script>
 window.examSupabaseReady=new Promise((resolve,reject)=>{
   const sources=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","https://unpkg.com/@supabase/supabase-js@2"];
@@ -248,8 +360,8 @@ b.addEventListener("click",()=>{const dark=!document.body.classList.contains("da
 <script>
 window.examSupabaseReady.then(()=>{
 applySeasonalTheme();setInterval(applySeasonalTheme,3600000);
-const URL="https://gcpdxwbjtrfosadtxeod.supabase.co",KEY="sb_publishable_1jF0jF2bjv75vCwAyxD4aQ_nxynmTz9",db=supabase.createClient(URL,KEY);
-const $=id=>document.getElementById(id);let user=null,profile=null,signup=false,attempt=null,exam=null,tick=null,heartbeatTick=null,attendanceTick=null,examListTick=null,left=0,deadlineAt=0,pendingAnswerSaves=0,currentQuestion=0,currentCategory=null,currentCategoryDuration=30,activeQuestions=[],allCategories=[],submissionBusy=false,schedulePublishTick=null;
+const URL="https://gcpdxwbjtrfosadtxeod.supabase.co",KEY="sb_publishable_1jF0jF2bjv75vCwAyxD4aQ_nxynmTz9",db=supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);const rememberIdentity=(username,fullName)=>{try{localStorage.setItem("konkorinu:remembered-username",String(username||"").trim().toLowerCase());if(user?.id&&fullName)localStorage.setItem("konkorinu:profile:"+user.id,JSON.stringify({username:String(username||""),full_name:String(fullName),saved_at:new Date().toISOString()}))}catch{}};let user=null,profile=null,signup=false,attempt=null,exam=null,tick=null,heartbeatTick=null,attendanceTick=null,examListTick=null,left=0,deadlineAt=0,pendingAnswerSaves=0,currentQuestion=0,currentCategory=null,currentCategoryDuration=30,activeQuestions=[],allCategories=[],submissionBusy=false,schedulePublishTick=null;
 
 const motivationOpenings=["امروز فرصت تازه‌ای برای","هر قدمی که برمی‌داری، تو را به","با تمرکز و آرامش می‌توانی به","به خودت فرصت بده تا به","امروز با تلاش کوچک، به","مسیر موفقیت از همین لحظه و با","با هر سؤال، یک قدم به","تو توان ساختن آینده‌ای روشن را با","آرامش ذهن و پشتکار تو را به","امروز می‌توانی از دیروزت","هدف بزرگت با قدم‌های","با اعتماد به تلاش خودت، به","این آزمون فرصتی است برای","یک شروع خوب می‌تواند تو را به","با برنامه‌ریزی و استمرار، به","هر دقیقه تمرکز، تو را به","امروز را به روزی برای","از مسیر یادگیری لذت ببر و به","توانایی‌هایت را به یاد بیاور و به","شروع کن؛ مسیر پیشرفت با"];
 const motivationEndings=["هدف‌هایت نزدیک‌تر کند.","نتیجه‌ای بهتر نزدیک می‌کند.","آینده‌ای که می‌خواهی بسازی.","قدم بعدی موفقیتت را برداری.","نسخه قوی‌تری از خودت تبدیل شوی.","توانایی‌هایت را بهتر نشان بدهی.","بهترین عملکردت را نزدیک کنی.","با امید و انگیزه ادامه بدهی.","با اطمینان بیشتری پیش بروی.","به خودت افتخار کنی."];
@@ -271,7 +383,7 @@ function authMode(mode){
   $("loginModeTab").classList.toggle("active",login);$("signupModeTab").classList.toggle("active",!login);$("loginModeTab").setAttribute("aria-selected",String(login));$("signupModeTab").setAttribute("aria-selected",String(!login));
 }
 $("loginModeTab").onclick=()=>authMode("login");$("signupModeTab").onclick=()=>authMode("signup");
-function authView(){if(heartbeatTick)clearInterval(heartbeatTick);heartbeatTick=null;document.body.classList.remove("exam-taking");$("contactMenu").classList.add("hidden");$("contactFabButton").setAttribute("aria-expanded","false");$("auth").classList.remove("hidden");$("app").classList.add("hidden");$("takePanel").classList.add("hidden");$("logout").classList.add("hidden");$("who").textContent="";$("loginForm").reset();$("signupForm").reset();document.querySelectorAll("[data-password-toggle]").forEach(button=>{const input=$(button.dataset.passwordToggle);if(input)input.type="password";button.innerHTML=passwordIcon(false);button.setAttribute("aria-label","نمایش رمز عبور");button.title="نمایش رمز عبور";button.setAttribute("aria-pressed","false")});authMode("login");setRobotCheck("loginHumanCheck","loginCheckWrap","loginCheckMark");setRobotCheck("signupHumanCheck","signupCheckWrap","signupCheckMark");$("loginBtn").disabled=true;$("signupBtn").disabled=true}
+function authView(){if(heartbeatTick)clearInterval(heartbeatTick);heartbeatTick=null;document.body.classList.remove("exam-taking");$("contactMenu").classList.add("hidden");$("contactFabButton").setAttribute("aria-expanded","false");$("auth").classList.remove("hidden");$("app").classList.add("hidden");$("takePanel").classList.add("hidden");$("logout").classList.add("hidden");$("who").textContent=""; $("loginForm").reset();$("signupForm").reset();try{$("loginUsername").value=localStorage.getItem("konkorinu:remembered-username")||""}catch{}document.querySelectorAll("[data-password-toggle]").forEach(button=>{const input=$(button.dataset.passwordToggle);if(input)input.type="password";button.innerHTML=passwordIcon(false);button.setAttribute("aria-label","نمایش رمز عبور");button.title="نمایش رمز عبور";button.setAttribute("aria-pressed","false")});authMode("login");setRobotCheck("loginHumanCheck","loginCheckWrap","loginCheckMark");setRobotCheck("signupHumanCheck","signupCheckWrap","signupCheckMark");$("loginBtn").disabled=true;$("signupBtn").disabled=true}
 function validUsername(value){return /^[a-z0-9._-]{3,24}$/.test(value)}
 function passwordIcon(visible){return visible?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 12s3.4-6.2 9.8-6.2S21.8 12 21.8 12s-3.4 6.2-9.8 6.2S2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="3.1"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.9A9.8 9.8 0 0 1 12 5.8c6.4 0 9.8 6.2 9.8 6.2a15 15 0 0 1-3.1 3.8M6.2 6.5C3.6 8.3 2.2 12 2.2 12s3.4 6.2 9.8 6.2a9.7 9.7 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>'};document.querySelectorAll("[data-password-toggle]").forEach(button=>{button.innerHTML=passwordIcon(false);button.addEventListener("click",()=>{const input=$(button.dataset.passwordToggle),visible=input.type==="password";input.type=visible?"text":"password";button.innerHTML=passwordIcon(visible);button.setAttribute("aria-label",visible?"مخفی‌کردن رمز عبور":"نمایش رمز عبور");button.title=visible?"مخفی‌کردن رمز عبور":"نمایش رمز عبور";button.setAttribute("aria-pressed",String(visible));input.focus()})});
 function robotPassed(id,msgId){if(!$(id).checked||$(id==="loginHumanCheck"?"loginCheckMark":"signupCheckMark").textContent!=="✓"){message(msgId,"برای ورود یا ثبت‌نام، ابتدا تیک «من ربات نیستم» را بزن و تا تأیید ✓ صبر کن.","error");return false}return true}
@@ -280,7 +392,7 @@ $("loginForm").onsubmit=async e=>{
   if(!validUsername(username)){message("loginMsg","نام کاربری باید ۳ تا ۲۴ حرف یا عدد و نشانه مجاز باشد.","error");return}
   if(!robotPassed("loginHumanCheck","loginMsg"))return;
   message("loginMsg","در حال بررسی اطلاعات ورود…");$("loginBtn").disabled=true;
-  try{const r=await db.auth.signInWithPassword({email:usernameToAuthEmail(username),password});if(r.error||!r.data?.user){const code=r.error?.code||r.error?.name||"";if(code==="email_provider_disabled"||/email provider.*disabled/i.test(r.error?.message||"")){message("loginMsg","حساب شما وجود دارد، اما ورود در Supabase غیرفعال است. در تنظیمات Supabase بخش Authentication → Sign In / Providers، گزینه Email را فعال کن و Email confirmations را خاموش نگه دار؛ سپس دوباره وارد شو.","error")}else{message("loginMsg","نام کاربری یا رمز عبور اشتباه است. اگر حساب قبلاً ساخته شده، دوباره ثبت‌نام نکن.","error")}return}user=r.data.user;await db.from("exam_activity_logs").insert({actor_id:user.id,event_type:"login"});await boot();if(!$("auth").classList.contains("hidden"))message("loginMsg","ورود برقرار شد، اما اطلاعات پنل بارگذاری نشد. خطاهای بخش Network/Console را بررسی کن.","error")}
+  try{const r=await db.auth.signInWithPassword({email:usernameToAuthEmail(username),password});if(r.error||!r.data?.user){const code=r.error?.code||r.error?.name||"";if(code==="email_provider_disabled"||/email provider.*disabled/i.test(r.error?.message||"")){message("loginMsg","حساب شما وجود دارد، اما ورود در Supabase غیرفعال است. در تنظیمات Supabase بخش Authentication → Sign In / Providers، گزینه Email را فعال کن و Email confirmations را خاموش نگه دار؛ سپس دوباره وارد شو.","error")}else{message("loginMsg","نام کاربری یا رمز عبور اشتباه است. اگر حساب قبلاً ساخته شده، دوباره ثبت‌نام نکن.","error")}return}user=r.data.user;rememberIdentity(username);await db.from("exam_activity_logs").insert({actor_id:user.id,event_type:"login"});await boot();if(!$("auth").classList.contains("hidden"))message("loginMsg","ورود برقرار شد، اما اطلاعات پنل بارگذاری نشد. خطاهای بخش Network/Console را بررسی کن.","error")}
   catch(err){message("loginMsg","خطای ارتباط هنگام ورود: "+(err?.message||String(err)),"error");console.error("Login failed",err)}
   finally{$("loginBtn").disabled=false}
 };
@@ -297,12 +409,12 @@ $("signupForm").onsubmit=async e=>{
     if(result.error||result.data?.error){const serverMessage=result.data?.error||await functionErrorMessage(result.error);message("signupMsg",serverMessage||"ثبت‌نام ناموفق بود. دوباره تلاش کن.","error");return}
     const signed=await db.auth.signInWithPassword({email:usernameToAuthEmail(username),password});
     if(signed.error||!signed.data?.user){message("signupMsg","حساب ساخته شد اما ورود خودکار تأیید نشد. دوباره تلاش می‌کنیم…","error");await new Promise(resolve=>setTimeout(resolve,700));const retry=await db.auth.signInWithPassword({email:usernameToAuthEmail(username),password});if(retry.error||!retry.data?.user){$("loginUsername").value=username;$("loginPassword").value=password;authMode("login");message("loginMsg","حساب شما ساخته شده است، اما ورود خودکار برقرار نشد. همین‌جا با نام کاربری و رمز عبورت وارد شو؛ ثبت‌نام دوباره نکن.","error");$("loginPassword").focus();return}user=retry.data.user}else{user=signed.data.user}
-    await boot();if(!$("auth").classList.contains("hidden"))message("signupMsg","ورود انجام شد اما پروفایل بارگذاری نشد. اتصال را بررسی کن و دوباره تلاش کن.","error");
+    rememberIdentity(username,fullName);await boot();if(!$("auth").classList.contains("hidden"))message("signupMsg","ورود انجام شد اما پروفایل بارگذاری نشد. اتصال را بررسی کن و دوباره تلاش کن.","error");
   }catch(err){message("signupMsg","خطای ارتباط هنگام ثبت‌نام: "+(err?.message||String(err)),"error");console.error("Signup failed",err)}
   finally{$("signupBtn").disabled=false}
 };
 $("logout").onclick=async()=>{if(tick)clearInterval(tick);if(user)await db.from("exam_activity_logs").insert({actor_id:user.id,event_type:"logout"});await db.auth.signOut();user=null;authView()};
-async function boot(){const {data:{user:u}}=await db.auth.getUser();if(!u){authView();return}user=u;let {data:p,error}=await db.from("profiles").select("id,full_name,role,username,phone").eq("id",u.id).maybeSingle();if(error||!p){if(u.app_metadata?.role==="admin"){console.warn("Admin profile lookup unavailable; preserving administrator access from server-managed app metadata",error?.message||"no profile row");p={id:u.id,username:u.user_metadata?.username||"admin",full_name:u.user_metadata?.full_name||"مدیر سامانه",role:"admin",phone:null}}else if(error){console.error("Profile lookup failed",error);message("loginMsg","پروفایل از سرور خوانده نشد؛ برای جلوگیری از نمایش دسترسی اشتباه، دوباره تلاش کن.","error");return}else{console.warn("Profile row missing; using participant-only fallback");p={id:u.id,username:u.user_metadata?.username||u.user_metadata?.full_name||"کاربر",full_name:u.user_metadata?.full_name||u.user_metadata?.username||"کاربر",role:"participant",phone:null}}}profile=p;$("auth").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("who").textContent=p.username||p.full_name||"کاربر";$("welcome").textContent="خوش آمدی "+(p.full_name||p.username||"دوست عزیز")+"!";$("profileName").textContent=p.full_name||p.username||"پروفایل من";$("profilePhone").textContent="شماره همراه: "+(p.phone||"ثبت نشده");await loadProfileStats();setMotivation();applySeasonalTheme();featureLoadPrefs();setupAdminSections();const isAdmin=p.role==="admin";document.body.classList.toggle("is-admin",isAdmin);$("adminDashboardHeader").classList.toggle("hidden",!isAdmin);$("adminTab").classList.toggle("hidden",!isAdmin);if(isAdmin){panel("admin");await adminLoad();startAttendanceRefresh()}else{panel("dashboard");await listExams();await myResults();await renderDashboard();await renderCalendar();await renderParticipantArchive();await renderAnalytics()}}
+async function boot(){const {data:{user:u}}=await db.auth.getUser();if(!u){authView();return}user=u;let {data:p,error}=await db.from("profiles").select("id,full_name,role,username,phone").eq("id",u.id).maybeSingle();if(error||!p){if(u.app_metadata?.role==="admin"){console.warn("Admin profile lookup unavailable; preserving administrator access from server-managed app metadata",error?.message||"no profile row");p={id:u.id,username:u.user_metadata?.username||"admin",full_name:u.user_metadata?.full_name||"مدیر سامانه",role:"admin",phone:null}}else if(error){console.error("Profile lookup failed",error);message("loginMsg","پروفایل از سرور خوانده نشد؛ برای جلوگیری از نمایش دسترسی اشتباه، دوباره تلاش کن.","error");return}else{console.warn("Profile row missing; using participant-only fallback");p={id:u.id,username:u.user_metadata?.username||u.user_metadata?.full_name||"کاربر",full_name:u.user_metadata?.full_name||u.user_metadata?.username||"کاربر",role:"participant",phone:null}}}profile=p;rememberIdentity(p.username||u.user_metadata?.username,p.full_name);$("auth").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("who").textContent=p.username||p.full_name||"کاربر";$("welcome").textContent="خوش آمدی "+(p.full_name||p.username||"دوست عزیز")+"!";$("profileName").textContent=p.full_name||p.username||"پروفایل من";$("profilePhone").textContent="شماره همراه: "+(p.phone||"ثبت نشده");await loadProfileStats();setMotivation();applySeasonalTheme();featureLoadPrefs();setupAdminSections();const isAdmin=p.role==="admin";document.body.classList.toggle("is-admin",isAdmin);$("adminDashboardHeader").classList.toggle("hidden",!isAdmin);$("adminTab").classList.toggle("hidden",!isAdmin);if(isAdmin){panel("admin");await adminLoad();startAttendanceRefresh()}else{panel("dashboard");await listExams();await myResults();await renderDashboard();await renderCalendar();await renderParticipantArchive();await renderAnalytics()}}
 async function loadProfileStats(){let {data,error}=await db.from("exam_attempts").select("id,score,max_score,status,exams(title)").eq("user_id",user.id);if(error)return;let submitted=(data||[]).filter(a=>a.status==="submitted"&&Number(a.max_score)>0),avg=submitted.length?submitted.reduce((sum,a)=>sum+(Number(a.score||0)/Number(a.max_score)*100),0)/submitted.length:null,active=(data||[]).find(a=>a.status==="in_progress");$("attemptCount").textContent=(data||[]).length.toLocaleString("fa-IR");$("averageScore").textContent=avg===null?"—":Math.round(avg).toLocaleString("fa-IR")+"٪";$("activeExam").textContent=active?.exams?.title||"نداری"}
 
 async function showAdminUserDetails(u){
