@@ -204,7 +204,8 @@ await page.addInitScript(() => {
           return { data: { success: true, username: rows.profiles.find(p=>p.id===body.user_id)?.username }, error: null };
         }
         if (name === "change-password") {
-          if (body.current_password !== storedPassword || body.new_password.length < 8) return { data: { error: "Current password is incorrect" }, error: null };
+          if (body.current_password !== storedPassword || body.new_password.length < 8 || body.new_password === body.current_password) return { data: { error: "Current password is incorrect" }, error: null };
+          storedPassword = body.new_password;
           return { data: { success: true }, error: null };
         }
         if (name === "login-user") {
@@ -594,8 +595,8 @@ try {
   assert.equal((await page.locator("#settingsPanel").textContent()).includes("اگر رمز عبور خود را فراموش کرده‌اید"), false, "forgotten-password support guidance is absent from settings");
   await page.locator("#settingsChangePassword").click();
   await page.locator('.password-change-card input[name="current"]').fill("12345678");
-  await page.locator('.password-change-card input[name="next"]').fill("12345678");
-  await page.locator('.password-change-card input[name="confirm"]').fill("12345678");
+  await page.locator('.password-change-card input[name="next"]').fill("87654321");
+  await page.locator('.password-change-card input[name="confirm"]').fill("87654321");
   await page.locator('.password-change-card button[type="submit"]').click();
   await page.locator(".password-change-card").waitFor({ state: "hidden" });
   await page.locator("#fontScale").selectOption("1.08");
