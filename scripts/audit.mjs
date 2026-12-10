@@ -122,6 +122,10 @@ assert.ok(/minlength="8"/.test(html) && html.includes("if(password.length<8)"), 
 assert.ok(/replace\(\/\^Bearer\\s\+\/i/.test(deleteExamSource) && /replace\(\/\^Bearer\\s\+\/i/.test(changePasswordSource), "Protected Edge Functions strip the Bearer prefix correctly");
 assert.ok(registerUserSource.includes("password.length < 8") && registerUserSource.includes('replace(/\\s+/g, " ")'), "Registration validates 8-character passwords and normalizes whitespace server-side");
 assert.ok(hardeningMigration.includes("private.can_access_attempt_question") && hardeningMigration.includes("admin_password_reset") && hardeningMigration.includes("10000") && hardeningMigration.includes("publish_due_exams"), "Database hardening covers active-attempt RLS, audit logging, 10k answers, and automatic expiry grading");
+
+const rpcWrapperMigration = fs.readFileSync(new URL("../supabase/migrations/20261210123334_wrap_public_definer_rpcs_and_private_policy.sql", import.meta.url), "utf8");
+assert.ok(rpcWrapperMigration.includes("SECURITY INVOKER") && rpcWrapperMigration.includes("private.get_exam_answer_keys_for_attempt") && rpcWrapperMigration.includes("private.heartbeat_exam_attempt"), "Exposed RPCs use invoker-safe wrappers around private implementations");
+
 console.log("PASS: release hardening regressions");
 
 console.log("All static checks passed. Browser-level authentication and click-through tests require a live browser/session and are not covered by this script.");
