@@ -199,7 +199,7 @@ await page.addInitScript(() => {
           return { data: { success: true, username: rows.profiles.find(p=>p.id===body.user_id)?.username }, error: null };
         }
         if (name === "change-password") {
-          if (body.current_password !== "123456" || body.new_password.length < 8) return { data: { error: "Current password is incorrect" }, error: null };
+          if (body.current_password !== storedPassword || body.new_password.length < 8) return { data: { error: "Current password is incorrect" }, error: null };
           return { data: { success: true }, error: null };
         }
         if (name === "register-user" && body.action === "check_username") {
