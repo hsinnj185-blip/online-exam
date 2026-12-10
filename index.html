@@ -528,24 +528,25 @@ $("categoryForm").onsubmit=async e=>{
  }catch(error){message("categoryMsg","ثبت دسته‌بندی ناموفق بود: "+(error.message||"خطای نامشخص"),"error")}finally{if(submit)submit.disabled=false}
 };
 async function archiveExpiredExams(){const now=new Date().toISOString();const {data}=await db.from("exams").select("id,ends_at,archived");const expired=(data||[]).filter(x=>x.archived!==true&&x.ends_at&&new Date(x.ends_at).getTime()<Date.now());if(expired.length)await db.from("exams").update({archived:true,archived_at:now,published:false}).in("id",expired.map(x=>x.id))}
+async function permanentlyDeleteExam(examId){
+ const {data:attempts,error:attemptError}=await db.from("exam_attempts").select("id").eq("exam_id",examId);if(attemptError)throw new Error("خواندن سوابق آزمون ناموفق بود: "+attemptError.message);
+ const attemptIds=(attempts||[]).map(a=>a.id);
+ if(attemptIds.length){let r=await db.from("attempt_answers").delete().in("attempt_id",attemptIds);if(r.error)throw new Error("حذف پاسخ‌های ثبت‌شده ناموفق بود: "+r.error.message);r=await db.from("exam_attempts").delete().in("id",attemptIds);if(r.error)throw new Error("حذف سوابق شرکت‌کنندگان ناموفق بود: "+r.error.message)}
+ const {data:questions,error:questionError}=await db.from("questions").select("id").eq("exam_id",examId);if(questionError)throw new Error("خواندن سؤال‌های آزمون ناموفق بود: "+questionError.message);
+ const questionIds=(questions||[]).map(q=>q.id);
+ if(questionIds.length){let r=await db.from("answer_keys").delete().in("question_id",questionIds);if(r.error)throw new Error("حذف کلید پاسخ‌ها ناموفق بود: "+r.error.message);r=await db.from("options").delete().in("question_id",questionIds);if(r.error)throw new Error("حذف گزینه‌ها ناموفق بود: "+r.error.message);r=await db.from("questions").delete().in("id",questionIds);if(r.error)throw new Error("حذف سؤال‌ها ناموفق بود: "+r.error.message)}
+ let r=await db.from("exam_category_settings").delete().eq("exam_id",examId);if(r.error)throw new Error("حذف تنظیمات دسته‌بندی ناموفق بود: "+r.error.message);
+ r=await db.from("exam_allowed_users").delete().eq("exam_id",examId);if(r.error)throw new Error("حذف فهرست کاربران مجاز ناموفق بود: "+r.error.message);
+ r=await db.from("exams").delete().eq("id",examId);if(r.error)throw new Error("حذف خود آزمون ناموفق بود: "+r.error.message);
+}
 async function loadArchivedExams(){
  const root=$("archivedExams");root.innerHTML="";const {data,error}=await db.from("exams").select("id,title,archived_at").eq("archived",true).order("archived_at",{ascending:false});
  if(error){root.textContent=error.message;return}if(!data?.length){root.textContent="آزمونی در آرشیو نیست.";return}
  data.forEach(x=>{const row=document.createElement("div");row.className="item row";const label=document.createElement("span");label.textContent=x.title+" · "+faDateTime(x.archived_at);const del=document.createElement("button");del.className="red";del.textContent="حذف آرشیو";del.onclick=async()=>{
   if(!await confirmDestructiveAction(x.title,"حذف کامل آزمون آرشیوشده و تمام سوابق آن"))return;
   del.disabled=true;del.textContent="در حال حذف…";
-  try{
-   const {data:ats,error:ae}=await db.from("exam_attempts").select("id").eq("exam_id",x.id);if(ae)throw new Error("خواندن سوابق آزمون ناموفق بود: "+ae.message);
-   const attemptIds=(ats||[]).map(a=>a.id);
-   if(attemptIds.length){let r=await db.from("attempt_answers").delete().in("attempt_id",attemptIds);if(r.error)throw new Error("حذف پاسخ‌های ثبت‌شده ناموفق بود: "+r.error.message);r=await db.from("exam_attempts").delete().in("id",attemptIds);if(r.error)throw new Error("حذف سوابق شرکت‌کنندگان ناموفق بود: "+r.error.message)}
-   const {data:qs,error:qe}=await db.from("questions").select("id").eq("exam_id",x.id);if(qe)throw new Error("خواندن سؤال‌های آزمون ناموفق بود: "+qe.message);
-   const questionIds=(qs||[]).map(q=>q.id);
-   if(questionIds.length){let r=await db.from("answer_keys").delete().in("question_id",questionIds);if(r.error)throw new Error("حذف کلید پاسخ‌ها ناموفق بود: "+r.error.message);r=await db.from("options").delete().in("question_id",questionIds);if(r.error)throw new Error("حذف گزینه‌ها ناموفق بود: "+r.error.message);r=await db.from("questions").delete().in("id",questionIds);if(r.error)throw new Error("حذف سؤال‌ها ناموفق بود: "+r.error.message)}
-   let r=await db.from("exam_category_settings").delete().eq("exam_id",x.id);if(r.error)throw new Error("حذف تنظیمات دسته‌بندی ناموفق بود: "+r.error.message);
-   r=await db.from("exam_allowed_users").delete().eq("exam_id",x.id);if(r.error)throw new Error("حذف فهرست کاربران مجاز ناموفق بود: "+r.error.message);
-   r=await db.from("exams").delete().eq("id",x.id);if(r.error)throw new Error("حذف خود آزمون ناموفق بود: "+r.error.message);
-   await adminLoad();await listExams();alert("آزمون آرشیوشده و سوابق وابسته با موفقیت حذف شدند.");
-  }catch(err){alert("حذف کامل نشد. ممکن است بخشی از اطلاعات وابسته حذف شده باشد؛ لطفاً وضعیت آرشیو را بررسی کن. جزئیات: "+(err.message||String(err)));del.disabled=false;del.textContent="تلاش دوباره"}
+  try{await permanentlyDeleteExam(x.id);await adminLoad();await listExams();alert("آزمون آرشیوشده و سوابق وابسته با موفقیت حذف شدند.")}
+  catch(err){alert("حذف کامل نشد. ممکن است بخشی از اطلاعات وابسته حذف شده باشد؛ لطفاً وضعیت آرشیو را بررسی کن. جزئیات: "+(err.message||String(err)));del.disabled=false;del.textContent="حذف آرشیو"}
  };row.append(label,del);root.appendChild(row)})
 }
 
@@ -868,10 +869,10 @@ async function adminLoad(){
       if(error)alert(error.message);else{await adminLoad();await listExams()}
     };
     d.querySelector(".delete").onclick=async()=>{
-      let {count,error:ce}=await db.from("exam_attempts").select("id",{count:"exact",head:true}).eq("exam_id",x.id);
-      if(ce){alert(ce.message);return}
-      if(count>0){alert("این آزمون سابقه شرکت‌کننده دارد؛ برای حفظ نتایج، حذف نمی‌شود. می‌توانی انتشارش را لغو کنی.");return}
-      if(await confirmDestructiveAction(x.title,"حذف آزمون و سؤال‌هایش")){let {error}=await db.from("exams").delete().eq("id",x.id);if(error)alert(error.message);else await adminLoad()}
+      if(!await confirmDestructiveAction(x.title,"حذف آزمون و تمام سوابق وابسته"))return;
+      const button=d.querySelector(".delete");button.disabled=true;button.textContent="در حال حذف…";
+      try{await permanentlyDeleteExam(x.id);await adminLoad();await listExams();alert("آزمون و سوابق وابسته با موفقیت حذف شدند.")}
+      catch(err){alert("حذف کامل نشد. ممکن است بخشی از اطلاعات وابسته حذف شده باشد؛ جزئیات: "+(err.message||String(err)));button.disabled=false;button.textContent="حذف"}
     };
     d.querySelector(".add").onclick=async()=>{
       if(x.published){alert("ابتدا انتشار آزمون را لغو کن.");return}
