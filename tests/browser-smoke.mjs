@@ -27,8 +27,16 @@ const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage();
 page.on("dialog", (dialog) => { if(dialog.type()==="prompt"){const expected=dialog.message().split("\n").pop();dialog.accept(expected)}else dialog.accept() });
 async function solveCaptcha(mode) {
-  await page.locator(`#${mode}CaptchaCard .captcha-check`).click();
-  await page.waitForFunction((id) => document.querySelector(`#${id}CaptchaStatus`)?.textContent === "تأیید شد", mode);
+  const card = page.locator(`#${mode}CaptchaCard`);
+  const input = page.locator(`#${mode}CaptchaCheck`);
+  const status = page.locator(`#${mode}CaptchaStatus`);
+  await card.locator(".captcha-check").click();
+  assert.equal(await status.textContent(), "دارم بررسی می‌کنم...", "CAPTCHA shows a real loading state after the click");
+  assert.equal(await input.isDisabled(), true, "CAPTCHA locks immediately and cannot be unchecked during verification");
+  assert.equal(await input.isChecked(), false, "CAPTCHA is not marked verified before the delay ends");
+  await page.waitForFunction((id) => document.querySelector(`#${id}CaptchaStatus`)?.textContent === "ربات پیدا نشد! 😎", mode, { timeout: 5000 });
+  assert.equal(await input.isChecked(), true, "CAPTCHA checks only after the verification delay");
+  assert.equal(await input.isDisabled(), true, "verified CAPTCHA stays locked against unchecking");
 }
 
 await page.route("https://gcpdxwbjtrfosadtxeod.supabase.co/rest/v1/", (route) => route.fulfill({ status: 200, body: "" })); // mocked Supabase REST reachability
@@ -335,10 +343,10 @@ try {
   await page.locator("#loginUsername").fill("qaadmin");
   await page.locator("#loginPassword").fill("12345678");
   await page.locator("#loginBtn").click();
-  assert.ok((await page.locator("#loginMsg").textContent()).includes("من ربات نیستم"), "login explains missing checkbox CAPTCHA verification");
+  assert.ok((await page.locator("#loginMsg").textContent()).includes("سؤال ربات"), "login explains missing checkbox CAPTCHA verification");
   assert.ok(await page.locator("#welcomeSplash").evaluate(el => el.classList.contains("hidden")), "loading splash stays hidden until authentication succeeds");
   await solveCaptcha("login");
-  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "تأیید شد", "login checkbox CAPTCHA state is accepted");
+  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "ربات پیدا نشد! 😎", "login checkbox CAPTCHA state is accepted");
   await page.locator("#loginBtn").click();
 
   stage = "signup form and checkbox CAPTCHA";
@@ -362,10 +370,10 @@ try {
   assert.ok((await page.locator("#signupMsg").textContent()).includes("شماره تلفن همراه را وارد کن"), "signup explains missing phone");
   await page.locator("#signupPhone").fill("09123456789");
   await page.locator("#signupBtn").click();
-  assert.ok((await page.locator("#signupMsg").textContent()).includes("من ربات نیستم"), "signup explains missing checkbox CAPTCHA verification");
+  assert.ok((await page.locator("#signupMsg").textContent()).includes("سؤال ربات"), "signup explains missing checkbox CAPTCHA verification");
   assert.ok(await page.locator("#welcomeSplash").evaluate(el => el.classList.contains("hidden")), "signup splash stays hidden until account creation succeeds");
   await solveCaptcha("signup");
-  assert.equal(await page.locator("#signupCaptchaStatus").textContent(), "تأیید شد", "signup checkbox CAPTCHA state is accepted");
+  assert.equal(await page.locator("#signupCaptchaStatus").textContent(), "ربات پیدا نشد! 😎", "signup checkbox CAPTCHA state is accepted");
 
   stage = "signup and profile boot";
   await page.locator("#signupUsername").fill("qaadmin");
@@ -540,8 +548,8 @@ try {
   await page.locator("#auth").waitFor({ state: "visible" });
   assert.equal(await page.locator("#loginUsername").inputValue(), "qaadmin", "logout clears password but remembers username for the next sign-in");
   assert.equal(await page.locator("#loginPassword").inputValue(), "", "logout never remembers the password");
-  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "در انتظار تأیید", "login checkbox CAPTCHA resets after logout");
-  assert.equal(await page.locator("#signupCaptchaStatus").textContent(), "در انتظار تأیید", "signup checkbox CAPTCHA resets after logout");
+  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "منتظر جواب توام", "login checkbox CAPTCHA resets after logout");
+  assert.equal(await page.locator("#signupCaptchaStatus").textContent(), "منتظر جواب توام", "signup checkbox CAPTCHA resets after logout");
   await page.evaluate(() => { const p=window.__mockRows.profiles.find(x=>x.username==="qaadmin"); if(p)p.role="participant"; });
   await page.locator("#loginUsername").fill("qaadmin");
   await page.locator("#loginPassword").fill("12345678");
@@ -610,11 +618,11 @@ try {
   await page.locator("#dashboardPanel").waitFor({ state: "visible" });
   await page.locator("#logout").click();
   await solveCaptcha("login");
-  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "تأیید شد", "checkbox CAPTCHA is solved before refresh");
+  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "ربات پیدا نشد! 😎", "checkbox CAPTCHA is solved before refresh");
   await page.reload();
   await page.waitForFunction(() => document.querySelector("#loginCaptchaCheck"));
-  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "در انتظار تأیید", "login checkbox CAPTCHA resets on page refresh");
-  assert.equal(await page.locator("#signupCaptchaStatus").textContent(), "در انتظار تأیید", "signup checkbox CAPTCHA resets on page refresh");
+  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "منتظر جواب توام", "login checkbox CAPTCHA resets on page refresh");
+  assert.equal(await page.locator("#signupCaptchaStatus").textContent(), "منتظر جواب توام", "signup checkbox CAPTCHA resets on page refresh");
   assert.equal(await page.locator("body").textContent().then((x) => x.includes("تأیید تیک فقط در همین تب ذخیره می‌شود")), false, "checkbox persistence note is absent");
 
   console.log("PASS: browser smoke test covered checkbox CAPTCHA refresh reset, animated auth tabs, theme, signup/login/logout, support, exam creation, question/options, publish/unpublish, graphical start dialog, last-question notice, failed-submit retry, autosave/submission, results, and history guards.");
