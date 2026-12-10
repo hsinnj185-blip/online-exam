@@ -29,7 +29,7 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json();
     const username = String(body?.username ?? "").trim().toLowerCase();
-    const fullName = String(body?.full_name ?? "").trim().replace(/\s+/g, " ");
+    const fullName = String(body?.full_name ?? "").trim().replace(/\\s+/g, " ");
     const password = String(body?.password ?? "");
     const phone = normalizeDigits(String(body?.phone ?? ""));
 
@@ -43,8 +43,28 @@ Deno.serve(async (req: Request) => {
       }
       return json({ exists: Boolean(account?.id) });
     }
+    const captchaToken = String(body?.captcha_token ?? "");
+    const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
+    if (!turnstileSecret) return json({ error: "تنظیم امنیتی کپچا روی سرور انجام نشده است." }, 500);
+    if (!captchaToken || captchaToken.length > 2048) return json({ error: "تأیید امنیتی نامعتبر است. دوباره تلاش کن." }, 400);
+    let captchaResult: any;
+    try {
+      const verifyResponse = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ secret: turnstileSecret, response: captchaToken, remoteip: req.headers.get("CF-Connecting-IP") || undefined }),
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!verifyResponse.ok) return json({ error: "سرویس تأیید امنیتی موقتاً در دسترس نیست." }, 503);
+      captchaResult = await verifyResponse.json();
+    } catch (error) {
+      console.error("register-user Turnstile verification unavailable", error);
+      return json({ error: "ارتباط با سرویس تأیید امنیتی برقرار نشد. دوباره تلاش کن." }, 503);
+    }
+    if (!captchaResult?.success || captchaResult.action !== "signup" || captchaResult.hostname !== "hsinnj185-blip.github.io") {
+      return json({ error: "تأیید امنیتی ناموفق بود یا دامنه معتبر نیست. دوباره تلاش کن." }, 403);
+    }
     if (fullName.length < 2 || fullName.length > 100) return json({ error: "نام و نام خانوادگی را کامل وارد کن." }, 400);
-    if (password.length < 8 || password.length > 72) return json({ error: "رمز عبور باید حداقل ۸ کاراکتر باشد." }, 400);
+    if (password.length < 6 || password.length > 72) return json({ error: "رمز عبور باید حداقل ۶ کاراکتر باشد." }, 400);
     if (!/^09\d{9}$/.test(phone)) return json({ error: "شماره همراه باید دقیقاً ۱۱ رقم باشد و با ۰۹ شروع شود." }, 400);
 
     const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -83,7 +103,15 @@ Deno.serve(async (req: Request) => {
       await admin.auth.admin.deleteUser(created.user.id);
       return json({ error: "ذخیره پروفایل ناموفق بود؛ حساب ناقص حذف شد. دوباره تلاش کن." }, 500);
     }
-    return json({ ok: true });
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
+    if (!anonKey) return json({ error: "تنظیم ورود خودکار روی سرور کامل نیست." }, 500);
+    const authClient = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: signedIn, error: signInError } = await authClient.auth.signInWithPassword({ email, password });
+    if (signInError || !signedIn.session) {
+      console.error("register-user post-create sign-in failed", signInError?.code, signInError?.message);
+      return json({ error: "حساب ساخته شد، اما ورود خودکار برقرار نشد. از بخش ورود وارد شو." }, 200);
+    }
+    return json({ ok: true, session: signedIn.session });
   } catch {
     return json({ error: "خطای غیرمنتظره در ثبت‌نام. دوباره تلاش کن." }, 500);
   }
