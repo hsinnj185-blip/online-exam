@@ -548,7 +548,8 @@ try {
   await page.locator("#settingsTab").click();
   await page.locator("#settingsPanel").waitFor({ state: "visible" });
   assert.ok(await page.locator("#profileCard").isVisible(), "profile summary is inside settings");
-  assert.ok((await page.locator("#settingsPanel").textContent()).includes("اگر رمز عبور خود را فراموش کرده‌اید"), "forgotten-password support guidance appears in settings");
+  assert.ok((await page.locator("#loginForgotPasswordNote").textContent()).includes("اگر رمز عبور خود را فراموش کرده‌اید"), "forgotten-password support guidance remains on the login form");
+  assert.equal((await page.locator("#settingsPanel").textContent()).includes("اگر رمز عبور خود را فراموش کرده‌اید"), false, "forgotten-password support guidance is absent from settings");
   await page.locator("#settingsChangePassword").click();
   await page.locator('.password-change-card input[name="current"]').fill("123456");
   await page.locator('.password-change-card input[name="next"]').fill("12345678");
