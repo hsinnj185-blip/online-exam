@@ -188,6 +188,10 @@ await page.addInitScript(() => {
           if (currentUser?.id !== rows.profiles.find(p=>p.role==="admin")?.id || body.new_password.length < 8) return { data: { error: "Unauthorized or invalid password" }, error: null };
           return { data: { success: true, username: rows.profiles.find(p=>p.id===body.user_id)?.username }, error: null };
         }
+        if (name === "change-password") {
+          if (body.current_password !== "123456" || body.new_password.length < 8) return { data: { error: "Current password is incorrect" }, error: null };
+          return { data: { success: true }, error: null };
+        }
         if (name !== "register-user") return { data: null, error: { message: "Unknown function" } };
         currentUser = { id: id(), email: "u" + Array.from(body.username).map(ch => ch.charCodeAt(0).toString(16).padStart(2, "0")).join("") + "@accounts.online-exam.invalid" };
         storedUser = currentUser;
@@ -288,8 +292,10 @@ try {
   await page.locator("#signupPassword").fill("123456");
   await page.locator("#signupPasswordConfirm").fill("123456");
   await page.locator("#signupBtn").click();
+  await page.locator("#welcomeSplash").waitFor({ state: "visible" });
   await page.locator("#app").waitFor({ state: "visible" });
-  assert.equal(await page.locator("#profilePhone").textContent().then((x) => x.includes("09123456789")), true, "profile phone");
+  assert.ok((await page.locator("#welcome").textContent()).includes("QA Admin"), "welcome greeting uses full display name");
+  assert.equal(await page.locator("#profilePhone").count(), 0, "signup phone is not displayed in participant profile");
 
   stage = "admin panel and categorized sections";
   await page.locator("#adminPanel").waitFor({ state: "visible" });
@@ -432,11 +438,13 @@ try {
   await page.locator("#loginUsername").fill("qaadmin");
   await page.locator("#loginPassword").fill("123456");
   await page.locator("#loginBtn").click();
+  await page.locator("#welcomeSplash").waitFor({ state: "visible" });
   await page.locator("#app").waitFor({ state: "visible" });
   stage = "participant dashboard, calendar, archive, personalization and device diagnostics";
   await page.locator("#userFeatureTabs").waitFor({ state: "visible" });
   await page.locator("#dashboardPanel").waitFor({ state: "visible" });
-  assert.ok(await page.locator("#profileCard").isVisible(), "participant dashboard includes profile summary");
+  assert.ok(!(await page.locator("#profileCard").isVisible()), "profile summary is removed from dashboard");
+  assert.ok((await page.locator("#welcome").textContent()).includes("QA Admin"), "participant welcome uses display name");
   await page.locator("#calendarTab").click();
   await page.locator("#calendarPanel").waitFor({ state: "visible" });
   assert.ok(await page.locator("#examCalendarGrid button").count() > 0, "Persian exam calendar renders days");
@@ -445,6 +453,14 @@ try {
   assert.ok((await page.locator("#participantArchive").textContent()).includes("QA test exam"), "participant archive lists completed exam");
   await page.locator("#settingsTab").click();
   await page.locator("#settingsPanel").waitFor({ state: "visible" });
+  assert.ok(await page.locator("#profileCard").isVisible(), "profile summary is inside settings");
+  assert.ok((await page.locator("#settingsPanel").textContent()).includes("اگر رمز عبور خود را فراموش کرده‌اید"), "forgotten-password support guidance appears in settings");
+  await page.locator("#settingsChangePassword").click();
+  await page.locator('.password-change-card input[name="current"]').fill("123456");
+  await page.locator('.password-change-card input[name="next"]').fill("12345678");
+  await page.locator('.password-change-card input[name="confirm"]').fill("12345678");
+  await page.locator('.password-change-card button[type="submit"]').click();
+  await page.locator(".password-change-card").waitFor({ state: "hidden" });
   await page.locator("#fontScale").selectOption("1.08");
   await page.locator("#accentChoice").selectOption("emerald");
   await page.locator("#reduceMotionToggle").check();
