@@ -24,8 +24,8 @@ const required = [
   'id="themeToggle"',
   'id="loginForm"',
   'id="signupForm"',
-  'id="loginTurnstile"',
-  'id="signupTurnstile"',
+  'id="loginCaptchaCheck"',
+  'id="signupCaptchaCheck"',
   'register-user',
   'id="newExam"',
   'id="submit"',
@@ -41,11 +41,11 @@ assert.ok(html.includes("upsert({attempt_id:attempt.id,question_id:q.id,selected
 assert.ok(html.includes("function confirmDestructiveAction") && html.includes("async function permanentlyDeleteExam") && html.includes("await permanentlyDeleteExam(x.id)") && html.includes('db.functions.invoke("admin-delete-exam"'), "Exam deletion requires math verification and uses the admin-only server endpoint");
 console.log("PASS: key UI/backend wiring and atomic Edge Function");
 
-assert.ok(!/service_role|sb_secret_|TURNSTILE_SECRET_KEY/i.test(html), "No server secret in public HTML");
-assert.ok(html.includes("challenges.cloudflare.com/turnstile/v0/api.js") && html.includes("0x4AAAAAAGpjD5v0ycEPjBLz"), "Cloudflare Turnstile client widget is configured with the public site key");
-assert.ok(registerFn.includes("siteverify") && registerFn.includes('action !== "signup"') && registerFn.includes("TURNSTILE_SECRET_KEY"), "Registration validates single-use Turnstile tokens on the server");
-assert.ok(loginFn.includes("siteverify") && loginFn.includes('action !== "login"') && loginFn.includes("TURNSTILE_SECRET_KEY"), "Login validates single-use Turnstile tokens on the server");
-console.log("PASS: no server secret in public page");
+assert.ok(!/service_role|sb_secret_/i.test(html), "No server secret in public HTML");
+assert.ok(!html.includes("challenges.cloudflare.com") && !html.includes("0x4AAAAAAGpjD5v0ycEPjBLz"), "Cloudflare Turnstile is removed from the public login UI");
+assert.ok(!registerFn.includes("siteverify") && !registerFn.includes("TURNSTILE_SECRET_KEY"), "Registration no longer requires Turnstile tokens");
+assert.ok(!loginFn.includes("siteverify") && !loginFn.includes("TURNSTILE_SECRET_KEY"), "Login no longer requires Turnstile tokens");
+console.log("PASS: custom checkbox CAPTCHA UI replaces Turnstile (visual confirmation only)");
 
 const dynamic = [
   'd.querySelector(".publish").onclick=',
@@ -85,7 +85,7 @@ assert.ok(reviewGate.includes("Attempt timer has not ended") && reviewGate.inclu
 
 assert.ok(html.includes("function renderExamQuestionTools") && html.includes("function updateExamQuestionMap") && html.includes("saveIndicator"), "Exam navigation, review markers and autosave status");
 assert.ok(html.includes("function applyFeaturePrefs") && html.includes("function featureLoadPrefs") && html.includes("runDeviceCheck"), "Personalization and device/network diagnostics");
-assert.ok(sw.includes("konkorinu-pwa-v19"), "PWA cache version is bumped for Turnstile login and signup");
+assert.ok(sw.includes("konkorinu-pwa-v20"), "PWA cache version is bumped for custom CAPTCHA login and signup");
 assert.ok(html.includes('id="loginForgotPasswordNote"') && html.includes("#loginForm .account-help-note") && (html.match(/اگر رمز عبور خود را فراموش کرده‌اید/g)||[]).length===1 && !/settingsPanel[\s\S]{0,3000}loginForgotPasswordNote/.test(html), "Forgot-password support note appears only in the login form, not settings");
 
 
@@ -110,9 +110,9 @@ assert.ok(deleteExamFn.includes('caller?.role!=="admin"') && deleteExamFn.includ
 assert.ok(changePasswordFn.includes('signInWithPassword') && changePasswordFn.includes('auth.admin.updateUserById'), "Password change verifies current password before update");
 assert.ok(usernameMigration.includes("username_reservations") && usernameMigration.includes("profiles_username_lower_uidx") && usernameMigration.includes("check_username_available"), "Usernames are case-insensitively unique and remain reserved after account removal");
 assert.ok(html.includes('id="loginForm" class="auth-form" data-mode="login" novalidate') && html.includes('id="signupForm" class="auth-form hidden" data-mode="signup" novalidate'), "Auth forms use explicit Persian field validation");
-assert.ok(html.includes('لطفاً نام کاربری را وارد کن') && html.includes('لطفاً رمز عبور را وارد کن') && html.includes('لطفاً شماره تلفن همراه را وارد کن') && html.includes("captchaTokenFor") && html.includes("turnstile.render"), "Login and signup report missing fields and use Cloudflare Turnstile");
-assert.ok(html.includes('db.functions.invoke("login-user"') && html.includes("username_not_found") && html.includes("رمز عبور اشتباه است") && html.includes("این نام کاربری ثبت نشده است"), "Sign-in uses the Turnstile-protected login endpoint and gives clear credential diagnostics");
-assert.ok(loginFn.includes('from("profiles").select("id")') && loginFn.includes("username_not_found"), "Username diagnostics run server-side behind Turnstile");
+assert.ok(html.includes("captchaVerifiedFor") && html.includes('id="loginCaptchaCheck"') && html.includes('id="signupCaptchaCheck"') && html.includes("resetCaptcha(\"login\")"), "Login and signup require the custom checkbox and reset it after attempts");
+assert.ok(html.includes('db.functions.invoke("login-user"') && html.includes("username_not_found") && html.includes("رمز عبور اشتباه است") && html.includes("این نام کاربری ثبت نشده است"), "Sign-in uses the login endpoint and gives clear credential diagnostics");
+assert.ok(loginFn.includes('from("profiles").select("id")') && loginFn.includes("username_not_found"), "Username diagnostics run server-side inside the login endpoint");
 assert.ok(registerFn.includes("auth.admin.createUser") && registerFn.includes("signInWithPassword"), "Registration creates the account and returns a server-created session");
 assert.ok(registerFn.includes("SUPABASE_SECRET_KEYS") && loginFn.includes("SUPABASE_PUBLISHABLE_KEYS"), "Auth Edge Functions support current Supabase key-set environment variables");
 console.log("PASS: participant account, username reservation, and secure deletion flows");
