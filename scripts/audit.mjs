@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const edge = fs.readFileSync(new URL("../supabase/functions/submit-exam/index.ts", import.meta.url), "utf8");
+const registerFn = fs.readFileSync(new URL("../supabase/functions/register-user/index.ts", import.meta.url), "utf8");
+const loginFn = fs.readFileSync(new URL("../supabase/functions/login-user/index.ts", import.meta.url), "utf8");
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
 assert.ok(scripts.length > 0, "Inline application script is present");
 new Function(scripts.join("\n"));
@@ -22,8 +24,8 @@ const required = [
   'id="themeToggle"',
   'id="loginForm"',
   'id="signupForm"',
-  'id="loginHumanCheck"',
-  'id="signupHumanCheck"',
+  'id="loginTurnstile"',
+  'id="signupTurnstile"',
   'register-user',
   'id="newExam"',
   'id="submit"',
@@ -39,7 +41,10 @@ assert.ok(html.includes("upsert({attempt_id:attempt.id,question_id:q.id,selected
 assert.ok(html.includes("function confirmDestructiveAction") && html.includes("async function permanentlyDeleteExam") && html.includes("await permanentlyDeleteExam(x.id)") && html.includes('db.functions.invoke("admin-delete-exam"'), "Exam deletion requires math verification and uses the admin-only server endpoint");
 console.log("PASS: key UI/backend wiring and atomic Edge Function");
 
-assert.ok(!/service_role|sb_secret_/i.test(html), "No service-role/secret key in public HTML");
+assert.ok(!/service_role|sb_secret_|TURNSTILE_SECRET_KEY/i.test(html), "No server secret in public HTML");
+assert.ok(html.includes("challenges.cloudflare.com/turnstile/v0/api.js") && html.includes("0x4AAAAAAGpjD5v0ycEPjBLz"), "Cloudflare Turnstile client widget is configured with the public site key");
+assert.ok(registerFn.includes("siteverify") && registerFn.includes('action !== "signup"') && registerFn.includes("TURNSTILE_SECRET_KEY"), "Registration validates single-use Turnstile tokens on the server");
+assert.ok(loginFn.includes("siteverify") && loginFn.includes('action !== "login"') && loginFn.includes("TURNSTILE_SECRET_KEY"), "Login validates single-use Turnstile tokens on the server");
 console.log("PASS: no server secret in public page");
 
 const dynamic = [
@@ -80,7 +85,7 @@ assert.ok(reviewGate.includes("Attempt timer has not ended") && reviewGate.inclu
 
 assert.ok(html.includes("function renderExamQuestionTools") && html.includes("function updateExamQuestionMap") && html.includes("saveIndicator"), "Exam navigation, review markers and autosave status");
 assert.ok(html.includes("function applyFeaturePrefs") && html.includes("function featureLoadPrefs") && html.includes("runDeviceCheck"), "Personalization and device/network diagnostics");
-assert.ok(sw.includes("konkorinu-pwa-v17"), "PWA cache version is bumped for login support note placement");
+assert.ok(sw.includes("konkorinu-pwa-v18"), "PWA cache version is bumped for Turnstile login and signup");
 assert.ok(html.includes('id="loginForgotPasswordNote"') && html.includes("#loginForm .account-help-note") && (html.match(/اگر رمز عبور خود را فراموش کرده‌اید/g)||[]).length===1 && !/settingsPanel[\s\S]{0,3000}loginForgotPasswordNote/.test(html), "Forgot-password support note appears only in the login form, not settings");
 
 
@@ -105,7 +110,7 @@ assert.ok(deleteExamFn.includes('caller?.role!=="admin"') && deleteExamFn.includ
 assert.ok(changePasswordFn.includes('signInWithPassword') && changePasswordFn.includes('auth.admin.updateUserById'), "Password change verifies current password before update");
 assert.ok(usernameMigration.includes("username_reservations") && usernameMigration.includes("profiles_username_lower_uidx") && usernameMigration.includes("check_username_available"), "Usernames are case-insensitively unique and remain reserved after account removal");
 assert.ok(html.includes('id="loginForm" class="auth-form" data-mode="login" novalidate') && html.includes('id="signupForm" class="auth-form hidden" data-mode="signup" novalidate'), "Auth forms use explicit Persian field validation");
-assert.ok(html.includes('لطفاً نام کاربری را وارد کن') && html.includes('لطفاً رمز عبور را وارد کن') && html.includes('لطفاً شماره تلفن همراه را وارد کن') && html.includes('برای ورود یا ثبت‌نام، ابتدا تیک «من ربات نیستم» را بزن'), "Login and signup report missing fields and CAPTCHA clearly");
+assert.ok(html.includes('لطفاً نام کاربری را وارد کن') && html.includes('لطفاً رمز عبور را وارد کن') && html.includes('لطفاً شماره تلفن همراه را وارد کن') && html.includes("captchaTokenFor") && html.includes("turnstile.render"), "Login and signup report missing fields and use Cloudflare Turnstile");
 assert.ok(html.includes('body:{action:"check_username",username}') && html.includes('رمز عبور اشتباه است') && html.includes('این نام کاربری ثبت نشده است'), "Sign-in distinguishes unknown usernames from wrong passwords");
 const registerUserFn = fs.readFileSync(new URL("../supabase/functions/register-user/index.ts", import.meta.url), "utf8");
 assert.ok(registerUserFn.includes('body?.action === "check_username"') && registerUserFn.includes('from("profiles").select("id")'), "Server-side username diagnostic is implemented without exposing service credentials");
