@@ -73,12 +73,13 @@ assert.ok(html.includes("setupEarlyGame") && html.includes("15000") && html.incl
 assert.ok(html.includes("exam-taking #takePanel") && html.includes("blockExamEscape"), "Full-screen exam mode and exit guard");
 assert.ok(html.includes("function renderDashboard") && html.includes("function renderCalendar") && html.includes("function renderParticipantArchive") && html.includes("function renderAnalytics"), "Participant dashboard, calendar, archive and analytics");
 assert.ok(html.includes("function attemptReviewUnlocked") && html.includes("پس از پایان زمان آزمون") && html.includes("مشاهده کارنامه و پاسخ‌ها"), "Participant archive gates answer review until the personal timer ends");
+assert.ok(html.includes("answer-review-modal") && html.includes("-webkit-overflow-scrolling:touch") && html.includes("overscroll-behavior-y:contain"), "Answer review uses a dedicated touch-scrollable full-height overlay");
 const reviewGate = fs.readFileSync(new URL("../supabase/migrations/20261210120442_gate_answer_review_until_attempt_timer_ends.sql", import.meta.url), "utf8");
 assert.ok(reviewGate.includes("Attempt timer has not ended") && reviewGate.includes("v_started_at+make_interval(mins=>v_duration_minutes)") && reviewGate.includes("private.is_admin()"), "Server-side answer key access is blocked until timer expiry");
 
 assert.ok(html.includes("function renderExamQuestionTools") && html.includes("function updateExamQuestionMap") && html.includes("saveIndicator"), "Exam navigation, review markers and autosave status");
 assert.ok(html.includes("function applyFeaturePrefs") && html.includes("function featureLoadPrefs") && html.includes("runDeviceCheck"), "Personalization and device/network diagnostics");
-assert.ok(sw.includes("konkorinu-pwa-v15"), "PWA cache version is bumped for login support note placement");
+assert.ok(sw.includes("konkorinu-pwa-v16"), "PWA cache version is bumped for login support note placement");
 assert.ok(html.includes('id="loginForgotPasswordNote"') && html.includes("#loginForm .account-help-note") && (html.match(/اگر رمز عبور خود را فراموش کرده‌اید/g)||[]).length===1 && !/settingsPanel[\s\S]{0,3000}loginForgotPasswordNote/.test(html), "Forgot-password support note appears only in the login form, not settings");
 
 
