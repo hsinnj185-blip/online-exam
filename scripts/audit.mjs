@@ -118,7 +118,7 @@ assert.ok(html.includes("async function submitExpiredAttempt") && html.includes(
 assert.ok(html.includes('if(x.emergency_locked&&previousAttempt?.status!=="in_progress")'), "Emergency lock blocks new attempts but does not block resuming an existing attempt");
 assert.ok(html.includes('await start(examRow,a.category_results?.selected_category_ids||[])'), "Participant archive resumes an attempt even after the exam is archived");
 assert.ok(html.includes("latestExam.data?.time_extension_minutes") && html.includes("deadlineAt=started+minutes*60000"), "Live time extensions are synchronized during an active attempt");
-assert.ok(/minlength="8"/.test(html) && html.includes("if(password.length<8)"), "Signup password minimum matches the server-side policy");
+assert.ok(/id="signupPassword" type="password" minlength="8"/.test(html) && /id="signupPasswordConfirm" type="password" minlength="8"/.test(html) && html.includes("if(password.length<8)"), "Signup and confirmation password minimums match the server-side policy");
 assert.ok(/replace\(\/\^Bearer\\s\+\/i/.test(deleteExamSource) && /replace\(\/\^Bearer\\s\+\/i/.test(changePasswordSource), "Protected Edge Functions strip the Bearer prefix correctly");
 assert.ok(registerUserSource.includes("password.length < 8") && registerUserSource.includes('replace(/\\s+/g, " ")'), "Registration validates 8-character passwords and normalizes whitespace server-side");
 assert.ok(hardeningMigration.includes("private.can_access_attempt_question") && hardeningMigration.includes("admin_password_reset") && hardeningMigration.includes("10000") && hardeningMigration.includes("publish_due_exams"), "Database hardening covers active-attempt RLS, audit logging, 10k answers, and automatic expiry grading");
