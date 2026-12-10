@@ -29,7 +29,7 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json();
     const username = String(body?.username ?? "").trim().toLowerCase();
-    const fullName = String(body?.full_name ?? "").trim().replace(/\\s+/g, " ");
+    const fullName = String(body?.full_name ?? "").trim().replace(/\s+/g, " ");
     const password = String(body?.password ?? "");
     const phone = normalizeDigits(String(body?.phone ?? ""));
 
@@ -44,7 +44,7 @@ Deno.serve(async (req: Request) => {
       return json({ exists: Boolean(account?.id) });
     }
     if (fullName.length < 2 || fullName.length > 100) return json({ error: "نام و نام خانوادگی را کامل وارد کن." }, 400);
-    if (password.length < 6 || password.length > 72) return json({ error: "رمز عبور باید حداقل ۶ کاراکتر باشد." }, 400);
+    if (password.length < 8 || password.length > 72) return json({ error: "رمز عبور باید حداقل ۸ کاراکتر باشد." }, 400);
     if (!/^09\d{9}$/.test(phone)) return json({ error: "شماره همراه باید دقیقاً ۱۱ رقم باشد و با ۰۹ شروع شود." }, 400);
 
     const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
