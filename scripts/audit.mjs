@@ -130,6 +130,7 @@ const attemptSelectionMigration = fs.readFileSync(new URL("../supabase/migration
 const questionReadMigration = fs.readFileSync(new URL("../supabase/migrations/20261210124244_restrict_question_reads_to_assigned_attempt_after_start.sql", import.meta.url), "utf8");
 const questionBankMigration = fs.readFileSync(new URL("../supabase/migrations/20261210124341_hide_question_bank_before_attempt_and_count_securely.sql", import.meta.url), "utf8");
 const publicationValidationMigration = fs.readFileSync(new URL("../supabase/migrations/20261210124503_require_four_options_for_scheduled_exam_publication.sql", import.meta.url), "utf8");
+const secureAttemptTriggerMigration = fs.readFileSync(new URL("../supabase/migrations/20261210124821_secure_attempt_trigger_server_question_selection.sql", import.meta.url), "utf8");
 assert.ok(rpcWrapperMigration.includes("SECURITY INVOKER") && rpcWrapperMigration.includes("private.get_exam_answer_keys_for_attempt") && rpcWrapperMigration.includes("private.heartbeat_exam_attempt"), "Exposed RPCs use invoker-safe wrappers around private implementations");
 assert.ok(privilegeMigration.includes("REVOKE TRUNCATE, REFERENCES, TRIGGER") && privilegeMigration.includes("ALTER DEFAULT PRIVILEGES"), "End-user roles cannot truncate tables or create triggers/references, including on future tables");
 assert.ok(activityLogMigration.includes("event_type IN ('login','logout')") && activityLogMigration.includes("private.is_admin()"), "Participants cannot spoof server-generated exam activity events");
@@ -137,6 +138,7 @@ assert.ok(attemptSelectionMigration.includes("new.question_ids:=v_question_ids")
 assert.ok(questionReadMigration.includes("NOT EXISTS") && questionReadMigration.includes("private.can_access_attempt_question"), "Question and option data are hidden after attempt start except for the participant's assigned set");
 assert.ok(questionBankMigration.includes("get_exam_question_count") && questionBankMigration.includes("private.can_access_attempt_question") && html.includes('db.rpc("get_exam_question_count"'), "Question content is not exposed before starting; only a validated count is returned");
 assert.ok(publicationValidationMigration.includes("public.options") && html.includes("q.options.length!==4"), "Manual and scheduled publication reject questions without exactly four options");
+assert.ok(secureAttemptTriggerMigration.includes("SECURITY DEFINER") && secureAttemptTriggerMigration.includes("SET row_security TO 'off'") && secureAttemptTriggerMigration.includes("v_owner IS DISTINCT FROM auth.uid()"), "Question selection runs with database visibility while answer writes still verify attempt ownership");
 
 console.log("PASS: release hardening regressions");
 
