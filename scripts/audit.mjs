@@ -71,6 +71,10 @@ assert.ok(html.includes("function jalaliToGregorian") && html.includes("function
 assert.ok(html.includes("category_results") && html.includes("category_name"), "Per-category result breakdown");
 assert.ok(html.includes("setupEarlyGame") && html.includes("15000") && html.includes("۵ دقیقه"), "Early exam mini-game flow");
 assert.ok(html.includes("exam-taking #takePanel") && html.includes("blockExamEscape"), "Full-screen exam mode and exit guard");
+assert.ok(html.includes("function renderDashboard") && html.includes("function renderCalendar") && html.includes("function renderParticipantArchive") && html.includes("function renderAnalytics"), "Participant dashboard, calendar, archive and analytics");
+assert.ok(html.includes("function renderExamQuestionTools") && html.includes("function updateExamQuestionMap") && html.includes("saveIndicator"), "Exam navigation, review markers and autosave status");
+assert.ok(html.includes("function applyFeaturePrefs") && html.includes("function featureLoadPrefs") && html.includes("runDeviceCheck"), "Personalization and device/network diagnostics");
+assert.ok(sw.includes("konkorinu-pwa-v5"), "PWA cache version is bumped for the new participant UI");
 
 
 console.log("All static checks passed. Browser-level authentication and click-through tests require a live browser/session and are not covered by this script.");
