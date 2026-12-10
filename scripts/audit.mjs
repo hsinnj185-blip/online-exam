@@ -90,13 +90,18 @@ const changePasswordFn = fs.readFileSync(new URL("../supabase/functions/change-p
 const usernameMigration = fs.readFileSync(new URL("../supabase/migrations/20261210130000_secure_usernames_and_admin_exam_delete.sql", import.meta.url), "utf8");
 assert.ok(html.indexOf('id="profileCard"') > html.indexOf('id="settingsPanel"'), "Participant profile is inside settings");
 assert.ok(!html.includes('id="profilePhone"') && !html.includes('$("profilePhone")'), "Participant profile does not display signup phone");
-assert.ok(html.includes('id="welcomeSplash"') && html.includes('await showWelcomeSplash("")') && html.includes('await showWelcomeSplash(fullName)') && html.includes("splashProgress 3s"), "Login and signup show the animated three-second branded splash");
+assert.ok(html.includes('id="welcomeSplash"') && html.includes('await showWelcomeSplash("")') && html.includes('await showWelcomeSplash(fullName)') && html.includes("splashProgress 2s"), "Login and signup show the animated two-second branded splash");
 assert.ok(html.includes('id="welcome"') && html.includes('String(p.full_name||"").trim()||"دوست عزیز"'), "Welcome message uses the display name rather than username");
 assert.ok(html.includes('اگر رمز عبور خود را فراموش کرده‌اید، با پشتیبانی تماس بگیرید') && html.includes('db.functions.invoke("change-password"'), "Settings provide password-change and forgotten-password support guidance");
 assert.ok(html.includes('await logAdminSessionEvent("login",user.id)') && html.includes('if(user&&profile?.role==="admin")await db.from("exam_activity_logs").insert({actor_id:user.id,event_type:"logout"})'), "Only administrator login/logout events are recorded going forward");
 assert.ok(deleteExamFn.includes('caller?.role!=="admin"') && deleteExamFn.includes('admin.rpc("admin_delete_exam"'), "Exam deletion is protected by administrator authorization and an atomic database RPC");
 assert.ok(changePasswordFn.includes('signInWithPassword') && changePasswordFn.includes('auth.admin.updateUserById'), "Password change verifies current password before update");
 assert.ok(usernameMigration.includes("username_reservations") && usernameMigration.includes("profiles_username_lower_uidx") && usernameMigration.includes("check_username_available"), "Usernames are case-insensitively unique and remain reserved after account removal");
+assert.ok(html.includes('id="loginForm" class="auth-form" data-mode="login" novalidate') && html.includes('id="signupForm" class="auth-form hidden" data-mode="signup" novalidate'), "Auth forms use explicit Persian field validation");
+assert.ok(html.includes('لطفاً نام کاربری را وارد کن') && html.includes('لطفاً رمز عبور را وارد کن') && html.includes('لطفاً شماره تلفن همراه را وارد کن') && html.includes('برای ورود یا ثبت‌نام، ابتدا تیک «من ربات نیستم» را بزن'), "Login and signup report missing fields and CAPTCHA clearly");
+assert.ok(html.includes('body:{action:"check_username",username}') && html.includes('رمز عبور اشتباه است') && html.includes('این نام کاربری ثبت نشده است'), "Sign-in distinguishes unknown usernames from wrong passwords");
+const registerUserFn = fs.readFileSync(new URL("../supabase/functions/register-user/index.ts", import.meta.url), "utf8");
+assert.ok(registerUserFn.includes('body?.action === "check_username"') && registerUserFn.includes('check_username_available'), "Server-side username diagnostic is implemented without exposing service credentials");
 console.log("PASS: participant account, username reservation, and secure deletion flows");
 
 console.log("All static checks passed. Browser-level authentication and click-through tests require a live browser/session and are not covered by this script.");
