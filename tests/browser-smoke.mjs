@@ -303,7 +303,7 @@ try {
   await page.locator("#loginBtn").click();
   assert.ok((await page.locator("#loginMsg").textContent()).includes("نام کاربری را وارد کن"), "login explains missing username");
   await page.locator("#loginUsername").fill("qaadmin");
-  await page.locator("#loginPassword").fill("123456");
+  await page.locator("#loginPassword").fill("12345678");
   await page.locator("#loginBtn").click();
   assert.ok((await page.locator("#loginMsg").textContent()).includes("من ربات نیستم"), "login explains unchecked human verification");
   await page.locator("#loginHumanCheck").click();
@@ -327,10 +327,10 @@ try {
   await page.locator("#signupFullName").fill("QA Admin");
   await page.locator("#signupBtn").click();
   assert.ok((await page.locator("#signupMsg").textContent()).includes("رمز عبور را وارد کن"), "signup explains missing password");
-  await page.locator("#signupPassword").fill("123456");
+  await page.locator("#signupPassword").fill("12345678");
   await page.locator("#signupBtn").click();
   assert.ok((await page.locator("#signupMsg").textContent()).includes("تکرار رمز عبور"), "signup explains missing password confirmation");
-  await page.locator("#signupPasswordConfirm").fill("123456");
+  await page.locator("#signupPasswordConfirm").fill("12345678");
   await page.locator("#signupBtn").click();
   assert.ok((await page.locator("#signupMsg").textContent()).includes("شماره تلفن همراه را وارد کن"), "signup explains missing phone");
   await page.locator("#signupPhone").fill("09123456789");
@@ -346,8 +346,8 @@ try {
   await page.locator("#signupUsername").fill("qaadmin");
   await page.locator("#signupFullName").fill("QA Admin");
   await page.locator("#signupPhone").fill("۰۹۱۲۳۴۵۶۷۸۹");
-  await page.locator("#signupPassword").fill("123456");
-  await page.locator("#signupPasswordConfirm").fill("123456");
+  await page.locator("#signupPassword").fill("12345678");
+  await page.locator("#signupPasswordConfirm").fill("12345678");
   await page.locator("#signupBtn").click();
   await page.locator("#welcomeSplash").waitFor({ state: "visible" });
   await page.locator("#app").waitFor({ state: "visible" });
@@ -358,7 +358,7 @@ try {
   await page.locator("#auth").waitFor({ state: "visible" });
   await page.waitForFunction(() => document.querySelector("#loginHumanCheck") && !document.querySelector("#loginHumanCheck").disabled);
   await page.locator("#loginUsername").fill("notregistered");
-  await page.locator("#loginPassword").fill("123456");
+  await page.locator("#loginPassword").fill("12345678");
   await page.locator("#loginHumanCheck").click();
   await page.waitForTimeout(750);
   await page.locator("#loginBtn").click();
@@ -367,7 +367,7 @@ try {
   await page.locator("#loginPassword").fill("wrong-pass");
   await page.locator("#loginBtn").click();
   await page.waitForFunction(() => document.querySelector("#loginMsg").textContent.includes("رمز عبور اشتباه است"));
-  await page.locator("#loginPassword").fill("123456");
+  await page.locator("#loginPassword").fill("12345678");
   await page.locator("#loginBtn").click();
   await page.locator("#welcomeSplash").waitFor({ state: "visible" });
   await page.locator("#app").waitFor({ state: "visible" });
@@ -521,7 +521,7 @@ try {
   assert.ok(await page.locator("#loginHumanCheck").isChecked(), "login verification can be checked again");
   await page.evaluate(() => { const p=window.__mockRows.profiles.find(x=>x.username==="qaadmin"); if(p)p.role="participant"; });
   await page.locator("#loginUsername").fill("qaadmin");
-  await page.locator("#loginPassword").fill("123456");
+  await page.locator("#loginPassword").fill("12345678");
   await page.locator("#loginBtn").click();
   await page.locator("#welcomeSplash").waitFor({ state: "visible" });
   await page.locator("#app").waitFor({ state: "visible" });
@@ -551,7 +551,7 @@ try {
   assert.ok((await page.locator("#loginForgotPasswordNote").textContent()).includes("اگر رمز عبور خود را فراموش کرده‌اید"), "forgotten-password support guidance remains on the login form");
   assert.equal((await page.locator("#settingsPanel").textContent()).includes("اگر رمز عبور خود را فراموش کرده‌اید"), false, "forgotten-password support guidance is absent from settings");
   await page.locator("#settingsChangePassword").click();
-  await page.locator('.password-change-card input[name="current"]').fill("123456");
+  await page.locator('.password-change-card input[name="current"]').fill("12345678");
   await page.locator('.password-change-card input[name="next"]').fill("12345678");
   await page.locator('.password-change-card input[name="confirm"]').fill("12345678");
   await page.locator('.password-change-card button[type="submit"]').click();
