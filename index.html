@@ -515,7 +515,7 @@ async function showAdminPasswordReset(target){
    submit.disabled=true;msg.textContent="در حال تغییر رمز در سرور امن…";
    try{const {data,error}=await db.functions.invoke("admin-reset-user-password",{body:{user_id:target.id,new_password:password}});
     if(error||data?.error)throw new Error(data?.error||await functionErrorMessage(error));
-    msg.className="good";msg.textContent="رمز عبور با موفقیت در حساب واقعی کاربر تغییر کرد.";form.querySelector("#adminNewPassword").value="";form.querySelector("#adminConfirmPassword").value="";setTimeout(close,1200);
+    if(data?.audit_logged===false){msg.className="error";msg.textContent="رمز عبور تغییر کرد، اما ثبت رویداد امنیتی در گزارش مدیر ناموفق بود. لطفاً گزارش فعالیت را بررسی کن.";form.querySelector("#adminNewPassword").value="";form.querySelector("#adminConfirmPassword").value="";submit.disabled=false;return}msg.className="good";msg.textContent="رمز عبور با موفقیت در حساب واقعی کاربر تغییر کرد و رویداد امنیتی ثبت شد.";form.querySelector("#adminNewPassword").value="";form.querySelector("#adminConfirmPassword").value="";setTimeout(close,1200);
    }catch(err){msg.className="error";msg.textContent="تغییر رمز انجام نشد: "+(err.message||"خطای سرور");submit.disabled=false}
   };
   form.querySelector("#adminNewPassword").focus();
