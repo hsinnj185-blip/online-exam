@@ -111,9 +111,10 @@ assert.ok(changePasswordFn.includes('signInWithPassword') && changePasswordFn.in
 assert.ok(usernameMigration.includes("username_reservations") && usernameMigration.includes("profiles_username_lower_uidx") && usernameMigration.includes("check_username_available"), "Usernames are case-insensitively unique and remain reserved after account removal");
 assert.ok(html.includes('id="loginForm" class="auth-form" data-mode="login" novalidate') && html.includes('id="signupForm" class="auth-form hidden" data-mode="signup" novalidate'), "Auth forms use explicit Persian field validation");
 assert.ok(html.includes('لطفاً نام کاربری را وارد کن') && html.includes('لطفاً رمز عبور را وارد کن') && html.includes('لطفاً شماره تلفن همراه را وارد کن') && html.includes("captchaTokenFor") && html.includes("turnstile.render"), "Login and signup report missing fields and use Cloudflare Turnstile");
-assert.ok(html.includes('body:{action:"check_username",username}') && html.includes('رمز عبور اشتباه است') && html.includes('این نام کاربری ثبت نشده است'), "Sign-in distinguishes unknown usernames from wrong passwords");
-const registerUserFn = fs.readFileSync(new URL("../supabase/functions/register-user/index.ts", import.meta.url), "utf8");
-assert.ok(registerUserFn.includes('body?.action === "check_username"') && registerUserFn.includes('from("profiles").select("id")'), "Server-side username diagnostic is implemented without exposing service credentials");
+assert.ok(html.includes('db.functions.invoke("login-user"') && html.includes("username_not_found") && html.includes("رمز عبور اشتباه است") && html.includes("این نام کاربری ثبت نشده است"), "Sign-in uses the Turnstile-protected login endpoint and gives clear credential diagnostics");
+assert.ok(loginFn.includes('from("profiles").select("id")') && loginFn.includes("username_not_found"), "Username diagnostics run server-side behind Turnstile");
+assert.ok(registerFn.includes("auth.admin.createUser") && registerFn.includes("signInWithPassword"), "Registration creates the account and returns a server-created session");
+assert.ok(registerFn.includes("SUPABASE_SECRET_KEYS") && loginFn.includes("SUPABASE_PUBLISHABLE_KEYS"), "Auth Edge Functions support current Supabase key-set environment variables");
 console.log("PASS: participant account, username reservation, and secure deletion flows");
 
 
