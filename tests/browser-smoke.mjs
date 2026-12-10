@@ -359,7 +359,7 @@ try {
   await categoryAssignment.locator("button").click();
   await page.locator("#adminExams .publish").first().click();
   stage = "published exam remains visible when category settings query errors";
-  await page.evaluate(() => { window.__failCategorySettingsRead = true; document.getElementById("examsTab").click(); });
+  await page.evaluate(() => { document.body.classList.remove("is-admin"); document.querySelector(".user-navigation").style.display = "flex"; window.__failCategorySettingsRead = true; document.getElementById("examsTab").click(); });
   await page.waitForFunction(() => document.querySelector("#examsPanel .exam-list-card")?.textContent.includes("permission denied for table exam_category_settings"));
   assert.ok((await page.locator("#examsPanel .exam-list-card").first().textContent()).includes("QA test exam"), "published exam card stays visible on settings read error");
   assert.ok((await page.locator("#examsPanel .exam-list-card").first().textContent()).includes("permission denied for table exam_category_settings"), "settings error is shown inside the exam card");
