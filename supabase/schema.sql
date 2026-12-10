@@ -1,5 +1,8 @@
--- Current schema snapshot for a NEW Supabase project.
--- Existing hosted projects should use the versioned migrations, not re-run this snapshot.
+-- LEGACY BASELINE SNAPSHOT — NOT the complete current production schema.
+-- Do not use this file alone to create a fresh production database.
+-- The live project contains additional tables, columns, RLS policies, functions and triggers
+-- that must be reconstructed from the complete applied migration history first.
+-- Existing hosted projects must use their recorded versioned migrations, not re-run this snapshot.
 -- Supabase Auth schema (auth.users and auth.uid()) must already exist.
 
 create schema if not exists private;
