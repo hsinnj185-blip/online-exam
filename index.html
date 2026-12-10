@@ -637,7 +637,7 @@ async function myResults(){
  if(error){root.textContent=error.message;return}
  if(!data?.length){root.textContent="هنوز آزمونی انجام نداده‌ای.";return}
  data.forEach(a=>{
-  let d=document.createElement("div");d.className="item admin-exam-item";d.dataset.examTitle=x.title||"";d.dataset.examStatus=x.emergency_locked?"locked":(x.published?"published":"draft");d.innerHTML="<h3></h3><p class='muted'></p>";
+  let d=document.createElement("div");d.className="item";d.innerHTML="<h3></h3><p class='muted'></p>";
   d.querySelector("h3").textContent=a.exams?.title||"آزمون";
   d.querySelector("p").textContent=(a.status==="submitted"?"نمره: "+a.score+" از "+a.max_score+" · "+(a.max_score>0?Math.round(Number(a.score||0)/Number(a.max_score)*100)+"٪":"—"):(a.status==="in_progress"?"در حال انجام":"وضعیت: "+a.status))+" · "+faDateTime(a.started_at);
   root.appendChild(d);
@@ -850,7 +850,7 @@ async function adminLoad(){
   const {data:liveRows}=await db.from("exam_attempts").select("exam_id,user_id,last_seen_at").eq("status","in_progress").gte("last_seen_at",new Date(Date.now()-75000).toISOString());
   const attendanceMap=new Map();(liveRows||[]).forEach(row=>{if(!row.user_id)return;let set=attendanceMap.get(row.exam_id);if(!set){set=new Set();attendanceMap.set(row.exam_id,set)}set.add(row.user_id)});
   for(const x of exams||[]){
-    let d=document.createElement("div");d.className="item";
+    let d=document.createElement("div");d.className="item admin-exam-item";d.dataset.examTitle=x.title||"";d.dataset.examStatus=x.emergency_locked?"locked":(x.published?"published":"draft");
     d.innerHTML='<div class="row"><div><h3></h3><span class="muted"></span></div><div class="row"><button class="alt publish"></button><button class="alt archive">انتقال به آرشیو</button><button class="red delete">حذف</button><button class="alt add">افزودن سؤال</button></div></div><form class="categoryAssign"><div class="row"><select class="examCategorySelect" required><option value="">انتخاب دسته</option></select><button type="submit">افزودن دسته به آزمون</button></div></form><form class="questionForm hidden"><div class="field"><label>متن سؤال</label><textarea required></textarea></div><div class="field"><label>دسته‌بندی سؤال</label><select class="questionCategory"><option value="">بدون دسته‌بندی (بانک سؤال)</option></select></div><div class="grid options"></div><div class="field"><label>گزینه صحیح</label><select class="correctAnswer" required><option value="0">گزینه ۱</option><option value="1">گزینه ۲</option><option value="2">گزینه ۳</option><option value="3">گزینه ۴</option></select></div><button type="submit">ذخیره سؤال</button></form><div class="qList"></div>';
     d.querySelector("h3").textContent=x.title;
     d.querySelector(".muted").textContent=x.duration_minutes+" دقیقه برای کل آزمون · "+(x.published?"منتشر":"پیش‌نویس")+" · شروع: "+faDateTime(x.starts_at)+" · پایان: "+faDateTime(x.ends_at);
