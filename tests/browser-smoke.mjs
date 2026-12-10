@@ -112,7 +112,7 @@ await page.addInitScript(() => {
           }
           if (table === "exam_attempts" && selected.includes("exams(")) {
             const ex = rows.exams.find((x) => x.id === row.exam_id);
-            copy.exams = ex ? { title: ex.title } : null;
+            copy.exams = ex ? { title: ex.title, duration_minutes: ex.duration_minutes, time_extension_minutes: ex.time_extension_minutes } : null;
           }
           if (table === "exam_attempts" && selected.includes("profiles(")) {
             const p = rows.profiles.find((x) => x.id === row.user_id);
@@ -205,6 +205,7 @@ await page.addInitScript(() => {
     },
     from(table) { return builder(table); },
     rpc(name, args) {
+      if (name === "get_exam_answer_keys_for_attempt") return Promise.resolve({ data: rows.answer_keys, error: null });
       if (name === "heartbeat_exam_attempt") {
         const attempt = rows.exam_attempts.find((row) => row.id === args.p_attempt_id);
         if (attempt) attempt.last_seen_at = new Date().toISOString();
@@ -477,6 +478,8 @@ try {
   await page.locator("#resultsPanel").waitFor({ state: "visible" });
   assert.ok((await page.locator("#myResults").textContent()).includes("1"), "exam submission and result");
   assert.ok((await page.locator("#myResults").textContent()).includes("QA category"), "per-category percentage is shown");
+  assert.ok((await page.locator("#myResults").textContent()).includes("پس از پایان زمان آزمون"), "answer review stays locked before the allotted timer ends");
+  assert.equal(await page.locator("#myResults button").count(), 0, "no answer review button appears before the timer ends");
 
   await page.locator("#resultsTab").click();
   await page.locator("#examsTab").click();
@@ -533,6 +536,15 @@ try {
   await page.locator("#archiveTab").click();
   await page.locator("#archivePanel").waitFor({ state: "visible" });
   assert.ok((await page.locator("#participantArchive").textContent()).includes("QA test exam"), "participant archive lists completed exam");
+  assert.ok((await page.locator("#participantArchive").textContent()).includes("پس از پایان زمان آزمون"), "archive keeps review locked before timer expiry");
+  await page.evaluate(() => { window.__mockRows.exam_attempts[0].started_at = new Date(Date.now() - 6 * 60 * 1000).toISOString(); });
+  await page.locator("#archiveTab").click();
+  await page.locator("#participantArchive button").filter({ hasText: "مشاهده کارنامه و پاسخ‌ها" }).waitFor();
+  await page.locator("#participantArchive button").filter({ hasText: "مشاهده کارنامه و پاسخ‌ها" }).click();
+  await page.locator(".exam-review-modal").waitFor({ state: "visible" });
+  assert.ok((await page.locator(".exam-review-content").textContent()).includes("پاسخ انتخابی شما"), "review shows the participant's selected answer");
+  assert.ok((await page.locator(".exam-review-content").textContent()).includes("پاسخ صحیح"), "review shows the correct answer after timer expiry");
+  await page.locator(".exam-review-modal button").first().click();
   await page.locator("#settingsTab").click();
   await page.locator("#settingsPanel").waitFor({ state: "visible" });
   assert.ok(await page.locator("#profileCard").isVisible(), "profile summary is inside settings");
