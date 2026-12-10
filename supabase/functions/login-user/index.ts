@@ -10,6 +10,7 @@ Deno.serve(async (req: Request) => {
     const url = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
     const secret = Deno.env.get("TURNSTILE_SECRET_KEY");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SUPABASE_SECRET_KEY");
     if (!url || !anonKey || !secret) return json({ error: "تنظیم امنیتی ورود روی سرور کامل نیست." }, 500);
     const body = await req.json();
     const username = String(body?.username ?? "").trim().toLowerCase();
@@ -34,7 +35,16 @@ Deno.serve(async (req: Request) => {
     const auth = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data, error } = await auth.auth.signInWithPassword({ email: usernameEmail(username), password });
     if (error || !data.session || !data.user) {
-      const code = error?.code === "invalid_credentials" ? "invalid_credentials" : error?.code || "login_failed";
+      let code = error?.code === "email_provider_disabled" ? "email_provider_disabled" : "invalid_credentials";
+      if (code !== "email_provider_disabled" && serviceKey) {
+        try {
+          const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+          const { data: profile, error: profileError } = await admin.from("profiles").select("id").eq("username", username).maybeSingle();
+          if (!profileError && !profile?.id) code = "username_not_found";
+        } catch (lookupError) {
+          console.warn("login-user username diagnostic unavailable", lookupError);
+        }
+      }
       return json({ error: "نام کاربری یا رمز عبور صحیح نیست.", code }, 200);
     }
     return json({ ok: true, session: data.session });
