@@ -54,6 +54,7 @@ await page.addInitScript(() => {
   };
   let currentUser = null;
   let storedUser = null;
+  let storedPassword = null;
   let session = null;
   let next = 0;
   let authListener = null;
@@ -157,8 +158,7 @@ await page.addInitScript(() => {
   const db = {
     auth: {
       async signInWithPassword({ email, password } = {}) {
-        if (storedUser && email && storedUser.email !== email) return { data: { user: null, session: null }, error: { message: "Invalid login" } };
-        if (!storedUser) return { data: { user: null, session: null }, error: { message: "No user" } };
+        if (!storedUser || !email || storedUser.email !== email || password !== storedPassword) return { data: { user: null, session: null }, error: { code: "invalid_credentials", message: "Invalid login credentials" } };
         currentUser = storedUser; session = { access_token: "mock-token", user: currentUser };
         if (authListener) authListener("SIGNED_IN", session);
         return { data: { user: currentUser, session }, error: null };
@@ -192,9 +192,13 @@ await page.addInitScript(() => {
           if (body.current_password !== "123456" || body.new_password.length < 8) return { data: { error: "Current password is incorrect" }, error: null };
           return { data: { success: true }, error: null };
         }
+        if (name === "register-user" && body.action === "check_username") {
+          return { data: { exists: rows.profiles.some(profile => profile.username === body.username) }, error: null };
+        }
         if (name !== "register-user") return { data: null, error: { message: "Unknown function" } };
         currentUser = { id: id(), email: "u" + Array.from(body.username).map(ch => ch.charCodeAt(0).toString(16).padStart(2, "0")).join("") + "@accounts.online-exam.invalid" };
         storedUser = currentUser;
+        storedPassword = body.password;
         rows.profiles.push({ id: currentUser.id, username: body.username, full_name: body.full_name, role: "admin", phone: body.phone });
         return { data: { ok: true }, error: null };
       },
@@ -292,9 +296,17 @@ try {
   stage = "login checkbox and username field";
   assert.equal(await page.locator("#loginUsername").getAttribute("placeholder"), null, "username field has no hint");
   assert.equal(await page.locator("body").textContent().then((x) => x.includes("تأیید تیک فقط در همین تب ذخیره می‌شود")), false, "checkbox persistence note is removed");
-  assert.ok(await page.locator("#loginBtn").isDisabled(), "login remains disabled before CAPTCHA");
+  assert.ok(!(await page.locator("#loginBtn").isDisabled()), "login button is available to explain missing fields and CAPTCHA");
+  await page.locator("#loginUsername").fill("");
+  await page.locator("#loginPassword").fill("");
+  await page.locator("#loginBtn").click();
+  assert.ok((await page.locator("#loginMsg").textContent()).includes("نام کاربری را وارد کن"), "login explains missing username");
+  await page.locator("#loginUsername").fill("qaadmin");
+  await page.locator("#loginPassword").fill("123456");
+  await page.locator("#loginBtn").click();
+  assert.ok((await page.locator("#loginMsg").textContent()).includes("من ربات نیستم"), "login explains unchecked human verification");
   await page.locator("#loginHumanCheck").click();
-  assert.ok(await page.locator("#loginBtn").isDisabled(), "login remains disabled while CAPTCHA is checking");
+  assert.ok(await page.locator("#loginBtn").isDisabled(), "login is temporarily disabled while CAPTCHA is checking");
   await page.waitForTimeout(750);
   assert.ok(await page.locator("#loginHumanCheck").isChecked(), "login checkbox verified");
   assert.ok(await page.locator("#loginHumanCheck").isDisabled(), "login checkbox locks after verification");
@@ -305,9 +317,26 @@ try {
   await page.locator("#signupModeTab").click();
   assert.ok(await page.locator("#signupForm").evaluate((el) => el.classList.contains("auth-enter")), "signup tab animates into view");
   assert.equal(await page.locator("#signupUsername").getAttribute("placeholder"), null, "signup username field has no hint");
-  assert.ok(await page.locator("#signupBtn").isDisabled(), "signup remains disabled before CAPTCHA");
+  assert.ok(!(await page.locator("#signupBtn").isDisabled()), "signup button is available to explain missing fields and CAPTCHA");
+  await page.locator("#signupBtn").click();
+  assert.ok((await page.locator("#signupMsg").textContent()).includes("نام کاربری را وارد کن"), "signup explains missing username");
+  await page.locator("#signupUsername").fill("qaadmin");
+  await page.locator("#signupBtn").click();
+  assert.ok((await page.locator("#signupMsg").textContent()).includes("نام و نام خانوادگی"), "signup explains missing full name");
+  await page.locator("#signupFullName").fill("QA Admin");
+  await page.locator("#signupBtn").click();
+  assert.ok((await page.locator("#signupMsg").textContent()).includes("رمز عبور را وارد کن"), "signup explains missing password");
+  await page.locator("#signupPassword").fill("123456");
+  await page.locator("#signupBtn").click();
+  assert.ok((await page.locator("#signupMsg").textContent()).includes("تکرار رمز عبور"), "signup explains missing password confirmation");
+  await page.locator("#signupPasswordConfirm").fill("123456");
+  await page.locator("#signupBtn").click();
+  assert.ok((await page.locator("#signupMsg").textContent()).includes("شماره تلفن همراه را وارد کن"), "signup explains missing phone");
+  await page.locator("#signupPhone").fill("09123456789");
+  await page.locator("#signupBtn").click();
+  assert.ok((await page.locator("#signupMsg").textContent()).includes("من ربات نیستم"), "signup explains unchecked human verification");
   await page.locator("#signupHumanCheck").click();
-  assert.ok(await page.locator("#signupBtn").isDisabled(), "signup remains disabled while CAPTCHA is checking");
+  assert.ok(await page.locator("#signupBtn").isDisabled(), "signup is temporarily disabled while CAPTCHA is checking");
   await page.waitForTimeout(750);
   assert.ok(await page.locator("#signupHumanCheck").isChecked(), "signup checkbox verified");
   assert.ok(await page.locator("#signupHumanCheck").isDisabled(), "signup checkbox locks after verification");
@@ -323,6 +352,22 @@ try {
   await page.locator("#app").waitFor({ state: "visible" });
   assert.ok((await page.locator("#welcome").textContent()).includes("QA Admin"), "welcome greeting uses full display name");
   assert.equal(await page.locator("#profilePhone").count(), 0, "signup phone is not displayed in participant profile");
+  assert.equal(await page.locator("#welcomeSplash .splash-progress span").evaluate(el => getComputedStyle(el).animationDuration), "2s", "welcome splash progress lasts two seconds");
+  await page.locator("#logout").click();
+  await page.locator("#loginUsername").fill("notregistered");
+  await page.locator("#loginPassword").fill("123456");
+  await page.locator("#loginHumanCheck").click();
+  await page.waitForTimeout(750);
+  await page.locator("#loginBtn").click();
+  await page.waitForFunction(() => document.querySelector("#loginMsg").textContent.includes("نام کاربری ثبت نشده است"));
+  await page.locator("#loginUsername").fill("qaadmin");
+  await page.locator("#loginPassword").fill("wrong-pass");
+  await page.locator("#loginBtn").click();
+  await page.waitForFunction(() => document.querySelector("#loginMsg").textContent.includes("رمز عبور اشتباه است"));
+  await page.locator("#loginPassword").fill("123456");
+  await page.locator("#loginBtn").click();
+  await page.locator("#welcomeSplash").waitFor({ state: "visible" });
+  await page.locator("#app").waitFor({ state: "visible" });
 
   stage = "admin panel and categorized sections";
   await page.locator("#adminPanel").waitFor({ state: "visible" });
