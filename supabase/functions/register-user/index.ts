@@ -36,12 +36,12 @@ Deno.serve(async (req: Request) => {
     if (!/^[a-z0-9._-]{3,24}$/.test(username)) return json({ error: "نام کاربری باید ۳ تا ۲۴ حرف یا عدد و نشانه مجاز باشد." }, 400);
     if (body?.action === "check_username") {
       const adminCheck = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-      const { data: available, error } = await adminCheck.rpc("check_username_available", { candidate_username: username });
+      const { data: account, error } = await adminCheck.from("profiles").select("id").eq("username", username).maybeSingle();
       if (error) {
         console.error("register-user sign-in username diagnostic failed", error.code, error.message);
         return json({ error: "بررسی نام کاربری موقتاً در دسترس نیست." }, 500);
       }
-      return json({ exists: available !== true });
+      return json({ exists: Boolean(account?.id) });
     }
     if (fullName.length < 2 || fullName.length > 100) return json({ error: "نام و نام خانوادگی را کامل وارد کن." }, 400);
     if (password.length < 6 || password.length > 72) return json({ error: "رمز عبور باید حداقل ۶ کاراکتر باشد." }, 400);
