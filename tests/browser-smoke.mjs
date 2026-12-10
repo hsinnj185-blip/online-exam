@@ -126,7 +126,17 @@ await page.addInitScript(() => {
           const row = { id: id(), created_at: new Date().toISOString(), ...value };
           if (table === "exams") { row.published = false; row.created_by = currentUser?.id; row.archived = false; row.starts_at = value.starts_at ?? null; row.ends_at = value.ends_at ?? null; }
           if (table === "questions") { row.points = 1; row.created_at = new Date().toISOString(); }
-          if (table === "exam_attempts") { row.started_at = new Date().toISOString(); row.status = "in_progress"; }
+          if (table === "exam_attempts") {
+            row.started_at = new Date().toISOString(); row.status = "in_progress";
+            const exam = rows.exams.find((item) => item.id === row.exam_id);
+            const categories = new Set(row.category_results?.selected_category_ids || []);
+            let selectedQuestions = rows.questions.filter((question) => question.exam_id === row.exam_id && categories.has(question.category_id));
+            selectedQuestions = [...selectedQuestions].sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+            const limit = Number(exam?.question_limit || 0);
+            selectedQuestions = selectedQuestions.slice(0, Math.min(limit > 0 ? limit : 10000, 10000));
+            row.question_ids = selectedQuestions.map((question) => question.id);
+            row.category_results = { ...(row.category_results || {}), selected_question_ids: row.question_ids };
+          }
           tableRows.push(row);
           return row;
         });
@@ -205,6 +215,13 @@ await page.addInitScript(() => {
     },
     from(table) { return builder(table); },
     rpc(name, args) {
+      if (name === "get_exam_question_count") {
+        const exam = rows.exams.find((item) => item.id === args.p_exam_id);
+        const categories = new Set(args.p_category_ids || []);
+        const count = rows.questions.filter((question) => question.exam_id === args.p_exam_id && categories.has(question.category_id)).length;
+        const limit = Number(exam?.question_limit || 0);
+        return Promise.resolve({ data: Math.min(count, Math.min(limit > 0 ? limit : 10000, 10000)), error: null });
+      }
       if (name === "get_exam_answer_keys_for_attempt") return Promise.resolve({ data: rows.answer_keys, error: null });
       if (name === "heartbeat_exam_attempt") {
         const attempt = rows.exam_attempts.find((row) => row.id === args.p_attempt_id);
