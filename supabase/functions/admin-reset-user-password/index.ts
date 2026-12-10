@@ -55,12 +55,16 @@ Deno.serve(async (req: Request) => {
       console.error("admin-reset-user-password failed", updateError.code, updateError.message);
       return json({ error: "تغییر رمز در سامانه ورود ناموفق بود. دوباره تلاش کن." }, 500);
     }
-    await admin.from("exam_activity_logs").insert({
+    const { error: auditError } = await admin.from("exam_activity_logs").insert({
       actor_id: authData.user.id,
       event_type: "admin_password_reset",
       metadata: { target_user_id: targetId, target_username: target.username || null },
     });
-    return json({ success: true, username: target.username || null });
+    if (auditError) {
+      console.error("admin-reset-user-password audit log failed", auditError.code, auditError.message);
+      return json({ success: true, audit_logged: false, username: target.username || null });
+    }
+    return json({ success: true, audit_logged: true, username: target.username || null });
   } catch (error) {
     console.error("admin-reset-user-password unexpected error", error);
     return json({ error: "خطای غیرمنتظره در تغییر رمز عبور." }, 500);
