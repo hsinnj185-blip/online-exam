@@ -72,6 +72,10 @@ assert.ok(html.includes("category_results") && html.includes("category_name"), "
 assert.ok(html.includes("setupEarlyGame") && html.includes("15000") && html.includes("۵ دقیقه"), "Early exam mini-game flow");
 assert.ok(html.includes("exam-taking #takePanel") && html.includes("blockExamEscape"), "Full-screen exam mode and exit guard");
 assert.ok(html.includes("function renderDashboard") && html.includes("function renderCalendar") && html.includes("function renderParticipantArchive") && html.includes("function renderAnalytics"), "Participant dashboard, calendar, archive and analytics");
+assert.ok(html.includes("function attemptReviewUnlocked") && html.includes("پس از پایان زمان آزمون") && html.includes("مشاهده کارنامه و پاسخ‌ها"), "Participant archive gates answer review until the personal timer ends");
+const reviewGate = fs.readFileSync(new URL("../supabase/migrations/20261210130000_gate_answer_review_until_attempt_timer_ends.sql", import.meta.url), "utf8");
+assert.ok(reviewGate.includes("Attempt timer has not ended") && reviewGate.includes("v_started_at+make_interval(mins=>v_duration_minutes)") && reviewGate.includes("private.is_admin()"), "Server-side answer key access is blocked until timer expiry");
+
 assert.ok(html.includes("function renderExamQuestionTools") && html.includes("function updateExamQuestionMap") && html.includes("saveIndicator"), "Exam navigation, review markers and autosave status");
 assert.ok(html.includes("function applyFeaturePrefs") && html.includes("function featureLoadPrefs") && html.includes("runDeviceCheck"), "Personalization and device/network diagnostics");
 assert.ok(sw.includes("konkorinu-pwa-v13"), "PWA cache version is bumped for login support note placement");
