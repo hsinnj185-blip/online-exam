@@ -241,6 +241,12 @@ async function cancelMathDialog() {
   await card.locator(".cancel").click();
   await card.waitFor({ state: "detached" });
 }
+async function acceptAdminConfirm() {
+  const card = page.locator(".admin-dialog-card").last();
+  await card.waitFor({ state: "visible" });
+  await card.locator(".accept").click();
+  await card.waitFor({ state: "detached" });
+}
 async function closeNoticeIfVisible() {
   const close = page.locator(".admin-dialog-card .notice-close").last();
   try {
@@ -415,10 +421,12 @@ try {
   stage = "submit exam retry and results";
   await page.evaluate(() => { window.__failSubmitOnce = true; });
   await page.locator("#submit").click();
+  await acceptAdminConfirm();
   await page.waitForFunction(() => document.querySelector("#takeMsg").textContent.includes("Attempt is not writable"));
   assert.equal(await page.locator("#submit").isDisabled(), false, "submit button re-enables after failed submission");
   assert.equal(await page.evaluate(() => window.__mockRows.exam_attempts[0].status), "in_progress", "failed submit leaves attempt active for retry");
   await page.locator("#submit").click();
+  await acceptAdminConfirm();
   await page.locator("#resultsPanel").waitFor({ state: "visible" });
   assert.ok((await page.locator("#myResults").textContent()).includes("1"), "exam submission and result");
   assert.ok((await page.locator("#myResults").textContent()).includes("QA category"), "per-category percentage is shown");
