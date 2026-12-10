@@ -550,6 +550,8 @@ try {
   await page.locator("#calendarTab").click();
   await page.locator("#calendarPanel").waitFor({ state: "visible" });
   assert.ok(await page.locator("#examCalendarGrid button").count() > 0, "Persian exam calendar renders days");
+  const calendarTitle = await page.locator("#calendarMonthTitle").textContent();
+  assert.doesNotMatch(calendarTitle, /[۰-۹][٬,][۰-۹]/, "Persian calendar year is displayed without digit-group separators");
   await page.locator("#archiveTab").click();
   await page.locator("#archivePanel").waitFor({ state: "visible" });
   assert.ok((await page.locator("#participantArchive").textContent()).includes("QA test exam"), "participant archive lists completed exam");
