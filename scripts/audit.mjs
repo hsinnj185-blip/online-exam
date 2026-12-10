@@ -124,7 +124,9 @@ assert.ok(registerUserSource.includes("password.length < 8") && registerUserSour
 assert.ok(hardeningMigration.includes("private.can_access_attempt_question") && hardeningMigration.includes("admin_password_reset") && hardeningMigration.includes("10000") && hardeningMigration.includes("publish_due_exams"), "Database hardening covers active-attempt RLS, audit logging, 10k answers, and automatic expiry grading");
 
 const rpcWrapperMigration = fs.readFileSync(new URL("../supabase/migrations/20261210123334_wrap_public_definer_rpcs_and_private_policy.sql", import.meta.url), "utf8");
+const privilegeMigration = fs.readFileSync(new URL("../supabase/migrations/20261210123629_revoke_non_rls_table_privileges_from_end_users.sql", import.meta.url), "utf8");
 assert.ok(rpcWrapperMigration.includes("SECURITY INVOKER") && rpcWrapperMigration.includes("private.get_exam_answer_keys_for_attempt") && rpcWrapperMigration.includes("private.heartbeat_exam_attempt"), "Exposed RPCs use invoker-safe wrappers around private implementations");
+assert.ok(privilegeMigration.includes("REVOKE TRUNCATE, REFERENCES, TRIGGER") && privilegeMigration.includes("ALTER DEFAULT PRIVILEGES"), "End-user roles cannot truncate tables or create triggers/references, including on future tables");
 
 console.log("PASS: release hardening regressions");
 
