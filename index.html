@@ -723,7 +723,7 @@ async function previewExamForAdmin(examRow){
 }
 async function testExamPublication(examRow){
   const [qr,sr]=await Promise.all([
-    db.from("questions").select("id,prompt,category_id").eq("exam_id",examRow.id),
+    db.from("questions").select("id,prompt,category_id,options(id)").eq("exam_id",examRow.id),
     db.from("exam_category_settings").select("category_id").eq("exam_id",examRow.id)
   ]);
   const issues=[];
@@ -731,6 +731,7 @@ async function testExamPublication(examRow){
   if(sr.error)issues.push(sr.error.message);
   const qs=qr.data||[],settings=new Set((sr.data||[]).map(x=>x.category_id));
   if(!qs.length)issues.push("هیچ سؤالی ثبت نشده است.");
+  if(qs.some(q=>!q.options||q.options.length!==4))issues.push("حداقل یک سؤال دقیقاً چهار گزینه ندارد.");
   if(qs.some(q=>!q.category_id))issues.push("سؤال بدون دسته‌بندی وجود دارد.");
   if(qs.some(q=>!settings.has(q.category_id)))issues.push("حداقل یک دسته‌بندی به آزمون متصل نشده است.");
   if(qs.length){const ids=qs.map(q=>q.id),{data:keys,error}=await db.from("answer_keys").select("question_id").in("question_id",ids);if(error)issues.push(error.message);else if((keys||[]).length!==ids.length)issues.push("برای بعضی سؤال‌ها پاسخ صحیح ثبت نشده است.")}
