@@ -74,7 +74,7 @@ assert.ok(html.includes("exam-taking #takePanel") && html.includes("blockExamEsc
 assert.ok(html.includes("function renderDashboard") && html.includes("function renderCalendar") && html.includes("function renderParticipantArchive") && html.includes("function renderAnalytics"), "Participant dashboard, calendar, archive and analytics");
 assert.ok(html.includes("function renderExamQuestionTools") && html.includes("function updateExamQuestionMap") && html.includes("saveIndicator"), "Exam navigation, review markers and autosave status");
 assert.ok(html.includes("function applyFeaturePrefs") && html.includes("function featureLoadPrefs") && html.includes("runDeviceCheck"), "Personalization and device/network diagnostics");
-assert.ok(sw.includes("konkorinu-pwa-v10"), "PWA cache version is bumped for account and welcome updates");
+assert.ok(sw.includes("konkorinu-pwa-v11"), "PWA cache version is bumped for account and welcome updates");
 
 
 const passwordFn = fs.readFileSync(new URL("../supabase/functions/admin-reset-user-password/index.ts", import.meta.url), "utf8");
