@@ -184,6 +184,10 @@ await page.addInitScript(() => {
           rows.exam_categories.push(category);
           return { data: { category }, error: null };
         }
+        if (name === "admin-reset-user-password") {
+          if (currentUser?.id !== rows.profiles.find(p=>p.role==="admin")?.id || body.new_password.length < 8) return { data: { error: "Unauthorized or invalid password" }, error: null };
+          return { data: { success: true, username: rows.profiles.find(p=>p.id===body.user_id)?.username }, error: null };
+        }
         if (name !== "register-user") return { data: null, error: { message: "Unknown function" } };
         currentUser = { id: id(), email: "u" + Array.from(body.username).map(ch => ch.charCodeAt(0).toString(16).padStart(2, "0")).join("") + "@accounts.online-exam.invalid" };
         storedUser = currentUser;
@@ -289,6 +293,17 @@ try {
 
   stage = "admin panel and categorized sections";
   await page.locator("#adminPanel").waitFor({ state: "visible" });
+  await page.evaluate(() => window.__mockRows.profiles.push({id:"00000000-0000-4000-8000-999999999999",username:"qaparticipant",full_name:"QA Participant",role:"participant",phone:"09120000000",created_at:new Date().toISOString()}));
+  await page.locator(".admin-tabbar button").nth(2).click();
+  await page.locator("#adminUsers").getByText("qaparticipant").waitFor({state:"visible"});
+  const resetButton=page.locator("#adminUsers tr").filter({hasText:"qaparticipant"}).getByRole("button",{name:"تغییر رمز عبور"});
+  await resetButton.click();
+  await page.locator("#adminNewPassword").fill("NewPass123");
+  await page.locator("#adminConfirmPassword").fill("NewPass123");
+  await page.locator(".exam-review-modal form button[type=submit]").click();
+  await page.getByText("رمز عبور با موفقیت در حساب واقعی کاربر تغییر کرد.").waitFor({state:"visible"});
+  await page.locator(".exam-review-modal #cancelAdminPassword").waitFor({state:"detached"});
+  await page.locator(".admin-tabbar button").first().click();
   assert.ok(await page.locator("#contactFab").evaluate(el => getComputedStyle(el).display === "none"), "floating contact button is hidden in admin");
   assert.ok(await page.locator(".admin-tabbar button").count() >= 5, "admin sections grouped into tabs");
   await page.locator(".admin-tabbar button").first().click();
