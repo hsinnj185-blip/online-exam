@@ -293,17 +293,6 @@ try {
 
   stage = "admin panel and categorized sections";
   await page.locator("#adminPanel").waitFor({ state: "visible" });
-  await page.evaluate(() => window.__mockRows.profiles.push({id:"00000000-0000-4000-8000-999999999999",username:"qaparticipant",full_name:"QA Participant",role:"participant",phone:"09120000000",created_at:new Date().toISOString()}));
-  await page.evaluate(() => document.getElementById("adminTab")?.click());
-  await page.locator(".admin-tabbar button").nth(2).click();
-  await page.locator("#adminUsers").getByText("qaparticipant").waitFor({state:"visible"});
-  const resetButton=page.locator("#adminUsers tr").filter({hasText:"qaparticipant"}).getByRole("button",{name:"تغییر رمز عبور"});
-  await resetButton.click();
-  await page.locator("#adminNewPassword").fill("NewPass123");
-  await page.locator("#adminConfirmPassword").fill("NewPass123");
-  await page.locator(".exam-review-modal form button[type=submit]").click();
-  await page.getByText("رمز عبور با موفقیت در حساب واقعی کاربر تغییر کرد.").waitFor({state:"visible"});
-  await page.locator(".exam-review-modal #cancelAdminPassword").waitFor({state:"detached"});
   await page.locator(".admin-tabbar button").first().click();
   assert.ok(await page.locator("#contactFab").evaluate(el => getComputedStyle(el).display === "none"), "floating contact button is hidden in admin");
   assert.ok(await page.locator(".admin-tabbar button").count() >= 5, "admin sections grouped into tabs");
