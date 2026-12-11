@@ -869,7 +869,7 @@ async function renderAdminQuestionBank(card,examRow){
   bank.querySelector("summary span:first-child").textContent="سؤالات آزمون · "+examRow.title;
   if(keyError){const error=document.createElement("p");error.className="error";error.textContent="کلید پاسخ‌ها بارگذاری نشد: "+keyError.message;list.append(error)}
   const keys=new Map((keyRows||[]).map(k=>[k.question_id,k.correct_option_id]));
-  const promptMap=new Map();rows.forEach(q=>{const key=(q.prompt||"").replace(/\\s+/g," ").trim().toLocaleLowerCase();if(key)promptMap.set(key,(promptMap.get(key)||0)+1)});
+  const promptMap=new Map();rows.forEach(q=>{const key=(q.prompt||"").replace(/\s+/g," ").trim().toLocaleLowerCase();if(key)promptMap.set(key,(promptMap.get(key)||0)+1)});
   const duplicates=[...promptMap.entries()].filter(([,n])=>n>1);
   if(duplicates.length){const warn=document.createElement("p");warn.className="error";warn.textContent="هشدار: "+duplicates.length.toLocaleString("fa-IR")+" متن سؤال تکراری در این آزمون پیدا شد.";list.append(warn)}
   rows.forEach((q,index)=>{
