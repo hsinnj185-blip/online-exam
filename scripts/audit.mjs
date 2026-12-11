@@ -55,6 +55,8 @@ const dynamic = [
   'b.onclick=',
 ];
 for (const token of dynamic) assert.ok(html.includes(token), `Missing dynamic control handler: ${token}`);
+assert.ok(html.includes('class="exam-question-bank"') && html.includes('class="question-entry"') && html.includes('class="correctAnswer" type="radio"') && html.includes("ثبت سؤال و ادامه") && html.includes("renderAdminQuestionBank"), "single-question authoring, per-option correct selection, and collapsed per-exam question bank");
+assert.ok(html.includes("question-answer-option is-correct") && html.includes("پاسخ صحیح"), "question bank reveals four options and visually marks the correct answer");
 console.log("PASS: dynamic admin/question button handlers");
 
 assert.ok(html.includes("function normalizePhone") && html.includes("replace(/\\D/g,\"\"") , "Phone normalization and input sanitization");
@@ -86,7 +88,7 @@ assert.ok(reviewGate.includes("Attempt timer has not ended") && reviewGate.inclu
 
 assert.ok(html.includes("function renderExamQuestionTools") && html.includes("function updateExamQuestionMap") && html.includes("saveIndicator"), "Exam navigation, review markers and autosave status");
 assert.ok(html.includes("function applyFeaturePrefs") && html.includes("function featureLoadPrefs") && html.includes("runDeviceCheck"), "Personalization and device/network diagnostics");
-assert.ok(sw.includes("konkorinu-pwa-v21"), "PWA cache version is bumped for custom CAPTCHA login and signup");
+assert.ok(sw.includes("konkorinu-pwa-v25"), "PWA cache version is bumped for custom CAPTCHA login and signup");
 assert.ok(html.includes('id="loginForgotPasswordNote"') && html.includes("#loginForm .account-help-note") && (html.match(/اگر رمز عبور خود را فراموش کرده‌اید/g)||[]).length===1 && !/settingsPanel[\s\S]{0,3000}loginForgotPasswordNote/.test(html), "Forgot-password support note appears only in the login form, not settings");
 
 
