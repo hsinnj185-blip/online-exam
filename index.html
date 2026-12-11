@@ -385,6 +385,10 @@ body.dark .captcha-check input:checked+.captcha-checkmark{background:#218653;bor
 body.dark .captcha-status{background:#34463a;color:#c4d5c9}
 body.dark .captcha-status.verified{background:#183c2b;color:#9be0b5}body.dark .captcha-status.verifying{background:#493b20;color:#f5d58a}body.dark .captcha-card.is-verified .captcha-check{background:#20382a;border-color:#427d57}body.dark .captcha-card.is-verified .captcha-label{color:#9be0b5}
 @media(max-width:420px){.captcha-card{padding:12px}.captcha-head{gap:8px}}
+
+/* Compact single-question authoring and expandable exam question bank */
+.questionForm .options{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.option-editor-row{padding:12px;border:1px solid #e3d8f8;border-radius:16px;background:#ffffff80;min-width:0}.option-editor-row>input{width:100%;min-width:0}.correct-pick{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:#6846a7;font-weight:700}.correct-pick input{width:18px;height:18px;accent-color:#6f42c1}.exam-question-bank{margin-top:16px;border:1px solid #d9c9f8;border-radius:18px;background:#ffffff65;overflow:hidden}.exam-question-bank>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px;cursor:pointer;list-style:none;font-weight:900;color:#5a399c}.exam-question-bank>summary::-webkit-details-marker,.question-entry>summary::-webkit-details-marker{display:none}.exam-question-bank>summary:after{content:"＋";font-size:18px}.exam-question-bank[open]>summary:after{content:"−"}.question-bank-count{font-size:12px;color:#8067b1;font-weight:700}.exam-question-bank .qList{display:grid;gap:8px;padding:0 12px 12px}.question-entry{border:1px solid #e5daf8;border-radius:14px;background:#ffffff80;overflow:hidden}.question-entry>summary{display:flex;align-items:flex-start;gap:10px;padding:13px;cursor:pointer;list-style:none;font-weight:700}.question-entry>summary:after{content:"⌄";margin-right:auto;color:#8067b1}.question-entry[open]>summary:after{content:"⌃"}.question-entry-number{flex:none;color:#7951c9;font-size:12px}.question-entry-prompt{white-space:pre-wrap;overflow-wrap:anywhere}.question-entry-content{margin:0 10px 10px;padding:12px;display:grid;gap:12px}.question-answer-list{display:grid;gap:7px}.question-answer-option{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #e5daf8;border-radius:12px;min-width:0}.question-answer-option.is-correct{background:#e8f7ed;border-color:#8bc9a0;color:#205d36}.question-answer-label{flex:none;font-size:12px;font-weight:800}.question-answer-text{overflow-wrap:anywhere;flex:1}.correct-answer-badge{font-size:11px;white-space:nowrap;color:#20663a}.question-entry-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.question-entry-controls select{flex:1;min-width:130px}.question-entry-controls button{padding:8px 12px}.bulk-question-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bulk-question-tools select,.bulk-question-tools input{min-width:0;flex:1}body.dark .option-editor-row,body.dark .exam-question-bank,body.dark .question-entry{background:#2d2142;border-color:#4b3566}body.dark .exam-question-bank>summary{color:#e2d3ff}body.dark .question-answer-option{background:#302343;border-color:#4b3566;color:#eee5ff}body.dark .question-answer-option.is-correct{background:#173d2b;border-color:#388a5c;color:#b8f0c8}body.dark .correct-pick{color:#c6b2ef}
+@media(max-width:600px){.questionForm .options{grid-template-columns:1fr}.question-entry-controls select{flex-basis:100%}.question-entry-controls button{flex:1}.exam-question-bank>summary{padding:13px}}
 </style><script>
 window.examSupabaseReady=new Promise((resolve,reject)=>{
   const sources=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","https://unpkg.com/@supabase/supabase-js@2"];
@@ -854,6 +858,46 @@ function addBulkQuestionTools(card,examId){
   };
   wrap.append(category,points,apply);list.prepend(wrap);
 }
+async function renderAdminQuestionBank(card,examRow){
+  const list=card.querySelector(".qList"),bank=card.querySelector(".exam-question-bank");if(!list||!bank)return;
+  list.innerHTML="";
+  const {data:qs,error:qError}=await db.from("questions").select("id,prompt,category_id,sort_order,options(id,option_text,sort_order)").eq("exam_id",examRow.id).order("sort_order");
+  if(qError){list.textContent="بارگذاری سؤال‌ها ناموفق بود: "+qError.message;return}
+  const rows=qs||[],ids=rows.map(q=>q.id);
+  const {data:keyRows,error:keyError}=ids.length?await db.from("answer_keys").select("question_id,correct_option_id").in("question_id",ids):{data:[],error:null};
+  bank.querySelector(".question-bank-count").textContent=rows.length.toLocaleString("fa-IR")+" سؤال";
+  bank.querySelector("summary span:first-child").textContent="سؤالات آزمون · "+examRow.title;
+  if(keyError){const error=document.createElement("p");error.className="error";error.textContent="کلید پاسخ‌ها بارگذاری نشد: "+keyError.message;list.append(error)}
+  const keys=new Map((keyRows||[]).map(k=>[k.question_id,k.correct_option_id]));
+  const promptMap=new Map();rows.forEach(q=>{const key=(q.prompt||"").replace(/\\s+/g," ").trim().toLocaleLowerCase();if(key)promptMap.set(key,(promptMap.get(key)||0)+1)});
+  const duplicates=[...promptMap.entries()].filter(([,n])=>n>1);
+  if(duplicates.length){const warn=document.createElement("p");warn.className="error";warn.textContent="هشدار: "+duplicates.length.toLocaleString("fa-IR")+" متن سؤال تکراری در این آزمون پیدا شد.";list.append(warn)}
+  rows.forEach((q,index)=>{
+    const entry=document.createElement("details");entry.className="question-entry";
+    const summary=document.createElement("summary");const number=document.createElement("span");number.className="question-entry-number";number.textContent="سؤال "+(index+1).toLocaleString("fa-IR");
+    const prompt=document.createElement("span");prompt.className="question-entry-prompt";prompt.textContent=q.prompt||"بدون متن";summary.append(number,prompt);entry.append(summary);
+    const item=document.createElement("div");item.className="item question-entry-content";
+    const answers=document.createElement("div");answers.className="question-answer-list";
+    const correctId=keys.get(q.id);
+    [...(q.options||[])].sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).forEach((option,i)=>{
+      const answer=document.createElement("div");answer.className="question-answer-option"+(option.id===correctId?" is-correct":"");
+      const label=document.createElement("span");label.className="question-answer-label";label.textContent="گزینه "+(i+1).toLocaleString("fa-IR");
+      const value=document.createElement("span");value.className="question-answer-text";value.textContent=option.option_text||"";
+      answer.append(label,value);
+      if(option.id===correctId){const badge=document.createElement("strong");badge.className="correct-answer-badge";badge.textContent="پاسخ صحیح";answer.append(badge)}
+      answers.append(answer)
+    });
+    if(!correctId){const missing=document.createElement("p");missing.className="error";missing.textContent="پاسخ صحیح برای این سؤال ثبت نشده است.";answers.append(missing)}
+    const controls=document.createElement("div");controls.className="question-entry-controls";
+    const pick=document.createElement("input");pick.type="checkbox";pick.className="bulk-question-pick";pick.setAttribute("aria-label","انتخاب سؤال برای ویرایش گروهی");
+    const assign=document.createElement("select");const blank=new Option("انتخاب دسته‌بندی","");assign.add(blank);allCategories.forEach(cat=>assign.add(new Option(cat.name,cat.id)));assign.value=q.category_id||"";
+    const approve=document.createElement("button");approve.type="button";approve.className="alt";approve.textContent="ثبت دسته";approve.onclick=async()=>{const {error}=await db.from("questions").update({category_id:assign.value||null}).eq("id",q.id);if(error)alert(error.message);else{alert("دسته‌بندی سؤال ذخیره شد.");await adminLoad()}};
+    const del=document.createElement("button");del.type="button";del.className="red";del.textContent="حذف";del.dataset.questionId=q.id;
+    del.onclick=async()=>{const {count,error}=await db.from("exam_attempts").select("id",{count:"exact",head:true}).eq("exam_id",examRow.id);if(error){alert(error.message);return}if(count>0){alert("این آزمون سابقه دارد؛ حذف سؤال می‌تواند نمره‌ها را تغییر دهد، بنابراین مسدود شد.");return}if(await showAdminConfirm("حذف سؤال","آیا از حذف این سؤال مطمئنی؟","trash")){const {error}=await db.from("questions").delete().eq("id",q.id);if(error)alert(error.message);else await renderAdminQuestionBank(card,examRow)}};
+    controls.append(pick,assign,approve,del);item.append(answers,controls);entry.append(item);list.append(entry)
+  });
+  addBulkQuestionTools(card,examRow.id)
+}
 async function publishDueExams(){
   if(profile?.role!=="admin")return;
   const {data,error}=await db.from("exams").select("id,publish_at,published,archived").eq("published",false);
@@ -893,12 +937,12 @@ async function adminLoad(){
   const {data:liveRows}=await db.from("exam_attempts").select("exam_id,user_id,last_seen_at").eq("status","in_progress").gte("last_seen_at",new Date(Date.now()-75000).toISOString());
   const attendanceMap=new Map();(liveRows||[]).forEach(row=>{if(!row.user_id)return;let set=attendanceMap.get(row.exam_id);if(!set){set=new Set();attendanceMap.set(row.exam_id,set)}set.add(row.user_id)});
   for(const x of exams||[]){
-    let d=document.createElement("div");d.className="item admin-exam-item";d.dataset.examTitle=x.title||"";d.dataset.examStatus=x.emergency_locked?"locked":(x.published?"published":"draft");
-    d.innerHTML='<div class="row"><div><h3></h3><span class="muted"></span></div><div class="row"><button class="alt publish"></button><button class="alt archive">انتقال به آرشیو</button><button class="red delete">حذف</button><button class="alt add">افزودن سؤال</button></div></div><form class="categoryAssign"><div class="row"><select class="examCategorySelect" required><option value="">انتخاب دسته</option></select><button type="submit">افزودن دسته به آزمون</button></div></form><form class="questionForm hidden"><div class="field"><label>متن سؤال</label><textarea required></textarea></div><div class="field"><label>دسته‌بندی سؤال</label><select class="questionCategory"><option value="">بدون دسته‌بندی (بانک سؤال)</option></select></div><div class="grid options"></div><div class="field"><label>گزینه صحیح</label><select class="correctAnswer" required><option value="0">گزینه ۱</option><option value="1">گزینه ۲</option><option value="2">گزینه ۳</option><option value="3">گزینه ۴</option></select></div><button type="submit">ذخیره سؤال</button></form><div class="qList"></div>';
+    let d=document.createElement("div");d.className="item admin-exam-item";d.dataset.examId=x.id;d.dataset.examTitle=x.title||"";d.dataset.examStatus=x.emergency_locked?"locked":(x.published?"published":"draft");
+    d.innerHTML='<div class="row"><div><h3></h3><span class="muted"></span></div><div class="row"><button class="alt publish"></button><button class="alt archive">انتقال به آرشیو</button><button class="red delete">حذف</button><button class="alt add">افزودن سؤال</button></div></div><form class="categoryAssign"><div class="row"><select class="examCategorySelect" required><option value="">انتخاب دسته</option></select><button type="submit">افزودن دسته به آزمون</button></div></form><form class="questionForm hidden"><div class="field"><label>متن سؤال</label><textarea required></textarea></div><div class="field"><label>دسته‌بندی سؤال</label><select class="questionCategory"><option value="">بدون دسته‌بندی (بانک سؤال)</option></select></div><div class="grid options"></div><button type="submit">ثبت سؤال و ادامه</button></form><details class="exam-question-bank"><summary><span>سؤالات آزمون</span><span class="question-bank-count">۰ سؤال</span></summary><div class="qList"></div></details>';
     d.querySelector("h3").textContent=x.title;
     d.querySelector(".muted").textContent=x.duration_minutes+" دقیقه برای کل آزمون · "+(x.published?"منتشر":"پیش‌نویس")+" · شروع: "+faDateTime(x.starts_at)+" · پایان: "+faDateTime(x.ends_at);
     const attendance=document.createElement("div");attendance.className="attendance-live";attendance.dataset.examId=x.id;attendance.innerHTML="<div><span class=\"attendance-pulse\"></span>داوطلب حاضر در این آزمون<small>حضور فعال · به‌روزرسانی لحظه‌ای</small></div><strong></strong>";attendance.querySelector("strong").textContent=(attendanceMap.get(x.id)?.size||0).toLocaleString("fa-IR");d.querySelector("h3").parentElement.parentElement.insertAdjacentElement("afterend",attendance);
-    d.querySelector(".options").innerHTML=[1,2,3,4].map(i=>'<div class="field"><label>گزینه '+i+'</label><input required></div>').join("");
+    d.querySelector(".options").innerHTML=[1,2,3,4].map(i=>'<div class="field option-editor-row"><label for="questionOption'+i+'-'+x.id+'">گزینه '+i+'</label><input id="questionOption'+i+'-'+x.id+'" class="question-option-input" required maxlength="1000" autocomplete="off"><label class="correct-pick"><input class="correctAnswer" type="radio" name="correctAnswer-'+x.id+'" value="'+(i-1)+'" required><span>پاسخ صحیح</span></label></div>').join("");
     const qcat=d.querySelector(".questionCategory"),ecat=d.querySelector(".examCategorySelect");
     allCategories.forEach(cat=>{let o=document.createElement("option");o.value=cat.id;o.textContent=cat.name;qcat.appendChild(o);o=document.createElement("option");o.value=cat.id;o.textContent=cat.name;ecat.appendChild(o)});
     d.querySelector(".categoryAssign").onsubmit=async ev=>{ev.preventDefault();const categoryId=ecat.value,duration=Number(x.duration_minutes);if(!categoryId)return;const {error}=await db.from("exam_category_settings").upsert({exam_id:x.id,category_id:categoryId,duration_minutes:duration},{onConflict:"exam_id,category_id"});if(error){alert(error.message);return}alert("دسته‌بندی به آزمون اضافه شد؛ مدت زمان از تایمر کل آزمون گرفته می‌شود.");await adminLoad();await listExams()};
@@ -934,34 +978,29 @@ async function adminLoad(){
     };
     d.querySelector(".questionForm").onsubmit=async e=>{
       e.preventDefault();
-      let {data:q,error}=await db.from("questions").insert({exam_id:x.id,category_id:d.querySelector(".questionCategory").value||null,prompt:d.querySelector("textarea").value.trim(),points:1,sort_order:Date.now()%1000000}).select().single();
-      if(error){alert(error.message);return}
-      let texts=[...d.querySelectorAll(".options input")].map(i=>i.value.trim());
-      let {data:opts,error:oe}=await db.from("options").insert(texts.map((option_text,i)=>({question_id:q.id,option_text,sort_order:i}))).select();
-      if(oe||!opts||opts.length!==4){await db.from("questions").delete().eq("id",q.id);alert(oe?.message||"ذخیره گزینه‌ها کامل نشد.");return}
-      const correctAnswerSelect=d.querySelector(".correctAnswer");
-      const correctIndex=Number(correctAnswerSelect?.value);
-      const correctOption=opts.find(option=>Number(option.sort_order)===correctIndex)?.id;
-      if(!correctAnswerSelect||!Number.isInteger(correctIndex)||correctIndex<0||correctIndex>3||!correctOption){await db.from("questions").delete().eq("id",q.id);alert("گزینه صحیح انتخاب نشده.");return}
-      let {error:ke}=await db.from("answer_keys").insert({question_id:q.id,correct_option_id:correctOption});
-      if(ke){await db.from("questions").delete().eq("id",q.id);alert(ke.message);return}
-      alert("سؤال اضافه شد");await adminLoad()
+      const form=e.currentTarget,prompt=form.querySelector("textarea").value.trim();
+      const texts=[...form.querySelectorAll(".options input.question-option-input")].map(i=>i.value.trim());
+      const correctIndex=Number(form.querySelector(".correctAnswer:checked")?.value);
+      if(!prompt||texts.length!==4||texts.some(v=>!v)||!Number.isInteger(correctIndex)||correctIndex<0||correctIndex>3){alert("متن سؤال، هر چهار گزینه و پاسخ صحیح را کامل کن.");return}
+      const submit=form.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent="در حال ذخیره…";
+      try{
+        const {data:q,error}=await db.from("questions").insert({exam_id:x.id,category_id:form.querySelector(".questionCategory").value||null,prompt,points:1,sort_order:Date.now()}).select().single();
+        if(error||!q)throw new Error(error?.message||"ذخیره سؤال انجام نشد.");
+        const {data:opts,error:oe}=await db.from("options").insert(texts.map((option_text,i)=>({question_id:q.id,option_text,sort_order:i}))).select();
+        if(oe||!opts||opts.length!==4){await db.from("questions").delete().eq("id",q.id);throw new Error(oe?.message||"ذخیره هر چهار گزینه کامل نشد.")}
+        const correctOption=opts.find(option=>Number(option.sort_order)===correctIndex)?.id;
+        if(!correctOption){await db.from("questions").delete().eq("id",q.id);throw new Error("گزینه صحیح انتخاب‌شده پیدا نشد.")}
+        const {error:ke}=await db.from("answer_keys").insert({question_id:q.id,correct_option_id:correctOption});
+        if(ke){await db.from("questions").delete().eq("id",q.id);throw new Error(ke.message)}
+        const keptCategory=form.querySelector(".questionCategory").value;
+        form.reset();form.querySelector(".questionCategory").value=keptCategory;
+        await renderAdminQuestionBank(d,x);
+        form.querySelector("textarea").focus();
+        const status=document.createElement("p");status.className="good question-save-status";status.textContent="سؤال با موفقیت ثبت شد؛ می‌توانی سؤال بعدی را وارد کنی.";form.appendChild(status);setTimeout(()=>status.remove(),2600);
+      }catch(err){alert("ثبت سؤال ناموفق بود: "+(err.message||String(err)))}
+      finally{submit.disabled=false;submit.textContent="ثبت سؤال و ادامه"}
     };
-    let {data:qs,error:qError}=await db.from("questions").select("id,prompt,category_id").eq("exam_id",x.id).order("sort_order");
-    if(qError){d.querySelector(".qList").textContent=qError.message}
-    const promptMap=new Map();(qs||[]).forEach(q=>{const key=(q.prompt||"").replace(/\s+/g," ").trim().toLocaleLowerCase();if(key)promptMap.set(key,(promptMap.get(key)||0)+1)});const duplicates=[...promptMap.entries()].filter(([,n])=>n>1);if(duplicates.length){const warn=document.createElement("p");warn.className="error";warn.textContent="هشدار: "+duplicates.length.toLocaleString("fa-IR")+" متن سؤال تکراری در این آزمون پیدا شد.";d.querySelector(".qList").append(warn)}
-    (qs||[]).forEach(q=>{
-      let item=document.createElement("div");item.className="item row";
-      let txt=document.createElement("span");txt.textContent=q.prompt;const assign=document.createElement("select");const blank=document.createElement("option");blank.value="";blank.textContent="تأیید / انتخاب دسته";assign.appendChild(blank);allCategories.forEach(cat=>{const op=document.createElement("option");op.value=cat.id;op.textContent=cat.name;assign.appendChild(op)});assign.value=q.category_id||"";const approve=document.createElement("button");approve.className="alt";approve.textContent="ثبت دسته";approve.onclick=async()=>{const {error}=await db.from("questions").update({category_id:assign.value||null}).eq("id",q.id);if(error)alert(error.message);else{alert("دسته‌بندی سؤال تأیید شد.");await adminLoad()}};
-      let b=document.createElement("button");b.className="red";b.textContent="حذف";
-      b.onclick=async()=>{
-        let {count,error:ce}=await db.from("exam_attempts").select("id",{count:"exact",head:true}).eq("exam_id",x.id);
-        if(ce){alert(ce.message);return}
-        if(count>0){alert("این آزمون سابقه دارد؛ حذف سؤال می‌تواند نمره‌ها را تغییر دهد، بنابراین مسدود شد.");return}
-        if(await showAdminConfirm("حذف سؤال","آیا از حذف این سؤال مطمئنی؟","trash")){let {error}=await db.from("questions").delete().eq("id",q.id);if(error)alert(error.message);else await adminLoad()}
-      };
-      const pick=document.createElement("input");pick.type="checkbox";pick.className="bulk-question-pick";pick.setAttribute("aria-label","انتخاب سؤال برای ویرایش گروهی");b.dataset.questionId=q.id;item.append(pick,txt,assign,approve,b);d.querySelector(".qList").appendChild(item)
-    });
+    await renderAdminQuestionBank(d,x);
     addBulkQuestionTools(d,x.id);await renderExamAdvancedControls(d,x);root.appendChild(d)
   }
   let {data:all,error:ae}=await db.from("exam_attempts").select("id,score,max_score,status,started_at,category_results,exams(title),profiles(username,full_name)").order("started_at",{ascending:false}).limit(100);
