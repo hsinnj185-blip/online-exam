@@ -452,7 +452,7 @@ try {
   const questionForm = page.locator("#adminExams .questionForm").first();
   await questionForm.locator("textarea").fill("Which option is correct?");
   await questionForm.locator(".questionCategory").selectOption({ index: 1 });
-  const optionInputs = questionForm.locator(".options input");
+  const optionInputs = questionForm.locator(".options input.question-option-input");
   await optionInputs.nth(0).fill("Correct");
   await optionInputs.nth(1).fill("Wrong 1");
   await optionInputs.nth(2).fill("Wrong 2");
