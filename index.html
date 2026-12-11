@@ -984,7 +984,7 @@ async function adminLoad(){
       if(!prompt||texts.length!==4||texts.some(v=>!v)||!Number.isInteger(correctIndex)||correctIndex<0||correctIndex>3){alert("متن سؤال، هر چهار گزینه و پاسخ صحیح را کامل کن.");return}
       const submit=form.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent="در حال ذخیره…";
       try{
-        const {data:q,error}=await db.from("questions").insert({exam_id:x.id,category_id:form.querySelector(".questionCategory").value||null,prompt,points:1,sort_order:Date.now()}).select().single();
+        const {data:q,error}=await db.from("questions").insert({exam_id:x.id,category_id:form.querySelector(".questionCategory").value||null,prompt,points:1,sort_order:Date.now()%1000000}).select().single();
         if(error||!q)throw new Error(error?.message||"ذخیره سؤال انجام نشد.");
         const {data:opts,error:oe}=await db.from("options").insert(texts.map((option_text,i)=>({question_id:q.id,option_text,sort_order:i}))).select();
         if(oe||!opts||opts.length!==4){await db.from("questions").delete().eq("id",q.id);throw new Error(oe?.message||"ذخیره هر چهار گزینه کامل نشد.")}
