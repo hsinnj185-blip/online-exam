@@ -55,8 +55,8 @@ const dynamic = [
   'b.onclick=',
 ];
 for (const token of dynamic) assert.ok(html.includes(token), `Missing dynamic control handler: ${token}`);
-assert.ok(html.includes('class="exam-question-bank"') && html.includes('class="question-entry"') && html.includes('class="correctAnswer"') && html.includes("ثبت سؤال و ادامه") && html.includes("renderAdminQuestionBank"), "single-question authoring, per-option correct selection, and collapsed per-exam question bank");
-assert.ok(html.includes("question-answer-option is-correct") && html.includes("پاسخ صحیح"), "question bank reveals four options and visually marks the correct answer");
+assert.ok(html.includes('class="exam-question-bank"') && html.includes('class="correctAnswer"') && html.includes("entry.className=\"question-entry\"") && html.includes('answer.className="question-answer-option"') && html.includes("ثبت سؤال و ادامه") && html.includes("renderAdminQuestionBank"), "single-question authoring, per-option correct selection, and collapsed per-exam question bank");
+assert.ok(html.includes('option.id===correctId?" is-correct":"') && html.includes("پاسخ صحیح"), "question bank reveals four options and visually marks the correct answer");
 console.log("PASS: dynamic admin/question button handlers");
 
 assert.ok(html.includes("function normalizePhone") && html.includes("replace(/\\D/g,\"\"") , "Phone normalization and input sanitization");
