@@ -43,9 +43,6 @@ BEGIN
 END;
 $function$;
 
-DROP TRIGGER IF EXISTS prevent_question_delete_with_exam_attempts
-  ON public.questions;
-
 CREATE TRIGGER prevent_question_delete_with_exam_attempts
 BEFORE DELETE ON public.questions
 FOR EACH ROW
@@ -125,9 +122,6 @@ BEGIN
   RETURN NEW;
 END;
 $function$;
-
-DROP TRIGGER IF EXISTS zz_exam_attempts_question_ids_guard
-  ON public.exam_attempts;
 
 CREATE TRIGGER zz_exam_attempts_question_ids_guard
 BEFORE INSERT OR UPDATE OF exam_id, question_ids
