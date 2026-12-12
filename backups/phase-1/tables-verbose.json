@@ -1,0 +1,1284 @@
+{
+  "source_project": "gcpdxwbjtrfosadtxeod",
+  "tables": [
+    {
+      "name": "public.profiles",
+      "rls_enabled": true,
+      "rows": 3,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "full_name",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "''::text"
+        },
+        {
+          "name": "role",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "'participant'::text",
+          "check": "role = ANY (ARRAY['participant'::text, 'admin'::text])"
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        },
+        {
+          "name": "username",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ],
+          "check": "username IS NULL OR username ~ '^[a-z0-9._-]{3,24}$'::text"
+        },
+        {
+          "name": "phone",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ],
+          "check": "phone IS NULL OR phone ~ '^(09[0-9]{9}|\\+989[0-9]{9})$'::text"
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "profiles_id_fkey",
+          "source_table": "public.profiles",
+          "source_columns": [
+            "id"
+          ],
+          "target_table": "auth.users",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "exam_attempts_user_id_fkey",
+          "source_table": "public.exam_attempts",
+          "source_columns": [
+            "user_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "exam_allowed_users_user_id_fkey",
+          "source_table": "public.exam_allowed_users",
+          "source_columns": [
+            "user_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "exam_activity_logs_actor_id_fkey",
+          "source_table": "public.exam_activity_logs",
+          "source_columns": [
+            "actor_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.exams",
+      "rls_enabled": true,
+      "rows": 0,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "title",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "description",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "''::text"
+        },
+        {
+          "name": "duration_minutes",
+          "data_type": "integer",
+          "format": "int4",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "30",
+          "check": "duration_minutes >= 1 AND duration_minutes <= 600"
+        },
+        {
+          "name": "published",
+          "data_type": "boolean",
+          "format": "bool",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "false"
+        },
+        {
+          "name": "created_by",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        },
+        {
+          "name": "starts_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "ends_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "archived",
+          "data_type": "boolean",
+          "format": "bool",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "false"
+        },
+        {
+          "name": "archived_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "emergency_locked",
+          "data_type": "boolean",
+          "format": "bool",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "false"
+        },
+        {
+          "name": "private_exam",
+          "data_type": "boolean",
+          "format": "bool",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "false"
+        },
+        {
+          "name": "participant_limit",
+          "data_type": "integer",
+          "format": "int4",
+          "options": [
+            "nullable",
+            "updatable"
+          ],
+          "check": "participant_limit IS NULL OR participant_limit >= 1 AND participant_limit <= 100000"
+        },
+        {
+          "name": "time_extension_minutes",
+          "data_type": "integer",
+          "format": "int4",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "0",
+          "check": "time_extension_minutes >= 0 AND time_extension_minutes <= 600"
+        },
+        {
+          "name": "show_correct_answers_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "question_limit",
+          "data_type": "integer",
+          "format": "int4",
+          "options": [
+            "nullable",
+            "updatable"
+          ],
+          "check": "question_limit IS NULL OR question_limit >= 1 AND question_limit <= 10000"
+        },
+        {
+          "name": "randomize_questions",
+          "data_type": "boolean",
+          "format": "bool",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "false"
+        },
+        {
+          "name": "randomize_options",
+          "data_type": "boolean",
+          "format": "bool",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "false"
+        },
+        {
+          "name": "publish_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "exam_allowed_users_exam_id_fkey",
+          "source_table": "public.exam_allowed_users",
+          "source_columns": [
+            "exam_id"
+          ],
+          "target_table": "public.exams",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "exam_activity_logs_exam_id_fkey",
+          "source_table": "public.exam_activity_logs",
+          "source_columns": [
+            "exam_id"
+          ],
+          "target_table": "public.exams",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "exams_created_by_fkey",
+          "source_table": "public.exams",
+          "source_columns": [
+            "created_by"
+          ],
+          "target_table": "auth.users",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "exam_category_settings_exam_id_fkey",
+          "source_table": "public.exam_category_settings",
+          "source_columns": [
+            "exam_id"
+          ],
+          "target_table": "public.exams",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "exam_attempts_exam_id_fkey",
+          "source_table": "public.exam_attempts",
+          "source_columns": [
+            "exam_id"
+          ],
+          "target_table": "public.exams",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "questions_exam_id_fkey",
+          "source_table": "public.questions",
+          "source_columns": [
+            "exam_id"
+          ],
+          "target_table": "public.exams",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.questions",
+      "rls_enabled": true,
+      "rows": 0,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "exam_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "prompt",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "points",
+          "data_type": "numeric",
+          "format": "numeric",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "1",
+          "check": "points > 0::numeric"
+        },
+        {
+          "name": "sort_order",
+          "data_type": "integer",
+          "format": "int4",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "0"
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        },
+        {
+          "name": "category_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "options_question_id_fkey",
+          "source_table": "public.options",
+          "source_columns": [
+            "question_id"
+          ],
+          "target_table": "public.questions",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "attempt_answers_question_id_fkey",
+          "source_table": "public.attempt_answers",
+          "source_columns": [
+            "question_id"
+          ],
+          "target_table": "public.questions",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "questions_category_id_fkey",
+          "source_table": "public.questions",
+          "source_columns": [
+            "category_id"
+          ],
+          "target_table": "public.exam_categories",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "questions_exam_id_fkey",
+          "source_table": "public.questions",
+          "source_columns": [
+            "exam_id"
+          ],
+          "target_table": "public.exams",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "answer_keys_question_id_fkey",
+          "source_table": "public.answer_keys",
+          "source_columns": [
+            "question_id"
+          ],
+          "target_table": "public.questions",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.options",
+      "rls_enabled": true,
+      "rows": 0,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "question_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "option_text",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "sort_order",
+          "data_type": "integer",
+          "format": "int4",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "0"
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "answer_keys_correct_option_id_fkey",
+          "source_table": "public.answer_keys",
+          "source_columns": [
+            "correct_option_id"
+          ],
+          "target_table": "public.options",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "options_question_id_fkey",
+          "source_table": "public.options",
+          "source_columns": [
+            "question_id"
+          ],
+          "target_table": "public.questions",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "attempt_answers_selected_option_id_fkey",
+          "source_table": "public.attempt_answers",
+          "source_columns": [
+            "selected_option_id"
+          ],
+          "target_table": "public.options",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.answer_keys",
+      "rls_enabled": true,
+      "rows": 0,
+      "columns": [
+        {
+          "name": "question_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "correct_option_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        }
+      ],
+      "primary_keys": [
+        "question_id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "answer_keys_question_id_fkey",
+          "source_table": "public.answer_keys",
+          "source_columns": [
+            "question_id"
+          ],
+          "target_table": "public.questions",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "answer_keys_correct_option_id_fkey",
+          "source_table": "public.answer_keys",
+          "source_columns": [
+            "correct_option_id"
+          ],
+          "target_table": "public.options",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.exam_attempts",
+      "rls_enabled": true,
+      "rows": 0,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "exam_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "user_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "started_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        },
+        {
+          "name": "submitted_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "score",
+          "data_type": "numeric",
+          "format": "numeric",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "max_score",
+          "data_type": "numeric",
+          "format": "numeric",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "status",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "'in_progress'::text",
+          "check": "status = ANY (ARRAY['in_progress'::text, 'submitted'::text])"
+        },
+        {
+          "name": "category_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "last_seen_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        },
+        {
+          "name": "category_results",
+          "data_type": "jsonb",
+          "format": "jsonb",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "'[]'::jsonb"
+        },
+        {
+          "name": "question_ids",
+          "data_type": "ARRAY",
+          "format": "_uuid",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "'{}'::uuid[]"
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "attempt_answers_attempt_id_fkey",
+          "source_table": "public.attempt_answers",
+          "source_columns": [
+            "attempt_id"
+          ],
+          "target_table": "public.exam_attempts",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "exam_attempts_exam_id_fkey",
+          "source_table": "public.exam_attempts",
+          "source_columns": [
+            "exam_id"
+          ],
+          "target_table": "public.exams",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "exam_attempts_user_id_fkey",
+          "source_table": "public.exam_attempts",
+          "source_columns": [
+            "user_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "exam_attempts_category_id_fkey",
+          "source_table": "public.exam_attempts",
+          "source_columns": [
+            "category_id"
+          ],
+          "target_table": "public.exam_categories",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "exam_activity_logs_attempt_id_fkey",
+          "source_table": "public.exam_activity_logs",
+          "source_columns": [
+            "attempt_id"
+          ],
+          "target_table": "public.exam_attempts",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.attempt_answers",
+      "rls_enabled": true,
+      "rows": 0,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "attempt_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "question_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "selected_option_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "attempt_answers_question_id_fkey",
+          "source_table": "public.attempt_answers",
+          "source_columns": [
+            "question_id"
+          ],
+          "target_table": "public.questions",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "attempt_answers_selected_option_id_fkey",
+          "source_table": "public.attempt_answers",
+          "source_columns": [
+            "selected_option_id"
+          ],
+          "target_table": "public.options",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "attempt_answers_attempt_id_fkey",
+          "source_table": "public.attempt_answers",
+          "source_columns": [
+            "attempt_id"
+          ],
+          "target_table": "public.exam_attempts",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.app_settings",
+      "rls_enabled": true,
+      "rows": 1,
+      "columns": [
+        {
+          "name": "key",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "value",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "''::text"
+        },
+        {
+          "name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        },
+        {
+          "name": "updated_by",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        }
+      ],
+      "primary_keys": [
+        "key"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "app_settings_updated_by_fkey",
+          "source_table": "public.app_settings",
+          "source_columns": [
+            "updated_by"
+          ],
+          "target_table": "auth.users",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.exam_categories",
+      "rls_enabled": true,
+      "rows": 0,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "name",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable",
+            "unique"
+          ]
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "exam_category_settings_category_id_fkey",
+          "source_table": "public.exam_category_settings",
+          "source_columns": [
+            "category_id"
+          ],
+          "target_table": "public.exam_categories",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "exam_attempts_category_id_fkey",
+          "source_table": "public.exam_attempts",
+          "source_columns": [
+            "category_id"
+          ],
+          "target_table": "public.exam_categories",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "questions_category_id_fkey",
+          "source_table": "public.questions",
+          "source_columns": [
+            "category_id"
+          ],
+          "target_table": "public.exam_categories",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.exam_category_settings",
+      "rls_enabled": true,
+      "rows": 0,
+      "columns": [
+        {
+          "name": "exam_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "category_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "duration_minutes",
+          "data_type": "integer",
+          "format": "int4",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "30",
+          "check": "duration_minutes >= 1 AND duration_minutes <= 600"
+        }
+      ],
+      "primary_keys": [
+        "exam_id",
+        "category_id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "exam_category_settings_category_id_fkey",
+          "source_table": "public.exam_category_settings",
+          "source_columns": [
+            "category_id"
+          ],
+          "target_table": "public.exam_categories",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "exam_category_settings_exam_id_fkey",
+          "source_table": "public.exam_category_settings",
+          "source_columns": [
+            "exam_id"
+          ],
+          "target_table": "public.exams",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.exam_allowed_users",
+      "rls_enabled": true,
+      "rows": 0,
+      "columns": [
+        {
+          "name": "exam_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "user_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        }
+      ],
+      "primary_keys": [
+        "exam_id",
+        "user_id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "exam_allowed_users_exam_id_fkey",
+          "source_table": "public.exam_allowed_users",
+          "source_columns": [
+            "exam_id"
+          ],
+          "target_table": "public.exams",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "exam_allowed_users_user_id_fkey",
+          "source_table": "public.exam_allowed_users",
+          "source_columns": [
+            "user_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.exam_activity_logs",
+      "rls_enabled": true,
+      "rows": 13,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "bigint",
+          "format": "int8",
+          "options": [
+            "identity",
+            "updatable"
+          ],
+          "identity_generation": "ALWAYS"
+        },
+        {
+          "name": "actor_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "exam_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "attempt_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "event_type",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ],
+          "check": "event_type = ANY (ARRAY['login'::text, 'logout'::text, 'exam_started'::text, 'exam_submitted'::text, 'heartbeat'::text, 'exam_locked'::text, 'exam_unlocked'::text, 'time_extended'::text, 'settings_changed'::text, 'publication_changed'::text, 'backup_created'::text, 'backup_restored'::text, 'admin_password_reset'::text])"
+        },
+        {
+          "name": "metadata",
+          "data_type": "jsonb",
+          "format": "jsonb",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "'{}'::jsonb"
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "exam_activity_logs_attempt_id_fkey",
+          "source_table": "public.exam_activity_logs",
+          "source_columns": [
+            "attempt_id"
+          ],
+          "target_table": "public.exam_attempts",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "exam_activity_logs_actor_id_fkey",
+          "source_table": "public.exam_activity_logs",
+          "source_columns": [
+            "actor_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "exam_activity_logs_exam_id_fkey",
+          "source_table": "public.exam_activity_logs",
+          "source_columns": [
+            "exam_id"
+          ],
+          "target_table": "public.exams",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "private.username_reservations",
+      "rls_enabled": true,
+      "rows": 3,
+      "columns": [
+        {
+          "name": "username",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "first_user_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "reserved_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        }
+      ],
+      "primary_keys": [
+        "username"
+      ]
+    }
+  ]
+}

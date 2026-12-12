@@ -1,0 +1,205 @@
+{
+  "source_project": "gcpdxwbjtrfosadtxeod",
+  "migrations": [
+    {
+      "version": "20261209100929",
+      "name": "initial_online_exam_schema"
+    },
+    {
+      "version": "20261209101120",
+      "name": "secure_profiles_and_attempt_start"
+    },
+    {
+      "version": "20261209103638",
+      "name": "link_attempts_to_profiles"
+    },
+    {
+      "version": "20261209104809",
+      "name": "username_only_auth_profiles"
+    },
+    {
+      "version": "20261209104901",
+      "name": "restrict_trigger_function_rpc_access"
+    },
+    {
+      "version": "20261209110209",
+      "name": "atomic_exam_submission_and_indexes"
+    },
+    {
+      "version": "20261209110347",
+      "name": "profile_phone_and_support_settings"
+    },
+    {
+      "version": "20261209110404",
+      "name": "optimize_rls_policy_initplans"
+    },
+    {
+      "version": "20261209110522",
+      "name": "move_policy_helpers_to_private_schema"
+    },
+    {
+      "version": "20261209120030",
+      "name": "secure_username_availability_check"
+    },
+    {
+      "version": "20261209120253",
+      "name": "grant_service_role_profile_upsert"
+    },
+    {
+      "version": "20261209125301",
+      "name": "exam_categories_schedule_negative_scoring"
+    },
+    {
+      "version": "20261209154048",
+      "name": "konkorinu_exam_attendance_presence"
+    },
+    {
+      "version": "20261209162847",
+      "name": "global_exam_timer_and_category_results"
+    },
+    {
+      "version": "20261209180424",
+      "name": "exam_access_window_enforcement"
+    },
+    {
+      "version": "20261209181347",
+      "name": "grant_exam_categories_table_privileges"
+    },
+    {
+      "version": "20261209183950",
+      "name": "grant_exam_category_settings_table_privileges"
+    },
+    {
+      "version": "20261209184716",
+      "name": "allow_secure_service_role_exam_grading"
+    },
+    {
+      "version": "20261209185250",
+      "name": "allow_definer_exam_grading_trigger"
+    },
+    {
+      "version": "20261209190239",
+      "name": "enforce_one_attempt_per_exam"
+    },
+    {
+      "version": "20261209190254",
+      "name": "grade_selected_exam_categories_and_timeout"
+    },
+    {
+      "version": "20261209190338",
+      "name": "allow_existing_attempt_to_finish_after_window"
+    },
+    {
+      "version": "20261209190408",
+      "name": "validate_attempt_owner_in_one_attempt_trigger"
+    },
+    {
+      "version": "20261209190502",
+      "name": "preserve_exam_started_at_on_updates"
+    },
+    {
+      "version": "20261209192749",
+      "name": "exam_controls_capacity_privacy_and_activity_logs"
+    },
+    {
+      "version": "20261209192813",
+      "name": "include_admin_time_extensions_in_exam_grading"
+    },
+    {
+      "version": "20261209193026",
+      "name": "restrict_private_exams_and_gate_answer_key_review"
+    },
+    {
+      "version": "20261209193410",
+      "name": "grade_randomized_question_sets_and_full_max_score"
+    },
+    {
+      "version": "20261209193511",
+      "name": "allow_admin_backup_audit_events"
+    },
+    {
+      "version": "20261209193540",
+      "name": "optimize_exam_control_rls_and_indexes"
+    },
+    {
+      "version": "20261209193729",
+      "name": "persist_question_order_on_exam_attempts"
+    },
+    {
+      "version": "20261209193958",
+      "name": "server_scheduled_exam_publication"
+    },
+    {
+      "version": "20261209194129",
+      "name": "enforce_private_exam_access_on_question_data"
+    },
+    {
+      "version": "20261209194939",
+      "name": "limit_answer_review_to_selected_questions"
+    },
+    {
+      "version": "20261209195013",
+      "name": "allow_active_attempts_to_finish_after_exam_window"
+    },
+    {
+      "version": "20261209195041",
+      "name": "preserve_active_attempts_during_emergency_lock_and_window_close"
+    },
+    {
+      "version": "20261210093214",
+      "name": "protect_administrator_accounts"
+    },
+    {
+      "version": "20261210093231",
+      "name": "protect_administrator_accounts"
+    },
+    {
+      "version": "20261210095447",
+      "name": "restrict_username_availability_rpc"
+    },
+    {
+      "version": "20261210104609",
+      "name": "secure_usernames_and_admin_exam_delete"
+    },
+    {
+      "version": "20261210120442",
+      "name": "gate_answer_review_until_attempt_timer_ends"
+    },
+    {
+      "version": "20261210122801",
+      "name": "attempt_resume_review_and_auto_submit_hardening"
+    },
+    {
+      "version": "20261210123334",
+      "name": "wrap_public_definer_rpcs_and_private_policy"
+    },
+    {
+      "version": "20261210123629",
+      "name": "revoke_non_rls_table_privileges_from_end_users"
+    },
+    {
+      "version": "20261210123928",
+      "name": "restrict_client_activity_log_events"
+    },
+    {
+      "version": "20261210124149",
+      "name": "enforce_server_selected_question_sets_and_attempt_resume"
+    },
+    {
+      "version": "20261210124244",
+      "name": "restrict_question_reads_to_assigned_attempt_after_start"
+    },
+    {
+      "version": "20261210124341",
+      "name": "hide_question_bank_before_attempt_and_count_securely"
+    },
+    {
+      "version": "20261210124503",
+      "name": "require_four_options_for_scheduled_exam_publication"
+    },
+    {
+      "version": "20261210124821",
+      "name": "secure_attempt_trigger_server_question_selection"
+    }
+  ]
+}

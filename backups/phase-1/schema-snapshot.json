@@ -1,0 +1,2912 @@
+{
+  "captured_at": "2026-12-12T08:19:53.867682+00:00",
+  "source_project": "gcpdxwbjtrfosadtxeod",
+  "snapshot": {
+    "views": null,
+    "tables": [
+      {
+        "table": "options",
+        "schema": "public",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "default": "gen_random_uuid()",
+            "not_null": true
+          },
+          {
+            "name": "question_id",
+            "type": "uuid",
+            "default": null,
+            "not_null": true
+          },
+          {
+            "name": "option_text",
+            "type": "text",
+            "default": null,
+            "not_null": true
+          },
+          {
+            "name": "sort_order",
+            "type": "integer",
+            "default": "0",
+            "not_null": true
+          }
+        ],
+        "force_rls": false,
+        "rls_enabled": true
+      },
+      {
+        "table": "answer_keys",
+        "schema": "public",
+        "columns": [
+          {
+            "name": "question_id",
+            "type": "uuid",
+            "default": null,
+            "not_null": true
+          },
+          {
+            "name": "correct_option_id",
+            "type": "uuid",
+            "default": null,
+            "not_null": true
+          }
+        ],
+        "force_rls": false,
+        "rls_enabled": true
+      },
+      {
+        "table": "attempt_answers",
+        "schema": "public",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "default": "gen_random_uuid()",
+            "not_null": true
+          },
+          {
+            "name": "attempt_id",
+            "type": "uuid",
+            "default": null,
+            "not_null": true
+          },
+          {
+            "name": "question_id",
+            "type": "uuid",
+            "default": null,
+            "not_null": true
+          },
+          {
+            "name": "selected_option_id",
+            "type": "uuid",
+            "default": null,
+            "not_null": false
+          }
+        ],
+        "force_rls": false,
+        "rls_enabled": true
+      },
+      {
+        "table": "app_settings",
+        "schema": "public",
+        "columns": [
+          {
+            "name": "key",
+            "type": "text",
+            "default": null,
+            "not_null": true
+          },
+          {
+            "name": "value",
+            "type": "text",
+            "default": "''::text",
+            "not_null": true
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "default": "now()",
+            "not_null": true
+          },
+          {
+            "name": "updated_by",
+            "type": "uuid",
+            "default": null,
+            "not_null": false
+          }
+        ],
+        "force_rls": false,
+        "rls_enabled": true
+      },
+      {
+        "table": "profiles",
+        "schema": "public",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "default": null,
+            "not_null": true
+          },
+          {
+            "name": "full_name",
+            "type": "text",
+            "default": "''::text",
+            "not_null": true
+          },
+          {
+            "name": "role",
+            "type": "text",
+            "default": "'participant'::text",
+            "not_null": true
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "default": "now()",
+            "not_null": true
+          },
+          {
+            "name": "username",
+            "type": "text",
+            "default": null,
+            "not_null": false
+          },
+          {
+            "name": "phone",
+            "type": "text",
+            "default": null,
+            "not_null": false
+          }
+        ],
+        "force_rls": false,
+        "rls_enabled": true
+      },
+      {
+        "table": "questions",
+        "schema": "public",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "default": "gen_random_uuid()",
+            "not_null": true
+          },
+          {
+            "name": "exam_id",
+            "type": "uuid",
+            "default": null,
+            "not_null": true
+          },
+          {
+            "name": "prompt",
+            "type": "text",
+            "default": null,
+            "not_null": true
+          },
+          {
+            "name": "points",
+            "type": "numeric(7,2)",
+            "default": "1",
+            "not_null": true
+          },
+          {
+            "name": "sort_order",
+            "type": "integer",
+            "default": "0",
+            "not_null": true
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "default": "now()",
+            "not_null": true
+          },
+          {
+            "name": "category_id",
+            "type": "uuid",
+            "default": null,
+            "not_null": false
+          }
+        ],
+        "force_rls": false,
+        "rls_enabled": true
+      },
+      {
+        "table": "exam_attempts",
+        "schema": "public",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "default": "gen_random_uuid()",
+            "not_null": true
+          },
+          {
+            "name": "exam_id",
+            "type": "uuid",
+            "default": null,
+            "not_null": true
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "default": null,
+            "not_null": true
+          },
+          {
+            "name": "started_at",
+            "type": "timestamp with time zone",
+            "default": "now()",
+            "not_null": true
+          },
+          {
+            "name": "submitted_at",
+            "type": "timestamp with time zone",
+            "default": null,
+            "not_null": false
+          },
+          {
+            "name": "score",
+            "type": "numeric(9,2)",
+            "default": null,
+            "not_null": false
+          },
+          {
+            "name": "max_score",
+            "type": "numeric(9,2)",
+            "default": null,
+            "not_null": false
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "default": "'in_progress'::text",
+            "not_null": true
+          },
+          {
+            "name": "category_id",
+            "type": "uuid",
+            "default": null,
+            "not_null": false
+          },
+          {
+            "name": "last_seen_at",
+            "type": "timestamp with time zone",
+            "default": "now()",
+            "not_null": true
+          },
+          {
+            "name": "category_results",
+            "type": "jsonb",
+            "default": "'[]'::jsonb",
+            "not_null": true
+          },
+          {
+            "name": "question_ids",
+            "type": "uuid[]",
+            "default": "'{}'::uuid[]",
+            "not_null": true
+          }
+        ],
+        "force_rls": false,
+        "rls_enabled": true
+      },
+      {
+        "table": "exam_categories",
+        "schema": "public",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "default": "gen_random_uuid()",
+            "not_null": true
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "default": null,
+            "not_null": true
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "default": "now()",
+            "not_null": true
+          }
+        ],
+        "force_rls": false,
+        "rls_enabled": true
+      },
+      {
+        "table": "exam_category_settings",
+        "schema": "public",
+        "columns": [
+          {
+            "name": "exam_id",
+            "type": "uuid",
+            "default": null,
+            "not_null": true
+          },
+          {
+            "name": "category_id",
+            "type": "uuid",
+            "default": null,
+            "not_null": true
+          },
+          {
+            "name": "duration_minutes",
+            "type": "integer",
+            "default": "30",
+            "not_null": true
+          }
+        ],
+        "force_rls": false,
+        "rls_enabled": true
+      },
+      {
+        "table": "exams",
+        "schema": "public",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "default": "gen_random_uuid()",
+            "not_null": true
+          },
+          {
+            "name": "title",
+            "type": "text",
+            "default": null,
+            "not_null": true
+          },
+          {
+            "name": "description",
+            "type": "text",
+            "default": "''::text",
+            "not_null": true
+          },
+          {
+            "name": "duration_minutes",
+            "type": "integer",
+            "default": "30",
+            "not_null": true
+          },
+          {
+            "name": "published",
+            "type": "boolean",
+            "default": "false",
+            "not_null": true
+          },
+          {
+            "name": "created_by",
+            "type": "uuid",
+            "default": null,
+            "not_null": false
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "default": "now()",
+            "not_null": true
+          },
+          {
+            "name": "starts_at",
+            "type": "timestamp with time zone",
+            "default": null,
+            "not_null": false
+          },
+          {
+            "name": "ends_at",
+            "type": "timestamp with time zone",
+            "default": null,
+            "not_null": false
+          },
+          {
+            "name": "archived",
+            "type": "boolean",
+            "default": "false",
+            "not_null": true
+          },
+          {
+            "name": "archived_at",
+            "type": "timestamp with time zone",
+            "default": null,
+            "not_null": false
+          },
+          {
+            "name": "emergency_locked",
+            "type": "boolean",
+            "default": "false",
+            "not_null": true
+          },
+          {
+            "name": "private_exam",
+            "type": "boolean",
+            "default": "false",
+            "not_null": true
+          },
+          {
+            "name": "participant_limit",
+            "type": "integer",
+            "default": null,
+            "not_null": false
+          },
+          {
+            "name": "time_extension_minutes",
+            "type": "integer",
+            "default": "0",
+            "not_null": true
+          },
+          {
+            "name": "show_correct_answers_at",
+            "type": "timestamp with time zone",
+            "default": null,
+            "not_null": false
+          },
+          {
+            "name": "question_limit",
+            "type": "integer",
+            "default": null,
+            "not_null": false
+          },
+          {
+            "name": "randomize_questions",
+            "type": "boolean",
+            "default": "false",
+            "not_null": true
+          },
+          {
+            "name": "randomize_options",
+            "type": "boolean",
+            "default": "false",
+            "not_null": true
+          },
+          {
+            "name": "publish_at",
+            "type": "timestamp with time zone",
+            "default": null,
+            "not_null": false
+          }
+        ],
+        "force_rls": false,
+        "rls_enabled": true
+      },
+      {
+        "table": "exam_activity_logs",
+        "schema": "public",
+        "columns": [
+          {
+            "name": "id",
+            "type": "bigint",
+            "default": null,
+            "not_null": true
+          },
+          {
+            "name": "actor_id",
+            "type": "uuid",
+            "default": null,
+            "not_null": false
+          },
+          {
+            "name": "exam_id",
+            "type": "uuid",
+            "default": null,
+            "not_null": false
+          },
+          {
+            "name": "attempt_id",
+            "type": "uuid",
+            "default": null,
+            "not_null": false
+          },
+          {
+            "name": "event_type",
+            "type": "text",
+            "default": null,
+            "not_null": true
+          },
+          {
+            "name": "metadata",
+            "type": "jsonb",
+            "default": "'{}'::jsonb",
+            "not_null": true
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "default": "now()",
+            "not_null": true
+          }
+        ],
+        "force_rls": false,
+        "rls_enabled": true
+      },
+      {
+        "table": "exam_allowed_users",
+        "schema": "public",
+        "columns": [
+          {
+            "name": "exam_id",
+            "type": "uuid",
+            "default": null,
+            "not_null": true
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "default": null,
+            "not_null": true
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "default": "now()",
+            "not_null": true
+          }
+        ],
+        "force_rls": false,
+        "rls_enabled": true
+      },
+      {
+        "table": "username_reservations",
+        "schema": "private",
+        "columns": [
+          {
+            "name": "username",
+            "type": "text",
+            "default": null,
+            "not_null": true
+          },
+          {
+            "name": "first_user_id",
+            "type": "uuid",
+            "default": null,
+            "not_null": true
+          },
+          {
+            "name": "reserved_at",
+            "type": "timestamp with time zone",
+            "default": "now()",
+            "not_null": true
+          }
+        ],
+        "force_rls": false,
+        "rls_enabled": true
+      }
+    ],
+    "indexes": [
+      {
+        "name": "attempt_answers_selected_option_idx",
+        "table": "attempt_answers",
+        "schema": "public",
+        "definition": "CREATE INDEX attempt_answers_selected_option_idx ON public.attempt_answers USING btree (selected_option_id)"
+      },
+      {
+        "name": "questions_pkey",
+        "table": "questions",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX questions_pkey ON public.questions USING btree (id)"
+      },
+      {
+        "name": "options_pkey",
+        "table": "options",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX options_pkey ON public.options USING btree (id)"
+      },
+      {
+        "name": "answer_keys_pkey",
+        "table": "answer_keys",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX answer_keys_pkey ON public.answer_keys USING btree (question_id)"
+      },
+      {
+        "name": "profiles_pkey",
+        "table": "profiles",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX profiles_pkey ON public.profiles USING btree (id)"
+      },
+      {
+        "name": "exams_pkey",
+        "table": "exams",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX exams_pkey ON public.exams USING btree (id)"
+      },
+      {
+        "name": "exam_attempts_pkey",
+        "table": "exam_attempts",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX exam_attempts_pkey ON public.exam_attempts USING btree (id)"
+      },
+      {
+        "name": "attempt_answers_pkey",
+        "table": "attempt_answers",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX attempt_answers_pkey ON public.attempt_answers USING btree (id)"
+      },
+      {
+        "name": "attempt_answers_attempt_id_question_id_key",
+        "table": "attempt_answers",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX attempt_answers_attempt_id_question_id_key ON public.attempt_answers USING btree (attempt_id, question_id)"
+      },
+      {
+        "name": "questions_exam_sort_idx",
+        "table": "questions",
+        "schema": "public",
+        "definition": "CREATE INDEX questions_exam_sort_idx ON public.questions USING btree (exam_id, sort_order)"
+      },
+      {
+        "name": "options_question_sort_idx",
+        "table": "options",
+        "schema": "public",
+        "definition": "CREATE INDEX options_question_sort_idx ON public.options USING btree (question_id, sort_order)"
+      },
+      {
+        "name": "attempts_user_idx",
+        "table": "exam_attempts",
+        "schema": "public",
+        "definition": "CREATE INDEX attempts_user_idx ON public.exam_attempts USING btree (user_id, started_at DESC)"
+      },
+      {
+        "name": "attempts_exam_idx",
+        "table": "exam_attempts",
+        "schema": "public",
+        "definition": "CREATE INDEX attempts_exam_idx ON public.exam_attempts USING btree (exam_id, started_at DESC)"
+      },
+      {
+        "name": "profiles_username_lower_uidx",
+        "table": "profiles",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX profiles_username_lower_uidx ON public.profiles USING btree (lower(username)) WHERE (username IS NOT NULL)"
+      },
+      {
+        "name": "app_settings_pkey",
+        "table": "app_settings",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX app_settings_pkey ON public.app_settings USING btree (key)"
+      },
+      {
+        "name": "answer_keys_correct_option_idx",
+        "table": "answer_keys",
+        "schema": "public",
+        "definition": "CREATE INDEX answer_keys_correct_option_idx ON public.answer_keys USING btree (correct_option_id)"
+      },
+      {
+        "name": "app_settings_updated_by_idx",
+        "table": "app_settings",
+        "schema": "public",
+        "definition": "CREATE INDEX app_settings_updated_by_idx ON public.app_settings USING btree (updated_by)"
+      },
+      {
+        "name": "attempt_answers_question_idx",
+        "table": "attempt_answers",
+        "schema": "public",
+        "definition": "CREATE INDEX attempt_answers_question_idx ON public.attempt_answers USING btree (question_id)"
+      },
+      {
+        "name": "exams_created_by_idx",
+        "table": "exams",
+        "schema": "public",
+        "definition": "CREATE INDEX exams_created_by_idx ON public.exams USING btree (created_by)"
+      },
+      {
+        "name": "exam_categories_pkey",
+        "table": "exam_categories",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX exam_categories_pkey ON public.exam_categories USING btree (id)"
+      },
+      {
+        "name": "exam_categories_name_key",
+        "table": "exam_categories",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX exam_categories_name_key ON public.exam_categories USING btree (name)"
+      },
+      {
+        "name": "exam_category_settings_pkey",
+        "table": "exam_category_settings",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX exam_category_settings_pkey ON public.exam_category_settings USING btree (exam_id, category_id)"
+      },
+      {
+        "name": "exam_attempts_live_presence_idx",
+        "table": "exam_attempts",
+        "schema": "public",
+        "definition": "CREATE INDEX exam_attempts_live_presence_idx ON public.exam_attempts USING btree (exam_id, last_seen_at DESC) WHERE (status = 'in_progress'::text)"
+      },
+      {
+        "name": "exam_allowed_users_pkey",
+        "table": "exam_allowed_users",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX exam_allowed_users_pkey ON public.exam_allowed_users USING btree (exam_id, user_id)"
+      },
+      {
+        "name": "exam_activity_logs_pkey",
+        "table": "exam_activity_logs",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX exam_activity_logs_pkey ON public.exam_activity_logs USING btree (id)"
+      },
+      {
+        "name": "exam_activity_logs_created_at_idx",
+        "table": "exam_activity_logs",
+        "schema": "public",
+        "definition": "CREATE INDEX exam_activity_logs_created_at_idx ON public.exam_activity_logs USING btree (created_at DESC)"
+      },
+      {
+        "name": "exam_activity_logs_actor_created_idx",
+        "table": "exam_activity_logs",
+        "schema": "public",
+        "definition": "CREATE INDEX exam_activity_logs_actor_created_idx ON public.exam_activity_logs USING btree (actor_id, created_at DESC)"
+      },
+      {
+        "name": "exam_activity_logs_exam_created_idx",
+        "table": "exam_activity_logs",
+        "schema": "public",
+        "definition": "CREATE INDEX exam_activity_logs_exam_created_idx ON public.exam_activity_logs USING btree (exam_id, created_at DESC)"
+      },
+      {
+        "name": "exam_activity_logs_attempt_id_idx",
+        "table": "exam_activity_logs",
+        "schema": "public",
+        "definition": "CREATE INDEX exam_activity_logs_attempt_id_idx ON public.exam_activity_logs USING btree (attempt_id)"
+      },
+      {
+        "name": "exam_allowed_users_user_id_idx",
+        "table": "exam_allowed_users",
+        "schema": "public",
+        "definition": "CREATE INDEX exam_allowed_users_user_id_idx ON public.exam_allowed_users USING btree (user_id)"
+      },
+      {
+        "name": "exam_attempts_category_id_idx",
+        "table": "exam_attempts",
+        "schema": "public",
+        "definition": "CREATE INDEX exam_attempts_category_id_idx ON public.exam_attempts USING btree (category_id)"
+      },
+      {
+        "name": "exam_category_settings_category_id_idx",
+        "table": "exam_category_settings",
+        "schema": "public",
+        "definition": "CREATE INDEX exam_category_settings_category_id_idx ON public.exam_category_settings USING btree (category_id)"
+      },
+      {
+        "name": "questions_category_id_idx",
+        "table": "questions",
+        "schema": "public",
+        "definition": "CREATE INDEX questions_category_id_idx ON public.questions USING btree (category_id)"
+      },
+      {
+        "name": "username_reservations_pkey",
+        "table": "username_reservations",
+        "schema": "private",
+        "definition": "CREATE UNIQUE INDEX username_reservations_pkey ON private.username_reservations USING btree (username)"
+      }
+    ],
+    "policies": [
+      {
+        "cmd": "SELECT",
+        "name": "categories authenticated read",
+        "qual": "true",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "exam_categories",
+        "schema": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "name": "admin categories insert",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "table": "exam_categories",
+        "schema": "public",
+        "with_check": "( SELECT private.is_admin() AS is_admin)"
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "admin categories update",
+        "qual": "( SELECT private.is_admin() AS is_admin)",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "exam_categories",
+        "schema": "public",
+        "with_check": "( SELECT private.is_admin() AS is_admin)"
+      },
+      {
+        "cmd": "DELETE",
+        "name": "admin categories delete",
+        "qual": "( SELECT private.is_admin() AS is_admin)",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "exam_categories",
+        "schema": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "name": "admin category settings insert",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "table": "exam_category_settings",
+        "schema": "public",
+        "with_check": "( SELECT private.is_admin() AS is_admin)"
+      },
+      {
+        "cmd": "SELECT",
+        "name": "profile self or admin read",
+        "qual": "((id = ( SELECT auth.uid() AS uid)) OR ( SELECT private.is_admin() AS is_admin))",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "profiles",
+        "schema": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "admin category settings update",
+        "qual": "( SELECT private.is_admin() AS is_admin)",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "exam_category_settings",
+        "schema": "public",
+        "with_check": "( SELECT private.is_admin() AS is_admin)"
+      },
+      {
+        "cmd": "DELETE",
+        "name": "admin category settings delete",
+        "qual": "( SELECT private.is_admin() AS is_admin)",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "exam_category_settings",
+        "schema": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "name": "admin exams insert",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "table": "exams",
+        "schema": "public",
+        "with_check": "( SELECT private.is_admin() AS is_admin)"
+      },
+      {
+        "cmd": "SELECT",
+        "name": "admins read exam activity logs",
+        "qual": "( SELECT private.is_admin() AS is_admin)",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "exam_activity_logs",
+        "schema": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "name": "read own or admin exam access",
+        "qual": "(( SELECT private.is_admin() AS is_admin) OR (user_id = ( SELECT auth.uid() AS uid)))",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "exam_allowed_users",
+        "schema": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "name": "admin insert exam access",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "table": "exam_allowed_users",
+        "schema": "public",
+        "with_check": "( SELECT private.is_admin() AS is_admin)"
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "admin update exam access",
+        "qual": "( SELECT private.is_admin() AS is_admin)",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "exam_allowed_users",
+        "schema": "public",
+        "with_check": "( SELECT private.is_admin() AS is_admin)"
+      },
+      {
+        "cmd": "DELETE",
+        "name": "admin delete exam access",
+        "qual": "( SELECT private.is_admin() AS is_admin)",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "exam_allowed_users",
+        "schema": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "name": "own attempts create",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "table": "exam_attempts",
+        "schema": "public",
+        "with_check": "((user_id = ( SELECT auth.uid() AS uid)) AND (status = 'in_progress'::text) AND (score IS NULL) AND (submitted_at IS NULL))"
+      },
+      {
+        "cmd": "SELECT",
+        "name": "category settings assigned exam read",
+        "qual": "(( SELECT private.is_admin() AS is_admin) OR (EXISTS ( SELECT 1\n   FROM exams e\n  WHERE ((e.id = exam_category_settings.exam_id) AND (e.published = true) AND (NOT COALESCE(e.archived, false)) AND ((NOT COALESCE(e.private_exam, false)) OR (EXISTS ( SELECT 1\n           FROM exam_allowed_users au\n          WHERE ((au.exam_id = e.id) AND (au.user_id = ( SELECT auth.uid() AS uid))))))))))",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "exam_category_settings",
+        "schema": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "DELETE",
+        "name": "admin answers delete",
+        "qual": "( SELECT private.is_admin() AS is_admin)",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "attempt_answers",
+        "schema": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "name": "published public or assigned exams read",
+        "qual": "(( SELECT private.is_admin() AS is_admin) OR ((published = true) AND (COALESCE(archived, false) = false) AND ((COALESCE(private_exam, false) = false) OR (EXISTS ( SELECT 1\n   FROM exam_allowed_users au\n  WHERE ((au.exam_id = exams.id) AND (au.user_id = ( SELECT auth.uid() AS uid))))))) OR (EXISTS ( SELECT 1\n   FROM exam_attempts a\n  WHERE ((a.exam_id = exams.id) AND (a.user_id = ( SELECT auth.uid() AS uid))))))",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "exams",
+        "schema": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "name": "own answers insert before submit",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "table": "attempt_answers",
+        "schema": "public",
+        "with_check": "( SELECT private.can_access_attempt_question(attempt_answers.question_id, attempt_answers.attempt_id, true) AS can_access_attempt_question)"
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "own answers update before submit",
+        "qual": "( SELECT private.can_access_attempt_question(attempt_answers.question_id, attempt_answers.attempt_id, true) AS can_access_attempt_question)",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "attempt_answers",
+        "schema": "public",
+        "with_check": "( SELECT private.can_access_attempt_question(attempt_answers.question_id, attempt_answers.attempt_id, true) AS can_access_attempt_question)"
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "Admins update app settings",
+        "qual": "( SELECT private.is_admin() AS is_admin)",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "app_settings",
+        "schema": "public",
+        "with_check": "( SELECT private.is_admin() AS is_admin)"
+      },
+      {
+        "cmd": "ALL",
+        "name": "private username reservations service role only",
+        "qual": "true",
+        "roles": [
+          "service_role"
+        ],
+        "table": "username_reservations",
+        "schema": "private",
+        "with_check": "true"
+      },
+      {
+        "cmd": "INSERT",
+        "name": "users write own activity logs",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "table": "exam_activity_logs",
+        "schema": "public",
+        "with_check": "((actor_id = ( SELECT auth.uid() AS uid)) AND ((event_type = ANY (ARRAY['login'::text, 'logout'::text])) OR ((event_type = ANY (ARRAY['backup_created'::text, 'backup_restored'::text])) AND ( SELECT private.is_admin() AS is_admin))))"
+      },
+      {
+        "cmd": "SELECT",
+        "name": "questions published or assigned exam read",
+        "qual": "(( SELECT private.is_admin() AS is_admin) OR ( SELECT private.can_access_attempt_question(questions.id, NULL::uuid, false) AS can_access_attempt_question))",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "questions",
+        "schema": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "name": "options published or assigned exam read",
+        "qual": "(( SELECT private.is_admin() AS is_admin) OR ( SELECT private.can_access_attempt_question(options.question_id, NULL::uuid, false) AS can_access_attempt_question))",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "options",
+        "schema": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "admin exams update",
+        "qual": "( SELECT private.is_admin() AS is_admin)",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "exams",
+        "schema": "public",
+        "with_check": "( SELECT private.is_admin() AS is_admin)"
+      },
+      {
+        "cmd": "DELETE",
+        "name": "admin exams delete",
+        "qual": "( SELECT private.is_admin() AS is_admin)",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "exams",
+        "schema": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "name": "admin questions insert",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "table": "questions",
+        "schema": "public",
+        "with_check": "( SELECT private.is_admin() AS is_admin)"
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "admin questions update",
+        "qual": "( SELECT private.is_admin() AS is_admin)",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "questions",
+        "schema": "public",
+        "with_check": "( SELECT private.is_admin() AS is_admin)"
+      },
+      {
+        "cmd": "DELETE",
+        "name": "admin questions delete",
+        "qual": "( SELECT private.is_admin() AS is_admin)",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "questions",
+        "schema": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "name": "own answers or admin read",
+        "qual": "(( SELECT private.is_admin() AS is_admin) OR (EXISTS ( SELECT 1\n   FROM exam_attempts a\n  WHERE ((a.id = attempt_answers.attempt_id) AND (a.user_id = ( SELECT auth.uid() AS uid))))))",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "attempt_answers",
+        "schema": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "name": "admin options insert",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "table": "options",
+        "schema": "public",
+        "with_check": "( SELECT private.is_admin() AS is_admin)"
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "admin options update",
+        "qual": "( SELECT private.is_admin() AS is_admin)",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "options",
+        "schema": "public",
+        "with_check": "( SELECT private.is_admin() AS is_admin)"
+      },
+      {
+        "cmd": "DELETE",
+        "name": "admin options delete",
+        "qual": "( SELECT private.is_admin() AS is_admin)",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "options",
+        "schema": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "name": "admin answer keys only",
+        "qual": "( SELECT private.is_admin() AS is_admin)",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "answer_keys",
+        "schema": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "name": "admin answer keys insert",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "table": "answer_keys",
+        "schema": "public",
+        "with_check": "( SELECT private.is_admin() AS is_admin)"
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "admin answer keys update",
+        "qual": "( SELECT private.is_admin() AS is_admin)",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "answer_keys",
+        "schema": "public",
+        "with_check": "( SELECT private.is_admin() AS is_admin)"
+      },
+      {
+        "cmd": "DELETE",
+        "name": "admin answer keys delete",
+        "qual": "( SELECT private.is_admin() AS is_admin)",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "answer_keys",
+        "schema": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "name": "own or admin attempts read",
+        "qual": "((user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT private.is_admin() AS is_admin))",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "exam_attempts",
+        "schema": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "admin attempts update",
+        "qual": "( SELECT private.is_admin() AS is_admin)",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "exam_attempts",
+        "schema": "public",
+        "with_check": "( SELECT private.is_admin() AS is_admin)"
+      },
+      {
+        "cmd": "SELECT",
+        "name": "Read support contact or admin settings",
+        "qual": "((key = 'support_phone'::text) OR ( SELECT private.is_admin() AS is_admin))",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "app_settings",
+        "schema": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "name": "Admins insert app settings",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "table": "app_settings",
+        "schema": "public",
+        "with_check": "( SELECT private.is_admin() AS is_admin)"
+      },
+      {
+        "cmd": "DELETE",
+        "name": "Admins delete app settings",
+        "qual": "( SELECT private.is_admin() AS is_admin)",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "app_settings",
+        "schema": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "profile self update name",
+        "qual": "(( SELECT auth.uid() AS uid) = id)",
+        "roles": [
+          "authenticated"
+        ],
+        "table": "profiles",
+        "schema": "public",
+        "with_check": "((( SELECT auth.uid() AS uid) = id) AND (role = private.\"current_role\"()))"
+      }
+    ],
+    "triggers": [
+      {
+        "name": "guard_exam_attempt_insert",
+        "table": "exam_attempts",
+        "schema": "public",
+        "definition": "CREATE TRIGGER guard_exam_attempt_insert BEFORE INSERT ON exam_attempts FOR EACH ROW EXECUTE FUNCTION guard_exam_attempt_insert()"
+      },
+      {
+        "name": "exam_attempts_access_window_guard",
+        "table": "exam_attempts",
+        "schema": "public",
+        "definition": "CREATE TRIGGER exam_attempts_access_window_guard BEFORE INSERT ON exam_attempts FOR EACH ROW EXECUTE FUNCTION private.enforce_exam_access_window()"
+      },
+      {
+        "name": "attempt_answers_access_window_guard",
+        "table": "attempt_answers",
+        "schema": "public",
+        "definition": "CREATE TRIGGER attempt_answers_access_window_guard BEFORE INSERT OR UPDATE ON attempt_answers FOR EACH ROW EXECUTE FUNCTION private.enforce_exam_access_window()"
+      },
+      {
+        "name": "exam_attempts_one_attempt_per_exam",
+        "table": "exam_attempts",
+        "schema": "public",
+        "definition": "CREATE TRIGGER exam_attempts_one_attempt_per_exam BEFORE INSERT ON exam_attempts FOR EACH ROW EXECUTE FUNCTION private.enforce_one_attempt_per_exam()"
+      },
+      {
+        "name": "exam_attempt_activity_log",
+        "table": "exam_attempts",
+        "schema": "public",
+        "definition": "CREATE TRIGGER exam_attempt_activity_log AFTER INSERT OR UPDATE OF status ON exam_attempts FOR EACH ROW EXECUTE FUNCTION private.log_exam_attempt_activity()"
+      },
+      {
+        "name": "exams_admin_change_log",
+        "table": "exams",
+        "schema": "public",
+        "definition": "CREATE TRIGGER exams_admin_change_log AFTER UPDATE ON exams FOR EACH ROW EXECUTE FUNCTION private.log_exam_admin_changes()"
+      },
+      {
+        "name": "protect_administrator_profile",
+        "table": "profiles",
+        "schema": "public",
+        "definition": "CREATE TRIGGER protect_administrator_profile BEFORE DELETE OR UPDATE OF role ON profiles FOR EACH ROW EXECUTE FUNCTION private.protect_administrator_account()"
+      },
+      {
+        "name": "reserve_profile_username_before_write",
+        "table": "profiles",
+        "schema": "public",
+        "definition": "CREATE TRIGGER reserve_profile_username_before_write BEFORE INSERT OR UPDATE OF username ON profiles FOR EACH ROW EXECUTE FUNCTION private.reserve_profile_username()"
+      }
+    ],
+    "cron_jobs": [
+      {
+        "jobid": 1,
+        "active": true,
+        "jobname": "konkorinu-publish-due-exams",
+        "schedule": "* * * * *",
+        "command_present": true
+      }
+    ],
+    "functions": [
+      {
+        "name": "handle_new_user",
+        "schema": "public",
+        "definition": "CREATE OR REPLACE FUNCTION public.handle_new_user()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\ndeclare\n  new_username text;\nbegin\n  new_username := lower(coalesce(new.raw_user_meta_data->>'username', ''));\n  if new_username !~ '^[a-z0-9._-]{3,24}$' then\n    raise exception 'A valid username is required';\n  end if;\n\n  insert into public.profiles(id, username, full_name)\n  values (\n    new.id,\n    new_username,\n    coalesce(nullif(new.raw_user_meta_data->>'full_name', ''), new_username)\n  )\n  on conflict (id) do nothing;\n\n  return new;\nend;\n$function$\n",
+        "identity_args": ""
+      },
+      {
+        "name": "guard_exam_attempt_insert",
+        "schema": "public",
+        "definition": "CREATE OR REPLACE FUNCTION public.guard_exam_attempt_insert()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nbegin\n  if new.user_id <> auth.uid() then\n    raise exception 'user_id must match authenticated user';\n  end if;\n  if not exists(select 1 from public.exams where id=new.exam_id and published=true) then\n    raise exception 'exam is not published';\n  end if;\n  new.started_at := now();\n  new.status := 'in_progress';\n  new.submitted_at := null;\n  new.score := null;\n  new.max_score := null;\n  return new;\nend;\n$function$\n",
+        "identity_args": ""
+      },
+      {
+        "name": "is_admin",
+        "schema": "private",
+        "definition": "CREATE OR REPLACE FUNCTION private.is_admin()\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$ select exists (select 1 from public.profiles where id=auth.uid() and role='admin'); $function$\n",
+        "identity_args": ""
+      },
+      {
+        "name": "current_role",
+        "schema": "private",
+        "definition": "CREATE OR REPLACE FUNCTION private.\"current_role\"()\n RETURNS text\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$ select role from public.profiles where id=auth.uid(); $function$\n",
+        "identity_args": ""
+      },
+      {
+        "name": "enforce_one_attempt_per_exam",
+        "schema": "private",
+        "definition": "CREATE OR REPLACE FUNCTION private.enforce_one_attempt_per_exam()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public', 'private', 'pg_temp'\nAS $function$\nDECLARE\n v_role text := COALESCE(current_setting('request.jwt.claim.role',true),'');\nBEGIN\n IF NEW.user_id IS NULL OR NEW.exam_id IS NULL THEN RAISE EXCEPTION 'Invalid attempt owner or exam'; END IF;\n IF v_role <> 'service_role' AND NEW.user_id IS DISTINCT FROM auth.uid() THEN\n  RAISE EXCEPTION 'Attempt owner mismatch';\n END IF;\n PERFORM pg_advisory_xact_lock(hashtextextended(NEW.user_id::text || ':' || NEW.exam_id::text,0));\n IF EXISTS(SELECT 1 FROM public.exam_attempts a WHERE a.user_id=NEW.user_id AND a.exam_id=NEW.exam_id) THEN\n  RAISE EXCEPTION 'Only one attempt is allowed per exam' USING ERRCODE='23505';\n END IF;\n RETURN NEW;\nEND;\n$function$\n",
+        "identity_args": ""
+      },
+      {
+        "name": "check_username_available",
+        "schema": "public",
+        "definition": "CREATE OR REPLACE FUNCTION public.check_username_available(candidate_username text)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public', 'private'\n SET row_security TO 'off'\nAS $function$\n  select\n    candidate_username is not null\n    and lower(btrim(candidate_username)) ~ '^[a-z0-9._-]{3,24}$'\n    and not exists (\n      select 1 from public.profiles\n      where lower(username) = lower(btrim(candidate_username))\n    )\n    and not exists (\n      select 1 from private.username_reservations\n      where username = lower(btrim(candidate_username))\n    );\n$function$\n",
+        "identity_args": "candidate_username text"
+      },
+      {
+        "name": "grade_exam_attempt",
+        "schema": "public",
+        "definition": "CREATE OR REPLACE FUNCTION public.grade_exam_attempt(p_attempt_id uuid, p_user_id uuid, p_answers jsonb)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public', 'pg_temp'\nAS $function$\nDECLARE\n  v_attempt public.exam_attempts%rowtype;\n  v_duration integer;\n  v_q record;\n  v_item jsonb;\n  v_option uuid;\n  v_score numeric := 0;\n  v_max numeric := 0;\n  v_total integer := 0;\n  v_correct integer := 0;\n  v_wrong integer := 0;\n  v_answered integer := 0;\n  v_categories jsonb := '[]'::jsonb;\n  v_selected_categories jsonb := '[]'::jsonb; v_selected_questions jsonb := '[]'::jsonb;\n  v_time_expired boolean := false;\nBEGIN\n  IF p_user_id IS NULL OR p_attempt_id IS NULL THEN RAISE EXCEPTION 'Invalid attempt'; END IF;\n  IF jsonb_typeof(p_answers) <> 'array' OR jsonb_array_length(p_answers) > 10000 THEN RAISE EXCEPTION 'Invalid answers'; END IF;\n  SELECT * INTO v_attempt FROM public.exam_attempts WHERE id=p_attempt_id FOR UPDATE;\n  IF NOT FOUND OR v_attempt.user_id <> p_user_id THEN RAISE EXCEPTION 'Attempt not found'; END IF;\n  IF v_attempt.status <> 'in_progress' THEN RAISE EXCEPTION 'Attempt already submitted'; END IF;\n\n  v_selected_categories := COALESCE(v_attempt.category_results->'selected_category_ids','[]'::jsonb);\n  v_selected_questions := CASE WHEN cardinality(v_attempt.question_ids)>0 THEN to_jsonb(v_attempt.question_ids) ELSE COALESCE(v_attempt.category_results->'selected_question_ids','[]'::jsonb) END;\n  IF jsonb_typeof(v_selected_questions) <> 'array' THEN RAISE EXCEPTION 'Invalid question selection'; END IF;\n  IF jsonb_typeof(v_selected_categories) <> 'array' THEN RAISE EXCEPTION 'Invalid category selection'; END IF;\n\n  SELECT COALESCE(duration_minutes,0)+COALESCE(time_extension_minutes,0)\n    INTO v_duration\n    FROM public.exams WHERE id=v_attempt.exam_id;\n  IF NOT FOUND OR COALESCE(v_duration,0)<=0 THEN RAISE EXCEPTION 'Exam configuration not found'; END IF;\n  -- An attempt was validated when it was created. Publishing/archiving or closing\n  -- the exam later must not invalidate that participant's already-started attempt.\n  v_time_expired := now()>=v_attempt.started_at+make_interval(mins=>v_duration);\n\n  IF jsonb_array_length(v_selected_categories)>0 AND EXISTS (\n    SELECT 1 FROM jsonb_array_elements_text(v_selected_categories) chosen(category_id)\n    WHERE NOT EXISTS (\n      SELECT 1 FROM public.exam_category_settings s\n      WHERE s.exam_id=v_attempt.exam_id AND s.category_id=chosen.category_id::uuid\n    )\n  ) THEN RAISE EXCEPTION 'Invalid category selection'; END IF;\n\n  SELECT count(*) INTO v_total FROM public.questions q\n    WHERE q.exam_id=v_attempt.exam_id\n      AND (v_attempt.category_id IS NULL OR q.category_id=v_attempt.category_id)\n      AND (jsonb_array_length(v_selected_categories)=0 OR q.category_id IN (SELECT value::uuid FROM jsonb_array_elements_text(v_selected_categories))) AND (jsonb_array_length(v_selected_questions)=0 OR q.id IN (SELECT value::uuid FROM jsonb_array_elements_text(v_selected_questions)));\n  IF v_total=0 THEN RAISE EXCEPTION 'Exam has no questions'; END IF;\n\n  FOR v_q IN SELECT q.id,q.points FROM public.questions q\n    WHERE q.exam_id=v_attempt.exam_id\n      AND (v_attempt.category_id IS NULL OR q.category_id=v_attempt.category_id)\n      AND (jsonb_array_length(v_selected_categories)=0 OR q.category_id IN (SELECT value::uuid FROM jsonb_array_elements_text(v_selected_categories))) AND (jsonb_array_length(v_selected_questions)=0 OR q.id IN (SELECT value::uuid FROM jsonb_array_elements_text(v_selected_questions)))\n    ORDER BY q.sort_order,q.id\n  LOOP\n    v_option:=NULL;\n    IF v_time_expired THEN\n      SELECT aa.selected_option_id INTO v_option\n      FROM public.attempt_answers aa WHERE aa.attempt_id=p_attempt_id AND aa.question_id=v_q.id;\n    ELSE\n      FOR v_item IN SELECT value FROM jsonb_array_elements(p_answers) LOOP\n        IF v_item->>'question_id'=v_q.id::text THEN\n          IF COALESCE(v_item->>'selected_option_id','') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN\n            v_option:=(v_item->>'selected_option_id')::uuid;\n          END IF;\n          EXIT;\n        END IF;\n      END LOOP;\n      IF v_option IS NOT NULL AND NOT EXISTS(SELECT 1 FROM public.options WHERE id=v_option AND question_id=v_q.id) THEN v_option:=NULL; END IF;\n      INSERT INTO public.attempt_answers(attempt_id,question_id,selected_option_id)\n        VALUES(p_attempt_id,v_q.id,v_option)\n        ON CONFLICT(attempt_id,question_id) DO UPDATE SET selected_option_id=excluded.selected_option_id;\n    END IF;\n\n    v_max:=v_max+v_q.points;\n    IF v_option IS NOT NULL THEN\n      v_answered:=v_answered+1;\n      IF EXISTS(SELECT 1 FROM public.answer_keys WHERE question_id=v_q.id AND correct_option_id=v_option) THEN\n        v_score:=v_score+v_q.points;v_correct:=v_correct+1;\n      ELSE\n        v_wrong:=v_wrong+1;\n      END IF;\n    END IF;\n  END LOOP;\n  v_score:=v_score-floor(v_wrong/3.0);\n\n  SELECT COALESCE(jsonb_agg(jsonb_build_object(\n    'category_id',x.category_id,\n    'category_name',x.category_name,\n    'score',x.category_score,\n    'max_score',x.category_max,\n    'correct_count',x.correct_count,\n    'incorrect_count',x.wrong_count,\n    'unanswered_count',x.total_count-x.answered_count,\n    'total_questions',x.total_count,\n    'percentage',CASE WHEN x.category_max>0 THEN round((x.category_score/x.category_max)*100,2) ELSE 0 END\n  ) ORDER BY x.category_name),'[]'::jsonb)\n  INTO v_categories\n  FROM (\n    SELECT q.category_id,COALESCE(c.name,'بدون دسته‌بندی') AS category_name,\n      SUM(q.points)::numeric AS category_max,\n      (SUM(CASE WHEN aa.selected_option_id=ak.correct_option_id THEN q.points ELSE 0 END)\n       - floor((COUNT(*) FILTER(WHERE aa.selected_option_id IS NOT NULL AND aa.selected_option_id<>ak.correct_option_id))/3.0))::numeric AS category_score,\n      COUNT(*) FILTER(WHERE aa.selected_option_id=ak.correct_option_id)::integer AS correct_count,\n      COUNT(*) FILTER(WHERE aa.selected_option_id IS NOT NULL AND aa.selected_option_id<>ak.correct_option_id)::integer AS wrong_count,\n      COUNT(*)::integer AS total_count,\n      COUNT(*) FILTER(WHERE aa.selected_option_id IS NOT NULL)::integer AS answered_count\n    FROM public.questions q\n    LEFT JOIN public.exam_categories c ON c.id=q.category_id\n    LEFT JOIN public.attempt_answers aa ON aa.attempt_id=p_attempt_id AND aa.question_id=q.id\n    LEFT JOIN public.answer_keys ak ON ak.question_id=q.id\n    WHERE q.exam_id=v_attempt.exam_id\n      AND (v_attempt.category_id IS NULL OR q.category_id=v_attempt.category_id)\n      AND (jsonb_array_length(v_selected_categories)=0 OR q.category_id IN (SELECT value::uuid FROM jsonb_array_elements_text(v_selected_categories))) AND (jsonb_array_length(v_selected_questions)=0 OR q.id IN (SELECT value::uuid FROM jsonb_array_elements_text(v_selected_questions)))\n    GROUP BY q.category_id,c.name\n    HAVING COUNT(*) FILTER(WHERE aa.selected_option_id IS NOT NULL)>0\n  ) x;\n\n  UPDATE public.exam_attempts SET status='submitted',submitted_at=now(),score=v_score,max_score=v_max,category_results=v_categories WHERE id=p_attempt_id;\n  RETURN jsonb_build_object(\n    'score',v_score,'max_score',v_max,'correct_count',v_correct,'incorrect_count',v_wrong,\n    'unanswered_count',v_total-v_answered,'total_questions',v_total,'answered_count',v_answered,\n    'percentage',CASE WHEN v_max>0 THEN round(v_score/v_max*100,2) ELSE 0 END,\n    'category_breakdown',v_categories\n  );\nEND;\n$function$\n",
+        "identity_args": "p_attempt_id uuid, p_user_id uuid, p_answers jsonb"
+      },
+      {
+        "name": "heartbeat_exam_attempt",
+        "schema": "public",
+        "definition": "CREATE OR REPLACE FUNCTION public.heartbeat_exam_attempt(p_attempt_id uuid)\n RETURNS boolean\n LANGUAGE sql\n SET search_path TO 'public', 'private', 'pg_temp'\nAS $function$\n  SELECT private.heartbeat_exam_attempt(p_attempt_id);\n$function$\n",
+        "identity_args": "p_attempt_id uuid"
+      },
+      {
+        "name": "protect_administrator_account",
+        "schema": "private",
+        "definition": "CREATE OR REPLACE FUNCTION private.protect_administrator_account()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\ndeclare protected_role text;\nbegin\n if tg_table_schema='public' and tg_table_name='profiles' then\n  if tg_op='DELETE' and old.role='admin' then raise exception 'Administrator profiles cannot be deleted'; end if;\n  if tg_op='UPDATE' and old.role='admin' and new.role is distinct from 'admin' then raise exception 'Administrator role cannot be removed'; end if;\n  if tg_op='DELETE' then return old; end if;\n  return new;\n elsif tg_table_schema='auth' and tg_table_name='users' and tg_op='DELETE' then\n  select p.role into protected_role from public.profiles p where p.id=old.id;\n  if protected_role='admin' then raise exception 'Administrator authentication accounts cannot be deleted'; end if;\n  return old;\n end if;\n return coalesce(new,old);\nend; $function$\n",
+        "identity_args": ""
+      },
+      {
+        "name": "log_exam_attempt_activity",
+        "schema": "private",
+        "definition": "CREATE OR REPLACE FUNCTION private.log_exam_attempt_activity()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public', 'private', 'pg_temp'\nAS $function$\nbegin\n  if tg_op='INSERT' then\n    insert into public.exam_activity_logs(actor_id,exam_id,attempt_id,event_type,metadata)\n    values(new.user_id,new.exam_id,new.id,'exam_started',jsonb_build_object('started_at',new.started_at));\n  elsif old.status is distinct from new.status and new.status='submitted' then\n    insert into public.exam_activity_logs(actor_id,exam_id,attempt_id,event_type,metadata)\n    values(new.user_id,new.exam_id,new.id,'exam_submitted',jsonb_build_object('submitted_at',new.submitted_at));\n  end if;\n  return new;\nend;\n$function$\n",
+        "identity_args": ""
+      },
+      {
+        "name": "log_exam_admin_changes",
+        "schema": "private",
+        "definition": "CREATE OR REPLACE FUNCTION private.log_exam_admin_changes()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public', 'private', 'pg_temp'\nAS $function$\ndeclare v_type text;\nbegin\n  if old.emergency_locked is distinct from new.emergency_locked then\n    v_type:=case when new.emergency_locked then 'exam_locked' else 'exam_unlocked' end;\n  elsif old.published is distinct from new.published then\n    v_type:='publication_changed';\n  elsif old.time_extension_minutes is distinct from new.time_extension_minutes then\n    v_type:='time_extended';\n  else\n    v_type:='settings_changed';\n  end if;\n  insert into public.exam_activity_logs(actor_id,exam_id,event_type,metadata)\n  values(auth.uid(),new.id,v_type,jsonb_build_object(\n    'published',new.published,\n    'emergency_locked',new.emergency_locked,\n    'time_extension_minutes',new.time_extension_minutes,\n    'private_exam',new.private_exam,\n    'participant_limit',new.participant_limit,\n    'show_correct_answers_at',new.show_correct_answers_at\n  ));\n  return new;\nend;\n$function$\n",
+        "identity_args": ""
+      },
+      {
+        "name": "reserve_profile_username",
+        "schema": "private",
+        "definition": "CREATE OR REPLACE FUNCTION private.reserve_profile_username()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'private'\nAS $function$\ndeclare\n  v_username text;\nbegin\n  if new.username is null or btrim(new.username) = '' then\n    return new;\n  end if;\n\n  v_username := lower(btrim(new.username));\n  new.username := v_username;\n\n  if tg_op = 'UPDATE' and lower(coalesce(old.username, '')) = v_username then\n    return new;\n  end if;\n\n  insert into private.username_reservations(username, first_user_id)\n  values (v_username, new.id)\n  on conflict (username) do nothing;\n\n  if not found then\n    raise exception 'نام کاربری قبلاً رزرو شده است.' using errcode = '23505';\n  end if;\n\n  return new;\nend;\n$function$\n",
+        "identity_args": ""
+      },
+      {
+        "name": "get_exam_answer_keys_for_attempt",
+        "schema": "public",
+        "definition": "CREATE OR REPLACE FUNCTION public.get_exam_answer_keys_for_attempt(p_attempt_id uuid)\n RETURNS TABLE(question_id uuid, correct_option_id uuid)\n LANGUAGE sql\n STABLE\n SET search_path TO 'public', 'private', 'pg_temp'\nAS $function$\n  SELECT * FROM private.get_exam_answer_keys_for_attempt(p_attempt_id);\n$function$\n",
+        "identity_args": "p_attempt_id uuid"
+      },
+      {
+        "name": "enforce_exam_access_window",
+        "schema": "private",
+        "definition": "CREATE OR REPLACE FUNCTION private.enforce_exam_access_window()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'auth', 'private', 'pg_temp'\n SET row_security TO 'off'\nAS $function$\nDECLARE\n  v_published boolean;\n  v_archived boolean;\n  v_locked boolean;\n  v_private boolean;\n  v_limit integer;\n  v_starts_at timestamptz;\n  v_ends_at timestamptz;\n  v_exam_id uuid;\n  v_owner uuid;\n  v_status text;\n  v_question_exam_id uuid;\n  v_request_role text;\n  v_attempt_started_at timestamptz;\n  v_duration integer;\n  v_question_ids uuid[];\n  v_question_limit integer;\n  v_randomize_questions boolean;\n  v_selected_category_ids uuid[];\n  v_question_count integer;\nBEGIN\n  v_request_role := coalesce(current_setting('request.jwt.claim.role', true), '');\n\n  IF tg_table_name = 'exam_attempts' THEN\n    IF new.status <> 'in_progress' THEN RETURN new; END IF;\n    v_exam_id := new.exam_id;\n    SELECT published,archived,emergency_locked,private_exam,participant_limit,starts_at,ends_at,\n           duration_minutes+time_extension_minutes,question_limit,randomize_questions\n      INTO v_published,v_archived,v_locked,v_private,v_limit,v_starts_at,v_ends_at,v_duration,v_question_limit,v_randomize_questions\n      FROM public.exams WHERE id=v_exam_id;\n    IF NOT FOUND THEN\n      RAISE EXCEPTION 'Exam is not available' USING errcode='P0001';\n    END IF;\n\n    IF tg_op='INSERT' THEN\n      IF NOT coalesce(v_published,false) OR coalesce(v_archived,false) THEN\n        RAISE EXCEPTION 'Exam is not available' USING errcode='P0001';\n      END IF;\n      IF coalesce(v_locked,false) THEN RAISE EXCEPTION 'Exam is temporarily locked by administrator' USING errcode='P0001'; END IF;\n      IF v_starts_at IS NOT NULL AND now()<v_starts_at THEN RAISE EXCEPTION 'Exam has not started yet' USING errcode='P0001'; END IF;\n      IF v_ends_at IS NOT NULL AND now()>v_ends_at THEN RAISE EXCEPTION 'Exam access window has ended' USING errcode='P0001'; END IF;\n      IF v_private AND NOT EXISTS(SELECT 1 FROM public.exam_allowed_users au WHERE au.exam_id=v_exam_id AND au.user_id=new.user_id) THEN\n        RAISE EXCEPTION 'This is a private exam' USING errcode='P0001';\n      END IF;\n      IF v_limit IS NOT NULL THEN\n        PERFORM pg_advisory_xact_lock(hashtextextended('exam-capacity:'||v_exam_id::text,0));\n        IF (SELECT count(*) FROM public.exam_attempts a WHERE a.exam_id=v_exam_id) >= v_limit THEN\n          RAISE EXCEPTION 'Exam participant capacity has been reached' USING errcode='P0001';\n        END IF;\n      END IF;\n      -- The client may choose configured categories, but it cannot choose or expand\n      -- the question set. The database creates the authoritative randomized/limited set.\n      IF jsonb_typeof(new.category_results)='object'\n         AND jsonb_typeof(new.category_results->'selected_category_ids')='array' THEN\n        BEGIN\n          SELECT array_agg(DISTINCT value::uuid ORDER BY value::uuid)\n            INTO v_selected_category_ids\n            FROM jsonb_array_elements_text(new.category_results->'selected_category_ids') AS selected(value);\n        EXCEPTION WHEN OTHERS THEN\n          RAISE EXCEPTION 'Selected categories are invalid' USING errcode='P0001';\n        END;\n      ELSIF new.category_id IS NOT NULL THEN\n        v_selected_category_ids:=ARRAY[new.category_id];\n      ELSE\n        RAISE EXCEPTION 'At least one exam category must be selected' USING errcode='P0001';\n      END IF;\n      IF COALESCE(cardinality(v_selected_category_ids),0)=0 THEN\n        RAISE EXCEPTION 'At least one exam category must be selected' USING errcode='P0001';\n      END IF;\n      IF EXISTS (\n        SELECT 1 FROM unnest(v_selected_category_ids) AS selected(category_id)\n        WHERE NOT EXISTS (\n          SELECT 1 FROM public.exam_category_settings s\n          WHERE s.exam_id=v_exam_id AND s.category_id=selected.category_id\n        )\n      ) THEN\n        RAISE EXCEPTION 'One or more selected categories are not configured for this exam' USING errcode='P0001';\n      END IF;\n      SELECT COALESCE(array_agg(chosen.id ORDER BY chosen.ordinal),ARRAY[]::uuid[])\n        INTO v_question_ids\n      FROM (\n        SELECT q.id,\n               row_number() OVER (\n                 ORDER BY CASE WHEN v_randomize_questions THEN random() END NULLS LAST,\n                          q.sort_order,q.created_at,q.id\n               ) AS ordinal\n        FROM public.questions q\n        WHERE q.exam_id=v_exam_id AND q.category_id=ANY(v_selected_category_ids)\n      ) chosen\n      WHERE chosen.ordinal<=LEAST(COALESCE(NULLIF(v_question_limit,0),10000),10000);\n      IF COALESCE(cardinality(v_question_ids),0)=0 THEN\n        RAISE EXCEPTION 'No questions are configured for the selected categories' USING errcode='P0001';\n      END IF;\n      SELECT count(*) INTO v_question_count\n      FROM unnest(v_question_ids) AS chosen(question_id)\n      WHERE (SELECT count(*) FROM public.options o WHERE o.question_id=chosen.question_id)<>4;\n      IF v_question_count>0 THEN\n        RAISE EXCEPTION 'One or more selected questions do not have exactly four options' USING errcode='P0001';\n      END IF;\n      new.question_ids:=v_question_ids;\n      new.category_results:=jsonb_build_object(\n        'selected_category_ids',to_jsonb(v_selected_category_ids),\n        'selected_question_ids',to_jsonb(v_question_ids)\n      );\n      new.started_at:=now();\n    ELSE\n      IF v_request_role<>'service_role' AND NOT private.is_admin() AND old.user_id IS DISTINCT FROM auth.uid() THEN\n        RAISE EXCEPTION 'Attempt is not writable' USING errcode='P0001';\n      END IF;\n      v_attempt_started_at:=old.started_at;\n      -- Updates to an already-created attempt remain valid through archive/unpublish\n      -- and schedule close, but never beyond that attempt's own deadline.\n      IF now()>=v_attempt_started_at+make_interval(mins=>v_duration) THEN\n        RAISE EXCEPTION 'Attempt can no longer be resumed' USING errcode='P0001';\n      END IF;\n      new.started_at:=old.started_at;\n    END IF;\n    new.last_seen_at:=now();\n    RETURN new;\n\n  ELSIF tg_table_name='attempt_answers' THEN\n    SELECT a.user_id,a.status,a.exam_id,a.started_at,a.question_ids\n      INTO v_owner,v_status,v_exam_id,v_attempt_started_at,v_question_ids\n      FROM public.exam_attempts a WHERE a.id=new.attempt_id;\n    IF NOT FOUND OR (v_request_role<>'service_role' AND v_owner IS DISTINCT FROM auth.uid()) OR v_status<>'in_progress' THEN\n      RAISE EXCEPTION 'Attempt is not writable' USING errcode='P0001';\n    END IF;\n\n    SELECT (e.duration_minutes+e.time_extension_minutes)\n      INTO v_duration\n      FROM public.exams e WHERE e.id=v_exam_id;\n    -- The attempt passed the access-window checks at INSERT time. Keep its saved\n    -- answers writable until its personal deadline, even if the exam is later\n    -- unpublished, archived, or its entry window closes.\n    IF NOT FOUND OR now()>=v_attempt_started_at+make_interval(mins=>v_duration) THEN\n      RAISE EXCEPTION 'Attempt timer has expired' USING errcode='P0001';\n    END IF;\n\n    SELECT exam_id INTO v_question_exam_id FROM public.questions WHERE id=new.question_id;\n    IF NOT FOUND OR v_question_exam_id<>v_exam_id THEN\n      RAISE EXCEPTION 'Question does not belong to this exam' USING errcode='P0001';\n    END IF;\n    IF cardinality(v_question_ids)>0 AND NOT (new.question_id=ANY(v_question_ids)) THEN\n      RAISE EXCEPTION 'Question is not part of this attempt' USING errcode='P0001';\n    END IF;\n    IF new.selected_option_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM public.options o WHERE o.id=new.selected_option_id AND o.question_id=new.question_id) THEN\n      RAISE EXCEPTION 'Selected option is invalid' USING errcode='P0001';\n    END IF;\n    RETURN new;\n  END IF;\n  RETURN new;\nEND;\n$function$\n",
+        "identity_args": ""
+      },
+      {
+        "name": "admin_delete_exam",
+        "schema": "public",
+        "definition": "CREATE OR REPLACE FUNCTION public.admin_delete_exam(p_exam_id uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\n SET row_security TO 'off'\nAS $function$\ndeclare\n  v_attempt_count integer := 0;\n  v_question_count integer := 0;\nbegin\n  if p_exam_id is null then\n    raise exception 'شناسه آزمون معتبر نیست.' using errcode = '22023';\n  end if;\n\n  if not exists (select 1 from public.exams where id = p_exam_id) then\n    raise exception 'آزمون پیدا نشد.' using errcode = 'P0002';\n  end if;\n\n  select count(*) into v_attempt_count\n  from public.exam_attempts where exam_id = p_exam_id;\n\n  select count(*) into v_question_count\n  from public.questions where exam_id = p_exam_id;\n\n  delete from public.exam_activity_logs\n  where exam_id = p_exam_id\n     or attempt_id in (select id from public.exam_attempts where exam_id = p_exam_id);\n\n  delete from public.attempt_answers\n  where attempt_id in (select id from public.exam_attempts where exam_id = p_exam_id);\n\n  delete from public.exam_attempts where exam_id = p_exam_id;\n\n  delete from public.answer_keys\n  where question_id in (select id from public.questions where exam_id = p_exam_id);\n\n  delete from public.options\n  where question_id in (select id from public.questions where exam_id = p_exam_id);\n\n  delete from public.questions where exam_id = p_exam_id;\n  delete from public.exam_category_settings where exam_id = p_exam_id;\n  delete from public.exam_allowed_users where exam_id = p_exam_id;\n  delete from public.exams where id = p_exam_id;\n\n  return jsonb_build_object(\n    'success', true,\n    'deleted_attempts', v_attempt_count,\n    'deleted_questions', v_question_count\n  );\nend;\n$function$\n",
+        "identity_args": "p_exam_id uuid"
+      },
+      {
+        "name": "can_access_attempt_question",
+        "schema": "private",
+        "definition": "CREATE OR REPLACE FUNCTION private.can_access_attempt_question(p_question_id uuid, p_attempt_id uuid DEFAULT NULL::uuid, p_for_write boolean DEFAULT false)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'auth', 'private'\n SET row_security TO 'off'\nAS $function$\n  SELECT auth.uid() IS NOT NULL AND EXISTS (\n    SELECT 1 FROM public.questions q\n    JOIN public.exam_attempts a ON a.exam_id=q.exam_id AND a.user_id=auth.uid()\n    JOIN public.exams e ON e.id=a.exam_id\n    WHERE q.id=p_question_id\n      AND (p_attempt_id IS NULL OR a.id=p_attempt_id)\n      AND (COALESCE(cardinality(a.question_ids),0)=0 OR p_question_id=ANY(a.question_ids))\n      AND (\n        (a.status='in_progress'\n          AND now()<=a.started_at+make_interval(mins=>COALESCE(e.duration_minutes,0)+COALESCE(e.time_extension_minutes,0))\n          AND (NOT p_for_write OR a.id=p_attempt_id))\n        OR\n        (NOT p_for_write AND a.status='submitted'\n          AND now()>=a.started_at+make_interval(mins=>COALESCE(e.duration_minutes,0)+COALESCE(e.time_extension_minutes,0)))\n      )\n  );\n$function$\n",
+        "identity_args": "p_question_id uuid, p_attempt_id uuid, p_for_write boolean"
+      },
+      {
+        "name": "get_exam_question_count",
+        "schema": "private",
+        "definition": "CREATE OR REPLACE FUNCTION private.get_exam_question_count(p_exam_id uuid, p_category_ids uuid[])\n RETURNS integer\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'auth', 'private'\n SET row_security TO 'off'\nAS $function$\nDECLARE\n  v_exam public.exams%ROWTYPE;\n  v_count integer;\nBEGIN\n  IF auth.uid() IS NULL THEN\n    RAISE EXCEPTION 'Authentication required' USING errcode='42501';\n  END IF;\n  SELECT * INTO v_exam FROM public.exams WHERE id=p_exam_id;\n  IF NOT FOUND OR NOT COALESCE(v_exam.published,false) OR COALESCE(v_exam.archived,false)\n     OR COALESCE(v_exam.emergency_locked,false)\n     OR (v_exam.starts_at IS NOT NULL AND now()<v_exam.starts_at)\n     OR (v_exam.ends_at IS NOT NULL AND now()>v_exam.ends_at) THEN\n    RAISE EXCEPTION 'Exam is not available' USING errcode='P0001';\n  END IF;\n  IF COALESCE(v_exam.private_exam,false)\n     AND NOT EXISTS(SELECT 1 FROM public.exam_allowed_users au WHERE au.exam_id=p_exam_id AND au.user_id=auth.uid()) THEN\n    RAISE EXCEPTION 'This is a private exam' USING errcode='42501';\n  END IF;\n  IF EXISTS(SELECT 1 FROM public.exam_attempts a WHERE a.exam_id=p_exam_id AND a.user_id=auth.uid()) THEN\n    RAISE EXCEPTION 'An attempt already exists for this exam' USING errcode='P0001';\n  END IF;\n  IF COALESCE(cardinality(p_category_ids),0)=0 THEN\n    RAISE EXCEPTION 'At least one category must be selected' USING errcode='P0001';\n  END IF;\n  IF EXISTS(\n    SELECT 1 FROM unnest(p_category_ids) selected(category_id)\n    WHERE NOT EXISTS(\n      SELECT 1 FROM public.exam_category_settings s\n      WHERE s.exam_id=p_exam_id AND s.category_id=selected.category_id\n    )\n  ) THEN\n    RAISE EXCEPTION 'One or more selected categories are not configured for this exam' USING errcode='P0001';\n  END IF;\n  SELECT count(*)::integer INTO v_count\n  FROM public.questions q\n  WHERE q.exam_id=p_exam_id AND q.category_id=ANY(p_category_ids);\n  RETURN LEAST(v_count,LEAST(COALESCE(NULLIF(v_exam.question_limit,0),10000),10000));\nEND;\n$function$\n",
+        "identity_args": "p_exam_id uuid, p_category_ids uuid[]"
+      },
+      {
+        "name": "publish_due_exams",
+        "schema": "private",
+        "definition": "CREATE OR REPLACE FUNCTION private.publish_due_exams()\n RETURNS integer\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public', 'private', 'pg_temp'\nAS $function$\nDECLARE\n  v_published_count integer := 0;\n  v_graded_count integer := 0;\n  v_attempt record;\nBEGIN\n  FOR v_attempt IN\n    SELECT a.id,a.user_id FROM public.exam_attempts a\n    JOIN public.exams e ON e.id=a.exam_id\n    WHERE a.status='in_progress'\n      AND now()>=a.started_at+make_interval(mins=>COALESCE(e.duration_minutes,0)+COALESCE(e.time_extension_minutes,0))\n    ORDER BY a.started_at LIMIT 500 FOR UPDATE OF a SKIP LOCKED\n  LOOP\n    BEGIN\n      PERFORM public.grade_exam_attempt(v_attempt.id,v_attempt.user_id,'[]'::jsonb);\n      v_graded_count:=v_graded_count+1;\n    EXCEPTION WHEN OTHERS THEN\n      RAISE WARNING 'Auto-submit failed for expired attempt %: %',v_attempt.id,SQLERRM;\n    END;\n  END LOOP;\n\n  UPDATE public.exams e SET published=true\n  WHERE e.published=false AND COALESCE(e.archived,false)=false\n    AND e.publish_at IS NOT NULL AND e.publish_at<=now()\n    AND EXISTS(SELECT 1 FROM public.questions q WHERE q.exam_id=e.id)\n    AND NOT EXISTS(\n      SELECT 1 FROM public.questions q WHERE q.exam_id=e.id\n        AND (q.category_id IS NULL\n          OR NOT EXISTS(SELECT 1 FROM public.exam_category_settings s WHERE s.exam_id=e.id AND s.category_id=q.category_id)\n          OR NOT EXISTS(SELECT 1 FROM public.answer_keys ak WHERE ak.question_id=q.id)\n          OR (SELECT count(*) FROM public.options o WHERE o.question_id=q.id)<>4)\n    );\n  GET DIAGNOSTICS v_published_count=ROW_COUNT;\n  RETURN v_published_count+v_graded_count;\nEND;\n$function$\n",
+        "identity_args": ""
+      },
+      {
+        "name": "get_exam_answer_keys_for_attempt",
+        "schema": "private",
+        "definition": "CREATE OR REPLACE FUNCTION private.get_exam_answer_keys_for_attempt(p_attempt_id uuid)\n RETURNS TABLE(question_id uuid, correct_option_id uuid)\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public', 'private', 'pg_temp'\nAS $function$\nDECLARE\n  v_exam_id uuid;\n  v_owner uuid;\n  v_status text;\n  v_visible_at timestamptz;\n  v_question_ids uuid[];\n  v_started_at timestamptz;\n  v_duration_minutes integer;\nBEGIN\n  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Authentication required'; END IF;\n\n  SELECT a.exam_id,a.user_id,a.status,e.show_correct_answers_at,a.question_ids,\n         a.started_at,COALESCE(e.duration_minutes,0)+COALESCE(e.time_extension_minutes,0)\n    INTO v_exam_id,v_owner,v_status,v_visible_at,v_question_ids,\n         v_started_at,v_duration_minutes\n  FROM public.exam_attempts a\n  JOIN public.exams e ON e.id=a.exam_id\n  WHERE a.id=p_attempt_id;\n\n  IF NOT FOUND OR v_status<>'submitted' THEN\n    RAISE EXCEPTION 'Submitted attempt not found';\n  END IF;\n  IF v_owner<>auth.uid() AND NOT private.is_admin() THEN\n    RAISE EXCEPTION 'Not authorized';\n  END IF;\n\n  IF v_owner=auth.uid() AND NOT private.is_admin() AND\n     (v_started_at IS NULL OR v_duration_minutes<=0 OR\n      now()<v_started_at+make_interval(mins=>v_duration_minutes)) THEN\n    RAISE EXCEPTION 'Attempt timer has not ended';\n  END IF;\n\n  IF v_owner=auth.uid() AND NOT private.is_admin() AND\n     v_visible_at IS NOT NULL AND now()<v_visible_at THEN\n    RAISE EXCEPTION 'Correct answers are not available yet';\n  END IF;\n\n  RETURN QUERY\n    SELECT ak.question_id,ak.correct_option_id\n    FROM public.answer_keys ak\n    JOIN public.questions q ON q.id=ak.question_id\n    WHERE q.exam_id=v_exam_id\n      AND (cardinality(v_question_ids)=0 OR q.id=ANY(v_question_ids));\nEND;\n$function$\n",
+        "identity_args": "p_attempt_id uuid"
+      },
+      {
+        "name": "heartbeat_exam_attempt",
+        "schema": "private",
+        "definition": "CREATE OR REPLACE FUNCTION private.heartbeat_exam_attempt(p_attempt_id uuid)\n RETURNS boolean\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public', 'pg_temp'\nAS $function$\nbegin\n  update public.exam_attempts\n  set last_seen_at = now()\n  where id = p_attempt_id\n    and user_id = auth.uid()\n    and status = 'in_progress';\n  return found;\nend;\n$function$\n",
+        "identity_args": "p_attempt_id uuid"
+      },
+      {
+        "name": "get_exam_question_count",
+        "schema": "public",
+        "definition": "CREATE OR REPLACE FUNCTION public.get_exam_question_count(p_exam_id uuid, p_category_ids uuid[])\n RETURNS integer\n LANGUAGE sql\n STABLE\n SET search_path TO 'public', 'private', 'pg_temp'\nAS $function$\n  SELECT private.get_exam_question_count(p_exam_id,p_category_ids);\n$function$\n",
+        "identity_args": "p_exam_id uuid, p_category_ids uuid[]"
+      }
+    ],
+    "extensions": [
+      {
+        "name": "plpgsql",
+        "schema": "pg_catalog",
+        "version": "1.0"
+      },
+      {
+        "name": "pg_stat_statements",
+        "schema": "extensions",
+        "version": "1.11"
+      },
+      {
+        "name": "uuid-ossp",
+        "schema": "extensions",
+        "version": "1.1"
+      },
+      {
+        "name": "pgcrypto",
+        "schema": "extensions",
+        "version": "1.3"
+      },
+      {
+        "name": "supabase_vault",
+        "schema": "vault",
+        "version": "0.3.2"
+      },
+      {
+        "name": "pg_cron",
+        "schema": "pg_catalog",
+        "version": "1.6.4"
+      }
+    ],
+    "captured_at": "2026-12-12T08:19:53.867682+00:00",
+    "constraints": [
+      {
+        "name": "profiles_role_check",
+        "type": "c",
+        "table": "profiles",
+        "schema": "public",
+        "definition": "CHECK (role = ANY (ARRAY['participant'::text, 'admin'::text]))"
+      },
+      {
+        "name": "profiles_pkey",
+        "type": "p",
+        "table": "profiles",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "profiles_id_fkey",
+        "type": "f",
+        "table": "profiles",
+        "schema": "public",
+        "definition": "FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "exams_duration_minutes_check",
+        "type": "c",
+        "table": "exams",
+        "schema": "public",
+        "definition": "CHECK (duration_minutes >= 1 AND duration_minutes <= 600)"
+      },
+      {
+        "name": "exams_pkey",
+        "type": "p",
+        "table": "exams",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "exams_created_by_fkey",
+        "type": "f",
+        "table": "exams",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "questions_points_check",
+        "type": "c",
+        "table": "questions",
+        "schema": "public",
+        "definition": "CHECK (points > 0::numeric)"
+      },
+      {
+        "name": "questions_pkey",
+        "type": "p",
+        "table": "questions",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "questions_exam_id_fkey",
+        "type": "f",
+        "table": "questions",
+        "schema": "public",
+        "definition": "FOREIGN KEY (exam_id) REFERENCES exams(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "options_pkey",
+        "type": "p",
+        "table": "options",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "options_question_id_fkey",
+        "type": "f",
+        "table": "options",
+        "schema": "public",
+        "definition": "FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "answer_keys_pkey",
+        "type": "p",
+        "table": "answer_keys",
+        "schema": "public",
+        "definition": "PRIMARY KEY (question_id)"
+      },
+      {
+        "name": "answer_keys_question_id_fkey",
+        "type": "f",
+        "table": "answer_keys",
+        "schema": "public",
+        "definition": "FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "answer_keys_correct_option_id_fkey",
+        "type": "f",
+        "table": "answer_keys",
+        "schema": "public",
+        "definition": "FOREIGN KEY (correct_option_id) REFERENCES options(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "exam_attempts_status_check",
+        "type": "c",
+        "table": "exam_attempts",
+        "schema": "public",
+        "definition": "CHECK (status = ANY (ARRAY['in_progress'::text, 'submitted'::text]))"
+      },
+      {
+        "name": "exam_attempts_pkey",
+        "type": "p",
+        "table": "exam_attempts",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "exam_attempts_exam_id_fkey",
+        "type": "f",
+        "table": "exam_attempts",
+        "schema": "public",
+        "definition": "FOREIGN KEY (exam_id) REFERENCES exams(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "attempt_answers_pkey",
+        "type": "p",
+        "table": "attempt_answers",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "attempt_answers_attempt_id_question_id_key",
+        "type": "u",
+        "table": "attempt_answers",
+        "schema": "public",
+        "definition": "UNIQUE (attempt_id, question_id)"
+      },
+      {
+        "name": "attempt_answers_attempt_id_fkey",
+        "type": "f",
+        "table": "attempt_answers",
+        "schema": "public",
+        "definition": "FOREIGN KEY (attempt_id) REFERENCES exam_attempts(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "attempt_answers_question_id_fkey",
+        "type": "f",
+        "table": "attempt_answers",
+        "schema": "public",
+        "definition": "FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "attempt_answers_selected_option_id_fkey",
+        "type": "f",
+        "table": "attempt_answers",
+        "schema": "public",
+        "definition": "FOREIGN KEY (selected_option_id) REFERENCES options(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "exam_attempts_user_id_fkey",
+        "type": "f",
+        "table": "exam_attempts",
+        "schema": "public",
+        "definition": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "profiles_username_format",
+        "type": "c",
+        "table": "profiles",
+        "schema": "public",
+        "definition": "CHECK (username IS NULL OR username ~ '^[a-z0-9._-]{3,24}$'::text)"
+      },
+      {
+        "name": "app_settings_pkey",
+        "type": "p",
+        "table": "app_settings",
+        "schema": "public",
+        "definition": "PRIMARY KEY (key)"
+      },
+      {
+        "name": "app_settings_updated_by_fkey",
+        "type": "f",
+        "table": "app_settings",
+        "schema": "public",
+        "definition": "FOREIGN KEY (updated_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "profiles_phone_format",
+        "type": "c",
+        "table": "profiles",
+        "schema": "public",
+        "definition": "CHECK (phone IS NULL OR phone ~ '^(09[0-9]{9}|\\+989[0-9]{9})$'::text)"
+      },
+      {
+        "name": "exam_categories_pkey",
+        "type": "p",
+        "table": "exam_categories",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "exam_categories_name_key",
+        "type": "u",
+        "table": "exam_categories",
+        "schema": "public",
+        "definition": "UNIQUE (name)"
+      },
+      {
+        "name": "questions_category_id_fkey",
+        "type": "f",
+        "table": "questions",
+        "schema": "public",
+        "definition": "FOREIGN KEY (category_id) REFERENCES exam_categories(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "exam_attempts_category_id_fkey",
+        "type": "f",
+        "table": "exam_attempts",
+        "schema": "public",
+        "definition": "FOREIGN KEY (category_id) REFERENCES exam_categories(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "exam_category_settings_duration_minutes_check",
+        "type": "c",
+        "table": "exam_category_settings",
+        "schema": "public",
+        "definition": "CHECK (duration_minutes >= 1 AND duration_minutes <= 600)"
+      },
+      {
+        "name": "exam_category_settings_pkey",
+        "type": "p",
+        "table": "exam_category_settings",
+        "schema": "public",
+        "definition": "PRIMARY KEY (exam_id, category_id)"
+      },
+      {
+        "name": "exam_category_settings_exam_id_fkey",
+        "type": "f",
+        "table": "exam_category_settings",
+        "schema": "public",
+        "definition": "FOREIGN KEY (exam_id) REFERENCES exams(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "exam_category_settings_category_id_fkey",
+        "type": "f",
+        "table": "exam_category_settings",
+        "schema": "public",
+        "definition": "FOREIGN KEY (category_id) REFERENCES exam_categories(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "exams_participant_limit_check",
+        "type": "c",
+        "table": "exams",
+        "schema": "public",
+        "definition": "CHECK (participant_limit IS NULL OR participant_limit >= 1 AND participant_limit <= 100000)"
+      },
+      {
+        "name": "exams_time_extension_minutes_check",
+        "type": "c",
+        "table": "exams",
+        "schema": "public",
+        "definition": "CHECK (time_extension_minutes >= 0 AND time_extension_minutes <= 600)"
+      },
+      {
+        "name": "exams_question_limit_check",
+        "type": "c",
+        "table": "exams",
+        "schema": "public",
+        "definition": "CHECK (question_limit IS NULL OR question_limit >= 1 AND question_limit <= 10000)"
+      },
+      {
+        "name": "exam_allowed_users_pkey",
+        "type": "p",
+        "table": "exam_allowed_users",
+        "schema": "public",
+        "definition": "PRIMARY KEY (exam_id, user_id)"
+      },
+      {
+        "name": "exam_allowed_users_exam_id_fkey",
+        "type": "f",
+        "table": "exam_allowed_users",
+        "schema": "public",
+        "definition": "FOREIGN KEY (exam_id) REFERENCES exams(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "exam_allowed_users_user_id_fkey",
+        "type": "f",
+        "table": "exam_allowed_users",
+        "schema": "public",
+        "definition": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "exam_activity_logs_pkey",
+        "type": "p",
+        "table": "exam_activity_logs",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "exam_activity_logs_actor_id_fkey",
+        "type": "f",
+        "table": "exam_activity_logs",
+        "schema": "public",
+        "definition": "FOREIGN KEY (actor_id) REFERENCES profiles(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "exam_activity_logs_exam_id_fkey",
+        "type": "f",
+        "table": "exam_activity_logs",
+        "schema": "public",
+        "definition": "FOREIGN KEY (exam_id) REFERENCES exams(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "exam_activity_logs_attempt_id_fkey",
+        "type": "f",
+        "table": "exam_activity_logs",
+        "schema": "public",
+        "definition": "FOREIGN KEY (attempt_id) REFERENCES exam_attempts(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "username_reservations_pkey",
+        "type": "p",
+        "table": "username_reservations",
+        "schema": "private",
+        "definition": "PRIMARY KEY (username)"
+      },
+      {
+        "name": "exam_activity_logs_event_type_check",
+        "type": "c",
+        "table": "exam_activity_logs",
+        "schema": "public",
+        "definition": "CHECK (event_type = ANY (ARRAY['login'::text, 'logout'::text, 'exam_started'::text, 'exam_submitted'::text, 'heartbeat'::text, 'exam_locked'::text, 'exam_unlocked'::text, 'time_extended'::text, 'settings_changed'::text, 'publication_changed'::text, 'backup_created'::text, 'backup_restored'::text, 'admin_password_reset'::text]))"
+      }
+    ],
+    "table_privileges": [
+      {
+        "table": "options",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "options",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "options",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "options",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "DELETE"
+      },
+      {
+        "table": "answer_keys",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "answer_keys",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "answer_keys",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "answer_keys",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "DELETE"
+      },
+      {
+        "table": "attempt_answers",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "attempt_answers",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "attempt_answers",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "attempt_answers",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "DELETE"
+      },
+      {
+        "table": "app_settings",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "app_settings",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "app_settings",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "app_settings",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "DELETE"
+      },
+      {
+        "table": "profiles",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "profiles",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "questions",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "questions",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "questions",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "questions",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "DELETE"
+      },
+      {
+        "table": "exam_attempts",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "exam_attempts",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "exam_attempts",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "exam_categories",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "exam_categories",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "exam_categories",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "exam_categories",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "DELETE"
+      },
+      {
+        "table": "exam_category_settings",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "exam_category_settings",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "exam_category_settings",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "exam_category_settings",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "DELETE"
+      },
+      {
+        "table": "exams",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "exams",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "exams",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "exams",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "DELETE"
+      },
+      {
+        "table": "exam_activity_logs",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "exam_activity_logs",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "exam_allowed_users",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "exam_allowed_users",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "exam_allowed_users",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "exam_allowed_users",
+        "schema": "public",
+        "grantee": "authenticated",
+        "privilege": "DELETE"
+      },
+      {
+        "table": "options",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "TRUNCATE"
+      },
+      {
+        "table": "options",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "REFERENCES"
+      },
+      {
+        "table": "options",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "TRIGGER"
+      },
+      {
+        "table": "answer_keys",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "TRUNCATE"
+      },
+      {
+        "table": "answer_keys",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "REFERENCES"
+      },
+      {
+        "table": "answer_keys",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "TRIGGER"
+      },
+      {
+        "table": "attempt_answers",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "TRUNCATE"
+      },
+      {
+        "table": "attempt_answers",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "REFERENCES"
+      },
+      {
+        "table": "attempt_answers",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "TRIGGER"
+      },
+      {
+        "table": "app_settings",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "TRUNCATE"
+      },
+      {
+        "table": "app_settings",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "REFERENCES"
+      },
+      {
+        "table": "app_settings",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "TRIGGER"
+      },
+      {
+        "table": "profiles",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "profiles",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "profiles",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "profiles",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "TRUNCATE"
+      },
+      {
+        "table": "profiles",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "REFERENCES"
+      },
+      {
+        "table": "profiles",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "TRIGGER"
+      },
+      {
+        "table": "questions",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "TRUNCATE"
+      },
+      {
+        "table": "questions",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "REFERENCES"
+      },
+      {
+        "table": "questions",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "TRIGGER"
+      },
+      {
+        "table": "exam_attempts",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "TRUNCATE"
+      },
+      {
+        "table": "exam_attempts",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "REFERENCES"
+      },
+      {
+        "table": "exam_attempts",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "TRIGGER"
+      },
+      {
+        "table": "exam_categories",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "exam_categories",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "exam_categories",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "exam_categories",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "DELETE"
+      },
+      {
+        "table": "exam_categories",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "TRUNCATE"
+      },
+      {
+        "table": "exam_categories",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "REFERENCES"
+      },
+      {
+        "table": "exam_categories",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "TRIGGER"
+      },
+      {
+        "table": "exam_category_settings",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "exam_category_settings",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "exam_category_settings",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "exam_category_settings",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "DELETE"
+      },
+      {
+        "table": "exam_category_settings",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "TRUNCATE"
+      },
+      {
+        "table": "exam_category_settings",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "REFERENCES"
+      },
+      {
+        "table": "exam_category_settings",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "TRIGGER"
+      },
+      {
+        "table": "exams",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "TRUNCATE"
+      },
+      {
+        "table": "exams",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "REFERENCES"
+      },
+      {
+        "table": "exams",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "TRIGGER"
+      },
+      {
+        "table": "exam_activity_logs",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "TRUNCATE"
+      },
+      {
+        "table": "exam_activity_logs",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "REFERENCES"
+      },
+      {
+        "table": "exam_activity_logs",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "TRIGGER"
+      },
+      {
+        "table": "exam_allowed_users",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "TRUNCATE"
+      },
+      {
+        "table": "exam_allowed_users",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "REFERENCES"
+      },
+      {
+        "table": "exam_allowed_users",
+        "schema": "public",
+        "grantee": "service_role",
+        "privilege": "TRIGGER"
+      },
+      {
+        "table": "options",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "options",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "options",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "options",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "DELETE"
+      },
+      {
+        "table": "options",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "TRUNCATE"
+      },
+      {
+        "table": "options",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "REFERENCES"
+      },
+      {
+        "table": "options",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "TRIGGER"
+      },
+      {
+        "table": "answer_keys",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "answer_keys",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "answer_keys",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "answer_keys",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "DELETE"
+      },
+      {
+        "table": "answer_keys",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "TRUNCATE"
+      },
+      {
+        "table": "answer_keys",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "REFERENCES"
+      },
+      {
+        "table": "answer_keys",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "TRIGGER"
+      },
+      {
+        "table": "attempt_answers",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "attempt_answers",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "attempt_answers",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "attempt_answers",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "DELETE"
+      },
+      {
+        "table": "attempt_answers",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "TRUNCATE"
+      },
+      {
+        "table": "attempt_answers",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "REFERENCES"
+      },
+      {
+        "table": "attempt_answers",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "TRIGGER"
+      },
+      {
+        "table": "app_settings",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "app_settings",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "app_settings",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "app_settings",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "DELETE"
+      },
+      {
+        "table": "app_settings",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "TRUNCATE"
+      },
+      {
+        "table": "app_settings",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "REFERENCES"
+      },
+      {
+        "table": "app_settings",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "TRIGGER"
+      },
+      {
+        "table": "profiles",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "profiles",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "profiles",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "profiles",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "DELETE"
+      },
+      {
+        "table": "profiles",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "TRUNCATE"
+      },
+      {
+        "table": "profiles",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "REFERENCES"
+      },
+      {
+        "table": "profiles",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "TRIGGER"
+      },
+      {
+        "table": "questions",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "questions",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "questions",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "questions",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "DELETE"
+      },
+      {
+        "table": "questions",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "TRUNCATE"
+      },
+      {
+        "table": "questions",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "REFERENCES"
+      },
+      {
+        "table": "questions",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "TRIGGER"
+      },
+      {
+        "table": "exam_attempts",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "exam_attempts",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "exam_attempts",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "exam_attempts",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "DELETE"
+      },
+      {
+        "table": "exam_attempts",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "TRUNCATE"
+      },
+      {
+        "table": "exam_attempts",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "REFERENCES"
+      },
+      {
+        "table": "exam_attempts",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "TRIGGER"
+      },
+      {
+        "table": "exam_categories",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "exam_categories",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "exam_categories",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "exam_categories",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "DELETE"
+      },
+      {
+        "table": "exam_categories",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "TRUNCATE"
+      },
+      {
+        "table": "exam_categories",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "REFERENCES"
+      },
+      {
+        "table": "exam_categories",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "TRIGGER"
+      },
+      {
+        "table": "exam_category_settings",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "exam_category_settings",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "exam_category_settings",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "exam_category_settings",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "DELETE"
+      },
+      {
+        "table": "exam_category_settings",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "TRUNCATE"
+      },
+      {
+        "table": "exam_category_settings",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "REFERENCES"
+      },
+      {
+        "table": "exam_category_settings",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "TRIGGER"
+      },
+      {
+        "table": "exams",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "exams",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "exams",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "exams",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "DELETE"
+      },
+      {
+        "table": "exams",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "TRUNCATE"
+      },
+      {
+        "table": "exams",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "REFERENCES"
+      },
+      {
+        "table": "exams",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "TRIGGER"
+      },
+      {
+        "table": "exam_activity_logs",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "exam_activity_logs",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "exam_activity_logs",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "exam_activity_logs",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "DELETE"
+      },
+      {
+        "table": "exam_activity_logs",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "TRUNCATE"
+      },
+      {
+        "table": "exam_activity_logs",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "REFERENCES"
+      },
+      {
+        "table": "exam_activity_logs",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "TRIGGER"
+      },
+      {
+        "table": "exam_allowed_users",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "exam_allowed_users",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "exam_allowed_users",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "exam_allowed_users",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "DELETE"
+      },
+      {
+        "table": "exam_allowed_users",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "TRUNCATE"
+      },
+      {
+        "table": "exam_allowed_users",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "REFERENCES"
+      },
+      {
+        "table": "exam_allowed_users",
+        "schema": "public",
+        "grantee": "postgres",
+        "privilege": "TRIGGER"
+      },
+      {
+        "table": "username_reservations",
+        "schema": "private",
+        "grantee": "postgres",
+        "privilege": "INSERT"
+      },
+      {
+        "table": "username_reservations",
+        "schema": "private",
+        "grantee": "postgres",
+        "privilege": "SELECT"
+      },
+      {
+        "table": "username_reservations",
+        "schema": "private",
+        "grantee": "postgres",
+        "privilege": "UPDATE"
+      },
+      {
+        "table": "username_reservations",
+        "schema": "private",
+        "grantee": "postgres",
+        "privilege": "DELETE"
+      },
+      {
+        "table": "username_reservations",
+        "schema": "private",
+        "grantee": "postgres",
+        "privilege": "TRUNCATE"
+      },
+      {
+        "table": "username_reservations",
+        "schema": "private",
+        "grantee": "postgres",
+        "privilege": "REFERENCES"
+      },
+      {
+        "table": "username_reservations",
+        "schema": "private",
+        "grantee": "postgres",
+        "privilege": "TRIGGER"
+      }
+    ]
+  }
+}
