@@ -538,7 +538,7 @@ try {
   await cancelMathDialog();
   assert.equal(await page.locator("#adminExams > .item").count(), 1, "cancelled math challenge leaves exam unchanged");
   const questionBank = page.locator("#adminExams .exam-question-bank").first();
-  await questionBank.locator("summary").click();
+  await questionBank.locator(":scope > summary").click();
   await questionBank.locator(".qList button.red").first().waitFor({ state: "visible" });
   await questionBank.locator(".qList button.red").first().click();
   await closeNoticeIfVisible();
