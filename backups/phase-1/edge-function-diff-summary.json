@@ -1,0 +1,69 @@
+{
+  "captured_at": "2026-12-12",
+  "project_ref": "gcpdxwbjtrfosadtxeod",
+  "deployed_function_count": 8,
+  "comparison_basis": "Exact source content from Supabase get_edge_function vs GitHub main supabase/functions/<slug>/index.ts",
+  "results": [
+    {
+      "slug": "admin-delete-exam",
+      "deployed_version": 2,
+      "status": "IDENTICAL"
+    },
+    {
+      "slug": "submit-exam",
+      "deployed_version": 3,
+      "status": "IDENTICAL"
+    },
+    {
+      "slug": "change-password",
+      "deployed_version": 1,
+      "status": "DIFF",
+      "difference": "Line 11 in deployed source has .replace(/^Bearer\\\\s+/i, \"\") (regex matches a literal backslash then s); repo has .replace(/^Bearer\\s+/i, \"\") (whitespace token separator).",
+      "risk": "Authenticated requests with a standard Authorization: Bearer <JWT> header can fail token extraction."
+    },
+    {
+      "slug": "register-user",
+      "deployed_version": 12,
+      "status": "IDENTICAL"
+    },
+    {
+      "slug": "admin-reset-user-password",
+      "deployed_version": 1,
+      "status": "DIFF",
+      "difference": "Deployed source logs admin_password_reset without checking the insert result and returns success without audit_logged. Repo checks auditError; on failure returns {success:true,audit_logged:false,...}, on success returns {success:true,audit_logged:true,...}.",
+      "risk": "Password reset can succeed while audit log insert fails silently."
+    },
+    {
+      "slug": "admin-delete-user",
+      "deployed_version": 1,
+      "status": "IDENTICAL"
+    },
+    {
+      "slug": "login-user",
+      "deployed_version": 5,
+      "status": "IDENTICAL"
+    },
+    {
+      "slug": "admin-create-category",
+      "deployed_version": 1,
+      "status": "IDENTICAL"
+    }
+  ],
+  "tests": {
+    "regex_unit": {
+      "deployed_pattern_matches": "Bearer test-token",
+      "result": false,
+      "repository_pattern_matches": "Bearer test-token",
+      "result_repository": true
+    },
+    "live_endpoint_tests": "NOT_RUN",
+    "reason": "No invoke/test Edge Function connector is available in this session. A real user test would mutate an account password and requires a dedicated test account and explicit approval."
+  },
+  "snapshot_files": [
+    "backups/phase-1/schema-snapshot.json",
+    "backups/phase-1/migrations-server.json",
+    "backups/phase-1/tables-verbose.json",
+    "backups/phase-1/edge-functions-deployed-part-1.json",
+    "backups/phase-1/edge-functions-deployed-part-2.json"
+  ]
+}
