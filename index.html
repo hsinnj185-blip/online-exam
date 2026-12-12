@@ -893,7 +893,20 @@ async function renderAdminQuestionBank(card,examRow){
     const assign=document.createElement("select");const blank=new Option("انتخاب دسته‌بندی","");assign.add(blank);allCategories.forEach(cat=>assign.add(new Option(cat.name,cat.id)));assign.value=q.category_id||"";
     const approve=document.createElement("button");approve.type="button";approve.className="alt";approve.textContent="ثبت دسته";approve.onclick=async()=>{const {error}=await db.from("questions").update({category_id:assign.value||null}).eq("id",q.id);if(error)alert(error.message);else{alert("دسته‌بندی سؤال ذخیره شد.");await adminLoad()}};
     const del=document.createElement("button");del.type="button";del.className="red";del.textContent="حذف";del.dataset.questionId=q.id;
-    del.onclick=async()=>{const {count,error}=await db.from("exam_attempts").select("id",{count:"exact",head:true}).eq("exam_id",examRow.id);if(error){alert(error.message);return}if(count>0){alert("این آزمون سابقه دارد؛ حذف سؤال می‌تواند نمره‌ها را تغییر دهد، بنابراین مسدود شد.");return}if(await showAdminConfirm("حذف سؤال","آیا از حذف این سؤال مطمئنی؟","trash")){const {error}=await db.from("questions").delete().eq("id",q.id);if(error)alert(error.message);else await renderAdminQuestionBank(card,examRow)}};
+    del.onclick=async()=>{
+      if(!await showAdminConfirm("حذف سؤال","آیا از حذف این سؤال مطمئنی؟","trash"))return;
+      const {data,error}=await db.rpc("delete_question_safe",{p_question_id:q.id});
+      if(error){
+        if((error.message||"").includes("question_delete_blocked_exam_has_attempts")){
+          alert("این آزمون سابقه یا تلاش ثبت‌شده دارد؛ حذف سؤال امکان‌پذیر نیست.");
+        }else{
+          alert(error.message||"حذف سؤال ناموفق بود.");
+        }
+        return;
+      }
+      if(!data?.deleted){alert("پاسخ حذف سؤال از سرور معتبر نیست؛ فهرست به‌روزرسانی نشد.");return}
+      await renderAdminQuestionBank(card,examRow)
+    };
     controls.append(pick,assign,approve,del);item.append(answers,controls);entry.append(item);list.append(entry)
   });
   addBulkQuestionTools(card,examRow.id)
