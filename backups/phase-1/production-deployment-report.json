@@ -1,0 +1,65 @@
+{
+  "phase": 1,
+  "project_ref": "gcpdxwbjtrfosadtxeod",
+  "production_changes": [
+    {
+      "function": "change-password",
+      "previous_version": 1,
+      "new_version": 2,
+      "verify_jwt": true,
+      "backup_source_verified_exact_match": true,
+      "post_deploy_source_matches_main_exactly": true,
+      "source_change": "Authorization Bearer extraction regex corrected from /^Bearer\\\\s+/i to /^Bearer\\s+/i"
+    },
+    {
+      "function": "admin-reset-user-password",
+      "previous_version": 1,
+      "new_version": 2,
+      "verify_jwt": true,
+      "backup_source_verified_exact_match": true,
+      "post_deploy_source_matches_main_exactly": true,
+      "source_change": "exam_activity_logs insert error is checked; response includes audit_logged true/false"
+    }
+  ],
+  "config": {
+    "file": "supabase/config.toml",
+    "function_specific_entries": "absent; default verify_jwt=true",
+    "server_verify_jwt_before": true,
+    "server_verify_jwt_after": true,
+    "mismatch": false
+  },
+  "post_deploy_verification": {
+    "change-password": { "version": 2, "status": "ACTIVE", "source_diff": 0 },
+    "admin-reset-user-password": { "version": 2, "status": "ACTIVE", "source_diff": 0 }
+  },
+  "tests": {
+    "missing_authorization_header": {
+      "status": "NOT_RUN",
+      "reason": "curl could not resolve the Supabase endpoint host from the execution environment (DNS resolution failure); no HTTP response was received."
+    },
+    "invalid_bearer_token": {
+      "status": "NOT_RUN",
+      "reason": "curl could not resolve the Supabase endpoint host from the execution environment (DNS resolution failure); no HTTP response was received."
+    },
+    "valid_wrong_current_password": "NOT_RUN; requires a dedicated test participant account and valid access token",
+    "successful_self_password_change_and_restore": "NOT_RUN; intentionally deferred to the opt-in integration script",
+    "admin_password_reset_and_audit": "NOT_RUN; intentionally deferred to the opt-in integration script"
+  },
+  "rollback": {
+    "previous_versions": {
+      "change-password": 1,
+      "admin-reset-user-password": 1
+    },
+    "source_location": "backups/phase-1/edge-functions-deployed-part-1.json and backups/phase-1/edge-functions-deployed-part-2.json",
+    "method": "redeploy the exact saved index.ts for each function with verify_jwt=true",
+    "production_rollback_executed": false
+  },
+  "scope": {
+    "functions_deployed": ["change-password", "admin-reset-user-password"],
+    "database_changed": false,
+    "user_data_changed": false,
+    "auth_settings_changed": false,
+    "other_functions_changed": false,
+    "main_branch_changed": false
+  }
+}
