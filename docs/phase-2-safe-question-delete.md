@@ -35,7 +35,7 @@ Requirements:
 - A test admin profile and a test participant profile in that staging database.
 - `TEST_DATABASE_URL`: staging database connection string, kept only in the local environment.
 - `TEST_PROJECT_REF`: staging project ref.
-- `PRODUCTION_PROJECT_REF`: Production project ref, used by the script's guard.
+- `PRODUCTION_PROJECT_REF`: Production project ref, used by the script's guard. The script also checks that the database URL hostname/username identifies `TEST_PROJECT_REF` and does not contain the Production ref.
 - `TEST_ADMIN_USER_ID`: UUID of a profile whose role is `admin` in staging.
 - `TEST_PARTICIPANT_USER_ID`: UUID of a profile whose role is `participant` in staging.
 
