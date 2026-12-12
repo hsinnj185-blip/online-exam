@@ -94,6 +94,7 @@ try {
   report("change-password rejects a wrong current password", true, "HTTP 400");
 
   // Self-service password change, verification, then immediate restoration.
+  participantSelfPasswordChanged = true;
   const selfChange = await invoke("change-password", {
     token: participantSession.access_token,
     body: {
@@ -103,7 +104,6 @@ try {
   });
   assert.equal(selfChange.status, 200, `self password change expected 200, received ${selfChange.status}`);
   assert.equal(selfChange.data?.success, true);
-  participantSelfPasswordChanged = true;
   report("change-password accepts a valid password change", true);
 
   const changedSession = await login(participantUsername, participantTemporaryPassword);
@@ -121,6 +121,7 @@ try {
 
   // Admin reset: only the dedicated participant test account is targeted.
   adminSession = await login(adminUsername, adminPassword);
+  participantAdminPasswordChanged = true;
   const adminReset = await invoke("admin-reset-user-password", {
     token: adminSession.access_token,
     body: {
@@ -130,7 +131,6 @@ try {
   });
   assert.equal(adminReset.status, 200, `admin reset expected 200, received ${adminReset.status}`);
   assert.equal(adminReset.data?.success, true);
-  participantAdminPasswordChanged = true;
   assert.equal(adminReset.data?.audit_logged, true, "admin reset did not confirm audit_logged:true");
   report("admin-reset-user-password changes the test participant password and records audit", true, "audit_logged:true");
 
@@ -156,16 +156,22 @@ try {
   // Best-effort recovery if an assertion or network failure occurs after a password was changed.
   if (participantId && participantSelfPasswordChanged) {
     try {
-      const session = await login(participantUsername, participantTemporaryPassword);
-      const restored = await invoke("change-password", {
-        token: session.access_token,
-        body: {
-          current_password: participantTemporaryPassword,
-          new_password: participantPassword,
-        },
-      });
-      assert.equal(restored.status, 200);
-      report("cleanup restored participant password after self-change", true);
+      try {
+        await login(participantUsername, participantPassword);
+        report("cleanup verified participant password was already original", true);
+      } catch {
+        const session = await login(participantUsername, participantTemporaryPassword);
+        const restored = await invoke("change-password", {
+          token: session.access_token,
+          body: {
+            current_password: participantTemporaryPassword,
+            new_password: participantPassword,
+          },
+        });
+        assert.equal(restored.status, 200);
+        assert.equal(restored.data?.success, true);
+        report("cleanup restored participant password after self-change", true);
+      }
     } catch (error) {
       report("CRITICAL cleanup failure: restore participant password", false, error instanceof Error ? error.message : String(error));
       process.exitCode = 1;
@@ -174,16 +180,21 @@ try {
 
   if (participantId && participantAdminPasswordChanged && adminSession?.access_token) {
     try {
-      const restored = await invoke("admin-reset-user-password", {
-        token: adminSession.access_token,
-        body: {
-          user_id: participantId,
-          new_password: participantPassword,
-        },
-      });
-      assert.equal(restored.status, 200);
-      assert.equal(restored.data?.success, true);
-      report("cleanup restored participant password after admin reset", true);
+      try {
+        await login(participantUsername, participantPassword);
+        report("cleanup verified participant password was already original after admin test", true);
+      } catch {
+        const restored = await invoke("admin-reset-user-password", {
+          token: adminSession.access_token,
+          body: {
+            user_id: participantId,
+            new_password: participantPassword,
+          },
+        });
+        assert.equal(restored.status, 200);
+        assert.equal(restored.data?.success, true);
+        report("cleanup restored participant password after admin reset", true);
+      }
     } catch (error) {
       report("CRITICAL cleanup failure: restore participant password after admin reset", false, error instanceof Error ? error.message : String(error));
       process.exitCode = 1;
