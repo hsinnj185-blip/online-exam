@@ -161,10 +161,14 @@ BEGIN
       MESSAGE = 'admin_permission_required';
   END IF;
 
+  -- Lock the question first, then its parent exam. The BEFORE DELETE guard
+  -- runs after PostgreSQL has locked the question row, so this order avoids
+  -- a question-row/exam-row lock inversion with direct DELETE statements.
   SELECT q.exam_id
   INTO v_exam_id
   FROM public.questions AS q
-  WHERE q.id = p_question_id;
+  WHERE q.id = p_question_id
+  FOR UPDATE;
 
   IF NOT FOUND THEN
     RAISE EXCEPTION USING
@@ -172,8 +176,8 @@ BEGIN
       MESSAGE = 'question_not_found';
   END IF;
 
-  -- Lock the parent exam first. Attempt creation takes KEY SHARE on this same
-  -- row in guard_exam_attempt_question_ids(), preventing a delete/attempt race.
+  -- Attempt creation takes KEY SHARE on this same exam row in the
+  -- question_ids guard, preventing a delete/attempt race.
   PERFORM 1
   FROM public.exams AS e
   WHERE e.id = v_exam_id
@@ -185,12 +189,11 @@ BEGIN
       MESSAGE = 'question_parent_exam_not_found';
   END IF;
 
-  -- Re-check and lock the question after obtaining the parent lock.
+  -- Re-check the locked question after obtaining the parent lock.
   PERFORM 1
   FROM public.questions AS q
   WHERE q.id = p_question_id
-    AND q.exam_id = v_exam_id
-  FOR UPDATE;
+    AND q.exam_id = v_exam_id;
 
   IF NOT FOUND THEN
     RAISE EXCEPTION USING
