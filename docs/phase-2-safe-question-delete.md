@@ -55,15 +55,51 @@ The script has not been run because no separate test database has been provision
 
 ## Rollback plan (for a future approved deployment only)
 
-If this migration is ever applied and must be rolled back, first revert the UI commit to restore the prior client handler, then execute the following DDL in a separately approved rollback migration. This removes only the objects introduced here; it does not delete or update application data:
+If this migration is ever applied and must be rolled back, first revert the UI commit to restore the prior client handler, then execute the following non-destructive rollback migration. It leaves the trigger objects in place but turns their functions into no-ops, and disables the RPC for authenticated callers. It does not delete or update application data and contains no DROP/TRUNCATE statement:
 
 ```sql
 BEGIN;
-DROP TRIGGER IF EXISTS zz_exam_attempts_question_ids_guard ON public.exam_attempts;
-DROP TRIGGER IF EXISTS prevent_question_delete_with_exam_attempts ON public.questions;
-DROP FUNCTION IF EXISTS public.delete_question_safe(uuid);
-DROP FUNCTION IF EXISTS public.guard_exam_attempt_question_ids();
-DROP FUNCTION IF EXISTS public.prevent_question_delete_with_exam_attempts();
+
+CREATE OR REPLACE FUNCTION public.prevent_question_delete_with_exam_attempts()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+SET row_security = off
+AS $rollback$
+BEGIN
+  RETURN OLD;
+END;
+$rollback$;
+
+CREATE OR REPLACE FUNCTION public.guard_exam_attempt_question_ids()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+SET row_security = off
+AS $rollback$
+BEGIN
+  RETURN NEW;
+END;
+$rollback$;
+
+CREATE OR REPLACE FUNCTION public.delete_question_safe(p_question_id uuid)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public, auth, private
+SET row_security = off
+AS $rollback$
+BEGIN
+  RAISE EXCEPTION USING
+    ERRCODE = 'P0001',
+    MESSAGE = 'safe_question_delete_temporarily_disabled';
+END;
+$rollback$;
+
+REVOKE EXECUTE ON FUNCTION public.delete_question_safe(uuid) FROM authenticated;
+
 COMMIT;
 ```
 
