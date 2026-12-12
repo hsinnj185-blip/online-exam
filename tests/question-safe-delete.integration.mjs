@@ -16,6 +16,14 @@ for (const name of required) {
 if (process.env.TEST_PROJECT_REF === process.env.PRODUCTION_PROJECT_REF) {
   throw new Error("Refusing to run: TEST_PROJECT_REF must not equal PRODUCTION_PROJECT_REF");
 }
+const connectionUrl = new URL(process.env.TEST_DATABASE_URL);
+const connectionIdentity = `${connectionUrl.hostname}/${decodeURIComponent(connectionUrl.username)}`;
+if (connectionIdentity.includes(process.env.PRODUCTION_PROJECT_REF)) {
+  throw new Error("Refusing to run: TEST_DATABASE_URL appears to target the Production project");
+}
+if (!connectionIdentity.includes(process.env.TEST_PROJECT_REF)) {
+  throw new Error("Cannot verify that TEST_DATABASE_URL belongs to TEST_PROJECT_REF; use the staging direct or pooler connection string");
+}
 if (!/^[0-9a-f-]{36}$/i.test(process.env.TEST_ADMIN_USER_ID)
     || !/^[0-9a-f-]{36}$/i.test(process.env.TEST_PARTICIPANT_USER_ID)) {
   throw new Error("TEST_ADMIN_USER_ID and TEST_PARTICIPANT_USER_ID must be UUIDs");
@@ -227,19 +235,16 @@ SELECT
 }
 
 try {
-  main().catch(error => {
-    console.error("FAIL", error instanceof Error ? error.message : String(error));
-    process.exitCode = 1;
-  }).finally(() => {
-    try {
-      cleanup();
-      console.log("PASS cleanup of only test-created exam/category fixtures");
-    } catch (error) {
-      console.error("CRITICAL cleanup failure", error instanceof Error ? error.message : String(error));
-      process.exitCode = 1;
-    }
-  });
+  await main();
 } catch (error) {
   console.error("FAIL", error instanceof Error ? error.message : String(error));
   process.exitCode = 1;
+} finally {
+  try {
+    cleanup();
+    console.log("PASS cleanup of only test-created exam/category fixtures");
+  } catch (error) {
+    console.error("CRITICAL cleanup failure", error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  }
 }
