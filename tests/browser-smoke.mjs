@@ -537,7 +537,10 @@ try {
   await page.locator("#adminExams .delete").first().click();
   await cancelMathDialog();
   assert.equal(await page.locator("#adminExams > .item").count(), 1, "cancelled math challenge leaves exam unchanged");
-  await page.locator("#adminExams .qList button.red").first().click();
+  const questionBank = page.locator("#adminExams .exam-question-bank").first();
+  await questionBank.locator("summary").click();
+  await questionBank.locator(".qList button.red").first().waitFor({ state: "visible" });
+  await questionBank.locator(".qList button.red").first().click();
   await closeNoticeIfVisible();
   assert.equal(await page.locator("#adminExams .qList button.red").count(), 1, "attempt history protects question deletion");
   await page.locator("#adminExams .add").first().click();
