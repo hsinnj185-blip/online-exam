@@ -16,8 +16,8 @@ This branch contains a proposed migration, a minimal admin UI change, and a stag
 
 ## Proposed database behavior
 
-1. `delete_question_safe(uuid)` checks that the caller is an authenticated admin, discovers the parent exam, locks the exam row with `FOR UPDATE`, re-checks/locks the question, rejects if **any** `exam_attempts` row exists for that exam, then deletes exactly one question and returns a small JSON result.
-2. A `BEFORE DELETE` trigger on `questions` independently takes the same parent-exam lock and rejects direct question deletes if that exam has any attempt. The guard skips nested FK cascade execution from a parent exam delete, preserving the existing parent-exam cascade path; a direct DELETE on `questions` is still blocked.
+1. `delete_question_safe(uuid)` checks that the caller is an authenticated admin, locks the question row, then locks its parent exam row with `FOR UPDATE` (matching the row-lock order of a direct DELETE), re-checks the question, rejects if **any** `exam_attempts` row exists for that exam, then deletes exactly one question and returns a small JSON result.
+2. A `BEFORE DELETE` trigger on `questions` independently takes the same parent-exam lock after PostgreSQL has locked the question row and rejects direct question deletes if that exam has any attempt. The guard skips nested FK cascade execution from a parent exam delete, preserving the existing parent-exam cascade path; a direct DELETE on `questions` is still blocked.
 3. The attempt-question guard runs after the existing BEFORE INSERT attempt triggers (its name sorts last). It takes `FOR KEY SHARE` on the same exam row, validates the selected question IDs against that exam, rejects null/duplicate/stale/foreign IDs, and prevents changing `question_ids` on UPDATE.
 4. The RPC and both triggers use fixed search paths and SECURITY DEFINER. The RPC is executable by authenticated users only and performs its own admin-role check. Trigger functions are not directly executable by API roles.
 
