@@ -4,6 +4,7 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const CAPTCHA_RESET_STATUS = "در انتظار تأیید";
 for (const id of ["userFeatureTabs","dashboardPanel","calendarPanel","archivePanel","settingsPanel","examProgressWrap","examQuestionMap","saveIndicator","focusModeButton","markQuestionButton","runDeviceCheck"]) assert.ok(html.includes(`id="${id}"`), `Participant feature UI exists: ${id}`);
 const staticFiles = {
   "/": ["../index.html", "text/html; charset=utf-8"],
@@ -560,8 +561,8 @@ try {
   await page.locator("#auth").waitFor({ state: "visible" });
   assert.equal(await page.locator("#loginUsername").inputValue(), "qaadmin", "logout clears password but remembers username for the next sign-in");
   assert.equal(await page.locator("#loginPassword").inputValue(), "", "logout never remembers the password");
-  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "منتظر جواب توام", "login checkbox CAPTCHA resets after logout");
-  assert.equal(await page.locator("#signupCaptchaStatus").textContent(), "منتظر جواب توام", "signup checkbox CAPTCHA resets after logout");
+  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), CAPTCHA_RESET_STATUS, "login checkbox CAPTCHA resets after logout");
+  assert.equal(await page.locator("#signupCaptchaStatus").textContent(), CAPTCHA_RESET_STATUS, "signup checkbox CAPTCHA resets after logout");
   await page.evaluate(() => { const p=window.__mockRows.profiles.find(x=>x.username==="qaadmin"); if(p)p.role="participant"; });
   await page.locator("#loginUsername").fill("qaadmin");
   await page.locator("#loginPassword").fill("12345678");
@@ -633,8 +634,8 @@ try {
   assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "تأیید شد", "checkbox CAPTCHA is solved before refresh");
   await page.reload();
   await page.waitForFunction(() => document.querySelector("#loginCaptchaCheck"));
-  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), "منتظر جواب توام", "login checkbox CAPTCHA resets on page refresh");
-  assert.equal(await page.locator("#signupCaptchaStatus").textContent(), "منتظر جواب توام", "signup checkbox CAPTCHA resets on page refresh");
+  assert.equal(await page.locator("#loginCaptchaStatus").textContent(), CAPTCHA_RESET_STATUS, "login checkbox CAPTCHA resets on page refresh");
+  assert.equal(await page.locator("#signupCaptchaStatus").textContent(), CAPTCHA_RESET_STATUS, "signup checkbox CAPTCHA resets on page refresh");
   assert.equal(await page.locator("body").textContent().then((x) => x.includes("تأیید تیک فقط در همین تب ذخیره می‌شود")), false, "checkbox persistence note is absent");
 
   console.log("PASS: browser smoke test covered checkbox CAPTCHA refresh reset, animated auth tabs, theme, signup/login/logout, support, exam creation, question/options, publish/unpublish, graphical start dialog, last-question notice, failed-submit retry, autosave/submission, results, and history guards.");
